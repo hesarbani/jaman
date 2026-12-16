@@ -356,7 +356,7 @@ export default function WalletPanel({ view, data, read, run, demo }: Context & {
         {can("reconciliation.read") && <a href="/admin/finance/reconciliation">مغایرت‌گیری بانکی</a>}
         {can("financialreports.read") && <a href="/admin/finance/reports">گزارش مالی</a>}
       </nav>
-      {demo && (
+      {process.env.NODE_ENV === "development" && demo && (
         <div className="fn-sandbox">
           <ShieldCheck />
           دفتر آزمایشی جامان · عملیات این بخش به بانک متصل نیست.

@@ -23,11 +23,15 @@ public sealed class Access
         identity = !demo && !string.IsNullOrWhiteSpace(authority);
         audience = config["Identity:Audience"] ?? "";
         adminAudience = config["Identity:AdminAudience"] ?? "";
-        Accounts = demo ? [
+        Accounts =
+#if DEBUG
+        demo ? [
             new("admin","مدیر سیستم","admin"), new("operator","کارشناس آزمایشی","admin"), new("host","علی رضایی","host"),
             new("host2","سارا محمدی","host"), new("guest","سینا احمدی","guest"),
             new("guest2","مینا بهاری","guest")
-        ] : config.GetSection("Accounts").Get<Account[]>() ?? [];
+        ] :
+#endif
+        config.GetSection("Accounts").Get<Account[]>() ?? [];
         if (Accounts.Any(a => string.IsNullOrWhiteSpace(a.Id) || a.Id.Length > 80 ||
             a.Id.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-' && c != '_') || string.IsNullOrWhiteSpace(a.Name) ||
             a.Role is not ("admin" or "host" or "guest")) ||
@@ -104,6 +108,7 @@ public sealed class Access
         }
         else
         {
+#if DEBUG
             // Development only. Never accept role names or provisioned test keys on a deployed server.
             var auth = http.Request.Headers.Authorization.ToString();
             if (!auth.StartsWith("Bearer ", StringComparison.Ordinal)) return null;
@@ -111,6 +116,9 @@ public sealed class Access
             var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token)));
             account = Accounts.FirstOrDefault(x => demo ? x.Id == token : token.Length >= 32 &&
                 hash.Equals(x.KeyHash, StringComparison.OrdinalIgnoreCase));
+#else
+            return null;
+#endif
         }
         return account == null ? null : new Actor(account.Id, account.Name, account.Role);
     }

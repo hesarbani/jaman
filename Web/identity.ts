@@ -2,14 +2,21 @@ import { UserManager, WebStorageStateStore, InMemoryWebStorage } from "oidc-clie
 const authority = process.env.NEXT_PUBLIC_OIDC_AUTHORITY;
 const client_id = process.env.NEXT_PUBLIC_OIDC_CLIENT_ID;
 let instance: UserManager | undefined;
-export function identity() {
-  if (!authority?.startsWith("https://") || !client_id) throw Error("تنظیمات ورود کامل نیست");
+export async function identity() {
+  if (instance) return instance;
+  let config = {authority, client_id, scope: process.env.NEXT_PUBLIC_OIDC_SCOPE || "openid profile"};
+  if ((!authority || !client_id) && process.env.NODE_ENV === "production") {
+    const response = await fetch("/internal/identity", {cache:"no-store",redirect:"error"});
+    if (!response.ok) throw Error("تنظیمات ورود کامل نیست");
+    config = await response.json();
+  }
+  if (!config.authority?.startsWith("https://") || !config.client_id) throw Error("تنظیمات ورود کامل نیست");
   return (instance ??= new UserManager({
-    authority,
-    client_id,
+    authority: config.authority,
+    client_id: config.client_id,
     redirect_uri: location.origin + "/",
     response_type: "code",
-    scope: process.env.NEXT_PUBLIC_OIDC_SCOPE || "openid profile",
+    scope: config.scope,
     disablePKCE: false,
     automaticSilentRenew: false,
     loadUserInfo: false,
@@ -24,14 +31,15 @@ export async function beginLogin(
   hostLogin = false,
   fresh = false,
 ) {
-  await identity().signinRedirect({
+  const manager = await identity();
+  await manager.signinRedirect({
     prompt: "login",
     login_hint: username,
     state: { returnTo, hostSignup },
     ...(hostSignup || hostLogin
       ? {
           scope: Array.from(
-            new Set(((process.env.NEXT_PUBLIC_OIDC_SCOPE || "openid profile") + " phone").split(/\s+/)),
+            new Set((manager.settings.scope + " phone").split(/\s+/)),
           ).join(" "),
         }
       : {}),
@@ -41,7 +49,7 @@ export async function beginLogin(
 export async function finishLogin() {
   const url = location.href;
   history.replaceState(null, "", "/");
-  const user = await identity().signinRedirectCallback(url);
+  const user = await (await identity()).signinRedirectCallback(url);
   if (!user.access_token || user.expired) throw Error("توکن ورود دریافت نشد");
   return user;
 }

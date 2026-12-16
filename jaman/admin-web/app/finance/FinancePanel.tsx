@@ -269,7 +269,7 @@ export default function FinancePanel({ data, read, run, demo, view }: Context & 
         {can("reconciliation.read") && <a href="/admin/finance/reconciliation">مغایرت‌گیری بانکی</a>}
         {can("financialreports.read") && <a href="/admin/finance/reports">گزارش مالی</a>}
       </nav>
-      {demo && (
+      {process.env.NODE_ENV === "development" && demo && (
         <div className="fn-sandbox">
           <ShieldAlert />
           داده‌های مالی آزمایشی هستند. انتقال وجه و ارتباط بانکی فعال نیست.

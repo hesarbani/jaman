@@ -174,7 +174,7 @@ export default function PayoutPanel({ data, read, run, demo, details }: Context 
       </nav>
       <div className="fn-sandbox">
         <ShieldCheck />
-        {demo ? "نسخه آزمایشی · " : ""}تأیید دو مدیر مستقل لازم است. تأیید نهایی باعث انتقال بانکی نمی‌شود.
+        {process.env.NODE_ENV === "development" && demo ? "نسخه آزمایشی · " : ""}تأیید دو مدیر مستقل لازم است. تأیید نهایی باعث انتقال بانکی نمی‌شود.
       </div>
       {notice && <strong role="status">{notice}</strong>}
       {error ? (

@@ -8,6 +8,7 @@ internal static class AccountSetup
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<JamanDbContext>();
+#if DEBUG
         if (demo && !db.Database.IsSqlServer() && !await db.Database.EnsureCreatedAsync())
         {
             if(!await db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM pragma_table_info('GuestProfiles') WHERE name='SettingsRevision'").AnyAsync())
@@ -474,6 +475,15 @@ internal static class AccountSetup
                 CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON AuditEntry BEGIN SELECT RAISE(ABORT,'Immutable audit'); END;
                 """);
         if (demo && db.Database.IsSqlServer()) await db.Database.MigrateAsync();
+#endif
+        if (!demo && !scope.ServiceProvider.GetRequiredService<IHostEnvironment>().IsDevelopment())
+        {
+            string[] exampleUsers = ["admin", "operator", "guest", "guest2", "host", "host2"];
+            if (await db.Set<Identities>().AnyAsync(i => i.Issuer == "local-host-demo") ||
+                await db.Set<Users>().AnyAsync(u => exampleUsers.Contains(u.Id)
+                    && !db.Set<Identities>().Any(i => i.UserId == u.Id)))
+                throw new InvalidOperationException("Database contains local demonstration accounts. Use a clean database.");
+        }
         if (accounts.Length == 0) return;
         await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         var now = DateTime.UtcNow;

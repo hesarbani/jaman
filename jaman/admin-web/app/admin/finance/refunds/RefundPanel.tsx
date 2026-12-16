@@ -87,7 +87,7 @@ const tips: Record<string, string> = {
   resume: "تأیید قبلی اعتبار ندارد و بررسی از ابتدا شروع می‌شود.",
   hold: "روند تأیید متوقف می‌شود و مبلغ در انتظار می‌ماند.",
   export: "همه نتایج فیلتر فعلی با مبلغ ریالی در فایل ثبت می‌شوند.",
-  simulate: "فقط برای پرداخت نمونه، یک تراکنش و یک سند آزمایشی ثبت می‌شود. مبلغی به بانک ارسال نمی‌شود.",
+  simulate: process.env.NODE_ENV === "development" ? "فقط برای پرداخت نمونه، یک تراکنش و یک سند آزمایشی ثبت می‌شود. مبلغی به بانک ارسال نمی‌شود." : "این عملیات در دسترس نیست.",
 };
 const gateway = (v: string | null) =>
   v
@@ -191,7 +191,7 @@ export default function RefundPanel({ data, read, run, demo, details }: Context 
       </nav>
       <div className="fn-sandbox">
         <ShieldCheck />
-        {demo ? "نسخه آزمایشی · " : ""}تأیید دو مدیر مستقل لازم است. اتصال به درگاه واقعی فعال نیست.
+        {process.env.NODE_ENV === "development" && demo ? "نسخه آزمایشی · " : ""}تأیید دو مدیر مستقل لازم است. اتصال به درگاه واقعی فعال نیست.
       </div>
       {notice && <strong role="status">{notice}</strong>}
       {error ? (

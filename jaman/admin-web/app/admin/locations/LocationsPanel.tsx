@@ -628,7 +628,7 @@ export default function LocationsPanel({ data, read, run, demo, details }: Conte
           </div>
         </>
       )}
-      {demo && <small>محیط آزمایشی جامان · فهرست مقصدها نمونه است.</small>}
+      {process.env.NODE_ENV === "development" && demo && <small>محیط آزمایشی جامان · فهرست مقصدها نمونه است.</small>}
       {draft && (
         <Editor
           draft={draft}

@@ -180,7 +180,7 @@ export default function Verification({ read }: Read) {
           تازه‌سازی
         </button>
       </div>
-      {s.demo && (
+      {(process.env.NODE_ENV === "development" && s.demo) && (
         <div className="hv-alert">
           حساب آزمایشی · از مدرک و اطلاعات واقعی استفاده نکنید. تأیید پیامکی در این محیط شبیه‌سازی می‌شود.
         </div>
@@ -288,7 +288,7 @@ export default function Verification({ read }: Read) {
                   </label>
                   <label>
                     شماره همراه
-                    <input dir="ltr" readOnly value={s.demo ? "09•••••••••" : s.phone || ""} />
+                    <input dir="ltr" readOnly value={(process.env.NODE_ENV === "development" && s.demo) ? "09•••••••••" : s.phone || ""} />
                   </label>
                   <label>
                     کد ملی

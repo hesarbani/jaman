@@ -13,6 +13,7 @@
     "build": "npm run build --workspaces --if-present",
     "test:mobile": "node tests/mobile/screens.cjs",
     "check:web": "node tools/web-release.cjs",
+    "package:public": "node tools/public-package.cjs",
     "build:web:release": "node tools/web-release.cjs --build",
     "check:mobile": "node Mobile/public-config.cjs",
     "bundle:release": "node tools/mobile-bundles.cjs --release",

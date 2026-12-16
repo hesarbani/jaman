@@ -14,6 +14,7 @@ import {
 import { client,resetDemoSession } from "../../../../../Web/session";
 
 const production = process.env.NODE_ENV === "production";
+const fixtures = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1";
 const api = production ? "/internal" : (process.env.NEXT_PUBLIC_JAMAN_API ?? "http://localhost:4000");
 const recovery = process.env.NEXT_PUBLIC_ADMIN_RECOVERY_URL;
 function destination() {
@@ -55,9 +56,9 @@ export default function Login() {
         if (production && location.protocol !== "https:") throw Error();
         const result = await client(api, "")<{ demo: boolean }>("mode");
         if (!active) return;
-        if (typeof result.demo !== "boolean" || (production && result.demo)) throw Error();
+        if (typeof result.demo !== "boolean" || (!fixtures && result.demo)) throw Error();
         setMode(result.demo ? "demo" : "identity");
-        if (result.demo) setUsername("admin");
+        if (fixtures && result.demo) setUsername("admin");
       } catch {
         if (active) setMode("offline");
       }
@@ -97,9 +98,9 @@ export default function Login() {
     setError("");
     setBusy(true);
     try {
-      if (mode === "demo" && !production) {
+      if (fixtures && mode === "demo") {
         if (name !== "admin" && name !== "operator") {
-          setError("نام کاربری آزمایشی admin یا operator است.");
+          setError("ورود به حساب ممکن نیست.");
           field.current?.focus();
           setBusy(false);
           return;
@@ -214,9 +215,7 @@ export default function Login() {
                     ? "در حال اتصال…"
                     : mode === "offline"
                       ? "تلاش مجدد"
-                      : mode === "demo"
-                        ? "ورود آزمایشی به پنل"
-                        : "ادامه ورود امن"}
+                      : "ادامه ورود امن"}
               {loading ? (
                 <LoaderCircle className="access-spin" />
               ) : mode === "offline" ? (
@@ -231,11 +230,8 @@ export default function Login() {
             <div className="access-info">
               <LockKeyhole />
               <div>
-                <strong>{mode === "demo" ? "محیط آزمایشی" : "تأیید دومرحله‌ای"}</strong>
-                <p>
-                  {mode === "demo"
-                    ? "برای مدیرکل از admin و برای کارشناس آزمایشی از operator استفاده کنید. در این محیط رمز لازم نیست."
-                    : "پس از ورود به سامانهٔ احراز هویت، هویت خود را با روش دوم تأیید کنید."}
+                <strong>تأیید دومرحله‌ای</strong>
+                <p>پس از ورود به سامانهٔ احراز هویت، هویت خود را با روش دوم تأیید کنید.
                 </p>
               </div>
             </div>
@@ -258,12 +254,7 @@ export default function Login() {
               <X />
             </button>
           </header>
-          {mode === "demo" ? (
-            <p>
-              این نسخه برای آزمایش پنل مدیریت است. نام کاربری <bdi>admin</bdi> را وارد کنید و دکمهٔ ورود
-              آزمایشی را بزنید. این حساب رمز عبور ندارد.
-            </p>
-          ) : help ? (
+          {help ? (
             <ol>
               <li>نام کاربری سازمانی خود را وارد کنید.</li>
               <li>در صفحهٔ سرویس هویت، با حساب مدیر وارد شوید و مرحلهٔ دوم را تکمیل کنید.</li>

@@ -510,7 +510,7 @@ export default function AmenityPanel({ data, read, run, demo, details }: Context
           </section>
         </>
       )}
-      {demo && <small>محیط آزمایشی جامان · فهرست امکانات نمونه است.</small>}
+      {process.env.NODE_ENV === "development" && demo && <small>محیط آزمایشی جامان · فهرست امکانات نمونه است.</small>}
       {draft && (
         <Editor
           item={draft === "new" ? undefined : draft}

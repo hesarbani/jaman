@@ -271,7 +271,7 @@ const label = () =>
   });
 const applicationDevice = label();
 export function Session({ role, children }: { role: Role; children: (p: Screen) => ReactNode }) {
-  const [url, setUrl] = useState(initialUrl),
+  const url = initialUrl,
     [key, setKey] = useState(""),
     [data, update] = useState<Workspace>(),
     [busy, wait] = useState(false),
@@ -359,8 +359,9 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
       const call = client(url, "", tags);
       if (!challenge) {
         const result = await call<{ challenge: string; demoCode?: string }>("auth/otp/request", { phone });
+        if (result.demoCode) throw Error("سرویس پیامک در دسترس نیست");
         challengeId(result.challenge);
-        setHint(__DEV__ && result.demoCode ? "کد آزمایشی " + result.demoCode : "کد پیامکی را وارد کنید");
+        setHint("کد پیامکی را وارد کنید");
       } else {
         const result = await call<{ token: string; expiresUtc: string }>("auth/otp/verify", {
           phone,
@@ -387,7 +388,7 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
     if (busy) return;
     wait(true);
     try {
-      if (url !== deployment.api) throw Error("invalid destination");
+      if (!__DEV__ && url !== deployment.api) throw Error("invalid destination");
       await checkServer();
       const response = await signIn(role);
       if (register && role === "host") {
@@ -490,36 +491,13 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
               </Text>
             </View>
             <View style={[css.section, css.stack, { padding: 24 }]}>
-              {__DEV__ && (
-                <>
-                  <Field
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    placeholder="آدرس سرور"
-                    value={url}
-                    onChangeText={(v) => {
-                      setUrl(v);
-                      challengeId("");
-                      pin("");
-                      setHint("");
-                    }}
-                  />
-                  <Field
-                    autoCapitalize="none"
-                    secureTextEntry
-                    placeholder="کلید ورود"
-                    value={key}
-                    onChangeText={setKey}
-                  />
-                </>
-              )}
               {role === "guest" && (
                 <>
                   <Text style={css.title}>ورود یا ثبت‌نام با شماره موبایل</Text>
                   <Field
                     editable={!challenge && !busy}
                     value={phone}
-                    placeholder="۰۹۱۲۱۲۳۴۵۶۷"
+                    placeholder="شماره همراه"
                     keyboardType="phone-pad"
                     maxLength={11}
                     onChangeText={(v) => number(digits(v))}
@@ -554,7 +532,7 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
                 </>
               )}
               {(__DEV__ || role !== "guest" || !!deployment.client) && (
-                <Button title="ورود به پنل" onPress={() => (__DEV__ && key ? send() : login())} />
+                <Button title="ورود به پنل" onPress={() => login()} />
               )}
               {role === "host" && !!deployment.client && (
                 <Button
@@ -562,13 +540,6 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
                   disabled={busy}
                   title="ثبت‌نام مالک با شمارهٔ تأییدشده"
                   onPress={() => login(true)}
-                />
-              )}
-              {__DEV__ && (
-                <Button
-                  title="ورود آزمایشی محلی"
-                  light
-                  onPress={() => send(undefined, undefined, undefined, role)}
                 />
               )}
             </View>

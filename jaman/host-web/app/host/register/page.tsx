@@ -6,11 +6,11 @@ import "../verification/verification.css";
 
 export default function HostRegister() {
   const [demo, mode] = useState<boolean | undefined>(
-      process.env.NODE_ENV === "development" ? undefined : false,
+      process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1" ? undefined : false,
     ),
     [busy, lock] = useState(false),
     [error, fail] = useState("");
-  const dev = process.env.NODE_ENV === "development";
+  const dev = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1";
   const call = client(process.env.NEXT_PUBLIC_JAMAN_API ?? "http://localhost:4000", "");
   useEffect(() => {
     if (dev)
@@ -71,11 +71,6 @@ export default function HostRegister() {
             <FileCheck2 />
             ۳. بررسی و فعال‌سازی میزبانی
           </h3>
-          {demo && (
-            <div className="hv-alert">
-              محیط آزمایشی است. پیامک ارسال نمی‌شود. از اطلاعات و مدارک واقعی استفاده نکنید.
-            </div>
-          )}
           <label className="hv-check">
             <input type="checkbox" required />
             با ایجاد حساب مالک و ثبت اطلاعات برای بررسی هویت موافقم.
@@ -88,9 +83,7 @@ export default function HostRegister() {
           <button type="submit" disabled={busy || demo === undefined} className="primary">
             {demo === undefined
               ? "در حال اتصال…"
-              : demo
-                ? "ساخت حساب آزمایشی مالک"
-                : "ادامه و تأیید شماره همراه"}
+              : "ادامه و تأیید شماره همراه"}
             <ArrowLeft size={18} />
           </button>
           <a className="link" href="/">

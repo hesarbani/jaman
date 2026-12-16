@@ -90,6 +90,7 @@ export default function GuestLogin({ verify }: { verify: boolean }) {
     try {
       const started = Date.now();
       const result = await client(api, "")<Ticket>("auth/otp/request", { phone: mobile });
+      if (result.demoCode && !(process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1")) throw Error("سرویس ارسال پیامک در دسترس نیست.");
       const current = { ...result, started, phone: mobile, back: back.current };
       sessionStorage.setItem(storage, JSON.stringify(current));
       if (!verify) {
@@ -119,7 +120,7 @@ export default function GuestLogin({ verify }: { verify: boolean }) {
       if (!production) {
         if (!result?.token) throw Error("نشست ایجاد نشد.");
         sessionStorage.setItem("guest-otp-token", result.token);
-        sessionStorage.setItem("demo-guest", "out");
+        if (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1") sessionStorage.setItem("demo-guest", "out");
       }
       sessionStorage.removeItem(storage);
       location.replace(destination(back.current));
@@ -189,7 +190,7 @@ export default function GuestLogin({ verify }: { verify: boolean }) {
             pending && (
               <>
                 <p>
-                  {!production && pending.demoCode ? "شماره آزمایشی" : "کد ۶ رقمی ارسال شد به"}{" "}
+                  {process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1" && pending.demoCode ? "شماره آزمایشی" : "کد ۶ رقمی ارسال شد به"}{" "}
                   <bdi dir="ltr">{pending.phone}</bdi>
                 </p>
                 <a className="gl-link" href="/auth/login">
@@ -222,7 +223,7 @@ export default function GuestLogin({ verify }: { verify: boolean }) {
                     warn("");
                   }}
                 />
-                {!production && pending.demoCode && remaining > 0 && (
+                {process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1" && pending.demoCode && remaining > 0 && (
                   <small className="gl-demo">
                     کد محیط آزمایشی <bdi dir="ltr">{pending.demoCode}</bdi> • پیامک واقعی ارسال نمی‌شود.
                   </small>

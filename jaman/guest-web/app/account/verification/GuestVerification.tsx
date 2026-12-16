@@ -154,7 +154,7 @@ export default function GuestVerification({ read }: Reader) {
           </div>
           <div>
             <small>شماره همراه</small>
-            <bdi dir="ltr">{state.phone || (state.demo ? "حساب آزمایشی" : "تأیید نشده")}</bdi>
+            <bdi dir="ltr">{state.phone || ((process.env.NODE_ENV === "development" && state.demo) ? "حساب آزمایشی" : "تأیید نشده")}</bdi>
           </div>
           {open ? (
             <a href={edit}>
@@ -321,7 +321,7 @@ function Submission({ state, read, sent }: Reader & { state: State; sent: () => 
           <FileCheck2 />
           {state.history.length ? "اصلاح و ارسال مجدد مدرک" : "ثبت مدرک هویتی"}
         </h2>
-        {state.demo && (
+        {(process.env.NODE_ENV === "development" && state.demo) && (
           <p className="gv-reason">محیط آزمایشی است. فقط از اطلاعات و تصویر ساختگی استفاده کنید.</p>
         )}
         <div className="gv-form">

@@ -24,7 +24,7 @@ const config={
 };
 function reject(overrides,reason){
   const job=spawnSync("dotnet",[resolve("src/Jaman.Api/bin/Release/net10.0/Jaman.Api.dll")],{
-    cwd,env:{...clean,...config,...overrides,ASPNETCORE_URLS:"http://127.0.0.1:0",ASPNETCORE_ENVIRONMENT:"Production"},
+    cwd,env:{...clean,...config,...overrides,ASPNETCORE_URLS:"http://127.0.0.1:0",ASPNETCORE_ENVIRONMENT:overrides.ASPNETCORE_ENVIRONMENT??"Production"},
     windowsHide:true,encoding:"utf8",timeout:10000
   });
   assert.ifError(job.error);
@@ -49,4 +49,10 @@ reject({Otp__ApiKey:""},/Otp:ApiKey/);
 reject({Payments__Enabled:"true"},/Payments:Provider/);
 reject({HostVerification__HashKey:""},/HostVerification:HashKey/);
 reject({HostVerification__HashKey:config.Otp__HashKey},/HostVerification:HashKey/);
-console.log("PASS: 19 invalid production configurations refused");
+reject({ASPNETCORE_ENVIRONMENT:"Development"},/Development is unavailable/);
+reject({ASPNETCORE_ENVIRONMENT:"Staging",Otp__TestMode:"true"},/Test providers/);
+for (const name of ["JamanDemo","JamanCheck_01"])
+  reject({ConnectionStrings__Jaman:config.ConnectionStrings__Jaman+";Database="+name},/encrypted SQL Server/);
+for (const flag of ["FinanceDemo","RefundDemo","PayoutDemo","ReconciliationDemo","ReviewDemo","CampaignDemo","DisputeDemo","SqlDemo"])
+  reject({[flag]:"true"},/Test providers/);
+console.log("PASS: 31 invalid deployment configurations refused");

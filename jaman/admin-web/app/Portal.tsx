@@ -364,7 +364,7 @@ function Admin({ data, read, run, logout, demo, refresh, section, params, step, 
           <MenuButton open={menuOpen} show={()=>toggle(true)}/>
           <button title="تازه‌سازی" onClick={params.userId ? () => location.reload() : refresh}>
             <icons.RefreshCw />
-            {demo ? "نسخه آزمایشی" : ""}
+            {process.env.NODE_ENV === "development" && demo ? "نسخه آزمایشی" : ""}
           </button>
           <div className="row">
             <button aria-label="اعلان‌ها" onClick={() => location.assign("/notifications")}>

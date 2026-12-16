@@ -27,7 +27,11 @@ public static class GuestOtpEndpoints
 {
     public static void AddGuestLogin(this WebApplicationBuilder builder,bool demo)
     {
+#if DEBUG
         var test=builder.Environment.IsDevelopment() && (demo || builder.Configuration.GetValue<bool>("Otp:TestMode"));
+#else
+        const bool test=false;
+#endif
         builder.Services.AddSingleton(new OtpOptions(test,test ? Convert.ToHexString(RandomNumberGenerator.GetBytes(32)) :
             builder.Configuration["Otp:HashKey"]));
         builder.Services.AddHttpClient("guest-sms",c=>{

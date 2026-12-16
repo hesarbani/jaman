@@ -107,6 +107,7 @@ export const icons = {
   LayoutGrid,
 };
 const production = process.env.NODE_ENV === "production";
+const fixtures = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1";
 const url = production ? "/internal" : (process.env.NEXT_PUBLIC_JAMAN_API ?? "http://localhost:4000");
 export type Action = (
   path: string,
@@ -143,7 +144,7 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
     if (value.me.role !== role) throw Error("این کلید برای پنل دیگری است");
     setKey(token);
     setData(value);
-    if (token === role || token === role + "2") sessionStorage.setItem("demo-" + role, token);
+    if (fixtures && (token === role || token === role + "2")) sessionStorage.setItem("demo-" + role, token);
   }
   function redirectAdmin(reason = "") {
     const params = new URLSearchParams({ returnTo: location.pathname + location.search });
@@ -179,9 +180,8 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
         return;
       }
       const mode = await client(url, "")<{ demo: boolean }>("mode");
-      if (mode.demo && process.env.NODE_ENV === "production")
-        throw Error("اتصال به محیط آزمایشی غیرفعال است");
-      setDemo(mode.demo);
+      if (typeof mode.demo !== "boolean" || (mode.demo && !fixtures)) throw Error("سرویس ورود در دسترس نیست.");
+      setDemo(fixtures && mode.demo);
       if (production) {
         try {
           await load("");
@@ -195,15 +195,15 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
         return;
       }
       if (role === "admin") {
-        const adminId = sessionStorage.getItem("demo-admin");
-        if (mode.demo && (adminId === "admin" || adminId === "operator")) await load(adminId);
+        const adminId = fixtures ? sessionStorage.getItem("demo-admin") : null;
+        if (fixtures && mode.demo && (adminId === "admin" || adminId === "operator")) await load(adminId);
         else redirectAdmin();
-      } else if (mode.demo && sessionStorage.getItem("demo-" + role) !== "out")
+      } else if (fixtures && mode.demo && sessionStorage.getItem("demo-" + role) !== "out")
         await load(sessionStorage.getItem("demo-" + role) || role);
     } catch (e) {
       if (e instanceof SessionExpired && !production) {
         if (role === "guest") sessionStorage.removeItem("guest-otp-token");
-        sessionStorage.setItem("demo-" + role, "out");
+        if (fixtures) sessionStorage.setItem("demo-" + role, "out");
         resetDemoSession();
       }
       if (role === "admin") {
@@ -280,7 +280,7 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
       resetDemoSession();
     }
     if (role === "admin") {
-      sessionStorage.removeItem("demo-admin");
+      if (fixtures) sessionStorage.removeItem("demo-admin");
       clearPending();
       setData(undefined);
       if (!production) {
@@ -300,10 +300,10 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
         .catch(() => setError("خروج از حساب کامل نشد. دوباره تلاش کنید."));
     clearPending();
     expire(0);
-    if (expires) void import("./identity").then((m) => m.identity().removeUser());
+    if (expires) void import("./identity").then(async (m) => (await m.identity()).removeUser());
     setData(undefined);
     setKey("");
-    sessionStorage.setItem("demo-" + role, "out");
+    if (fixtures) sessionStorage.setItem("demo-" + role, "out");
   }
   return (
     <div
@@ -335,9 +335,7 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
             className="panel stack"
             onSubmit={(e) => {
               e.preventDefault();
-              if (process.env.NODE_ENV === "development" && key) void sync(key);
-              else
-                void import("./identity")
+              void import("./identity")
                   .then((m) => m.beginLogin(undefined,undefined,false,role==="host"))
                   .catch(() => setError("اتصال به سرویس ورود ممکن نیست"));
             }}
@@ -348,7 +346,7 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
             {role==="host"&&<a href="/host/register">ثبت‌نام به‌عنوان مالک جدید</a>}
             {checking ? (
               "در حال اتصال…"
-            ) : demo ? (
+            ) : fixtures && demo ? (
               <>
                 <button type="button" className="primary" onClick={() => sync(role)}>
                   ورود آزمایشی
@@ -361,16 +359,6 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
               </>
             ) : (
               <>
-                {process.env.NODE_ENV === "development" && (
-                  <input
-                    type="password"
-                    dir="ltr"
-                    aria-label="کلید ورود"
-                    placeholder="کلید ورود"
-                    value={key}
-                    onChange={(e) => setKey(e.target.value)}
-                  />
-                )}
                 <button className="primary">ورود</button>
                 <button type="button" onClick={start}>
                   اتصال مجدد
@@ -392,6 +380,7 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
 }
 export {default as Inbox} from "./Inbox";
 export function Photo({ i = 0 }: { i?: number }) {
+  if (!fixtures) return <div className="photo" style={{background:"#eef3f6",display:"grid",placeItems:"center",color:"#536475"}}>بدون تصویر</div>;
   return (
     <div
       aria-hidden

@@ -26,6 +26,8 @@ const old = Module._load;
 Module._load = function (id, ...args) {
   if (id === "react") return React;
   if (id === "react-native" || id === "react-native-svg" || id === "lucide-react-native") return components;
+  if (id === "./identity" && args[0]?.filename.endsWith("kit.tsx"))
+    return {deployment:{api:"",client:""},signIn:async role=>({accessToken:role,accessTokenExpirationDate:new Date(Date.now()+300000).toISOString()})};
   if (id === "react-native-app-auth") return {};
   return old.call(this, id, ...args);
 };
@@ -87,7 +89,7 @@ async function run(role, os) {
     });
     await flush();
   };
-  await click(app.root.findAllByType(Button).find((b) => b.props.title === "ورود آزمایشی محلی"));
+  await click(app.root.findAllByType(Button).find((b) => b.props.title === "ورود به پنل"));
   assert.deepEqual(fail, []);
   const frame = () => app.root.findByType(Frame).props;
   assert.equal(frame().data.me.role, role);

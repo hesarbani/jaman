@@ -435,7 +435,7 @@ export default function ReportPanel({ data, read, run, demo, view }: Context & {
         </div>
         {r && (
           <small>
-            {demo ? "نسخه آزمایشی · " : ""}
+            {process.env.NODE_ENV === "development" && demo ? "نسخه آزمایشی · " : ""}
             {day(r.from)} تا {day(r.to)} · {fa(r.totals.count)} سند · به‌روزرسانی {date(r.generatedUtc)}
           </small>
         )}

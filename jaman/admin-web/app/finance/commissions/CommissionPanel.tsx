@@ -359,7 +359,7 @@ export default function CommissionPanel({ view, read, data, run, demo }: Context
         {can("reconciliation.read") && <a href="/admin/finance/reconciliation">مغایرت‌گیری بانکی</a>}
         {can("financialreports.read") && <a href="/admin/finance/reports">گزارش مالی</a>}
       </nav>
-      {demo && (
+      {process.env.NODE_ENV === "development" && demo && (
         <div className="fn-sandbox">
           <ShieldCheck />
           نسخه آزمایشی · محاسبه کمیسیون وجهی از کیف پول برداشت نمی‌کند.

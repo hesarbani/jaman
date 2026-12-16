@@ -467,7 +467,7 @@ function Editor({
         <h3>پیش‌نمایش مبلغ برای همه کدها</h3>
         <div className="cp-grid">
           <label>
-            مبلغ آزمایشی (تومان)
+            مبلغ برای محاسبهٔ تخفیف (تومان)
             <input
               type="number"
               min={1}

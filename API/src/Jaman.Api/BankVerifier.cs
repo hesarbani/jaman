@@ -14,12 +14,15 @@ internal sealed class BankVerifier(IConfiguration settings, IHttpClientFactory c
     public async Task<VerifiedBank> Verify(string owner, string iban, CancellationToken ct)
     {
         var suffix = iban[^4..];
+
+#if DEBUG
         if (demo)
         {
             if (iban is not ("IR850000000000000000001001" or "IR580000000000000000001002"))
                 throw new RequestError("در محیط نمایشی فقط شباهای نمونه پذیرفته می‌شوند.");
             return new("demo-bank-" + owner + "-" + suffix, "بانک آزمایشی", suffix);
         }
+#endif
         if (!Available) throw new RequestError("تطبیق بانکی پیکربندی نشده است.",503);
         try
         {

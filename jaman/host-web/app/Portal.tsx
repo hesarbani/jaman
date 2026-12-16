@@ -435,7 +435,7 @@ function Host({ data, read,run, logout, demo, refresh, section, params, step }: 
             <div className="panel stack">
               <h3>{data.me.name}</h3>
               <a className="link" href="/host/profile">مشاهده و ویرایش پروفایل</a>
-              {demo&&<a className="link" href="/host/register">ثبت‌نام مالک جدید در محیط آزمایشی</a>}
+
               <a className="link" href="/host/verification">ثبت‌نام و احراز هویت مالک</a>
               <button onClick={() => layout(!grid)}>
                 نمایش اقامتگاه‌ها به صورت {grid ? "فهرست" : "کارت"}

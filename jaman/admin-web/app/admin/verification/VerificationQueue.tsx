@@ -295,7 +295,7 @@ function Inspect({
                 {preview.details.business && " · " + preview.details.business}
                 <br />
                 کد ملی ‌ <bdi>{preview.details.nationalId}</bdi> · تولد ‌ <bdi>{preview.details.birth}</bdi>{" "}
-                · همراه ‌ <bdi>{preview.phone || "آزمایشی"}</bdi>
+                · همراه ‌ <bdi>{preview.phone || "ثبت نشده"}</bdi>
               </p>
             )}
             <canvas

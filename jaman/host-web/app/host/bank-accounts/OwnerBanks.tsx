@@ -20,7 +20,7 @@ import "./banks.css";
 import {ListSearch} from "../../../../../Web/ListFilters";
 import {matchesList} from "../../../../../Shared/stays";
 const api = "host/bank-accounts";
-const samples = ["IR850000000000000000001001", "IR580000000000000000001002"];
+const samples = process.env.NODE_ENV === "development" ? ["IR850000000000000000001001", "IR580000000000000000001002"] : [];
 const actions = { add: "افزودن حساب", default: "انتخاب حساب پیش‌فرض", archive: "بایگانی حساب" };
 const events: Record<string, string> = {
   "bank.add": "ثبت و تأیید حساب",
@@ -123,7 +123,7 @@ export default function OwnerBanks({ read, data }: Panel) {
           </button>
         </div>
       </div>
-      {page.demo && (
+      {(process.env.NODE_ENV === "development" && page.demo) && (
         <p className="ob-info">
           محیط آزمایشی است. فقط از شباهای نمونه استفاده کنید. استعلام و انتقال وجه واقعی انجام نمی‌شود.
         </p>
@@ -406,7 +406,7 @@ function Change({
           </div>
           {!bank ? (
             <>
-              {page.demo ? (
+              {(process.env.NODE_ENV === "development" && page.demo) ? (
                 <label>
                   شبای ساختگی برای آزمون
                   <select name="sample" dir="ltr" value={iban} onChange={(e) => change(e.target.value)}>
@@ -437,7 +437,7 @@ function Change({
                 <small role="alert">شبا باید شامل IR و ۲۴ رقم با رقم کنترل معتبر باشد.</small>
               )}
               <small>
-                {page.demo
+                {(process.env.NODE_ENV === "development" && page.demo)
                   ? "تأیید مالکیت در این محیط شبیه‌سازی می‌شود."
                   : "شبا برای تطبیق مالکیت به سرویس بانکی ارسال می‌شود. جامان توکن حساب و چهار رقم آخر را نگه می‌دارد."}
               </small>
@@ -475,7 +475,7 @@ function Change({
           {error && (
             <div role="alert">
               {error}
-              {!page.demo && (
+              {!(process.env.NODE_ENV === "development" && page.demo) && (
                 <button
                   type="button"
                   onClick={async () => {

@@ -237,7 +237,7 @@ export default function Loyalty({ read, demo }: { read: Read; demo: boolean }) {
               <Award />
               عضویت {level}
             </strong>
-            <span>جامان {demo && "· آزمایشی"}</span>
+            <span>جامان {process.env.NODE_ENV === "development" && demo && "· آزمایشی"}</span>
           </div>
           <p className="jc-total">
             <b>{fa(available)}</b> امتیاز قابل استفاده

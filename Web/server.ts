@@ -22,6 +22,18 @@ export function portalApi(role: Role) {
     )
       return empty(403);
     const path = request.nextUrl.pathname;
+    if (path === "/internal/identity" && request.method === "GET") {
+      const authority = process.env.JAMAN_OIDC_AUTHORITY;
+      const client_id = process.env.JAMAN_OIDC_CLIENT_ID;
+      const scope = process.env.JAMAN_OIDC_SCOPE || "openid profile";
+      if (!authority || !client_id || !scope.split(/\s+/).includes("openid")) return empty(503);
+      try {
+        const issuer = new URL(authority);
+        if (issuer.protocol !== "https:" || issuer.username || issuer.password || issuer.search || issuer.hash)
+          return empty(503);
+      } catch { return empty(503); }
+      return NextResponse.json({authority, client_id, scope}, {headers});
+    }
     const session = path === "/internal/session";
     if (session && request.method === "DELETE") {
       let status = 204;
@@ -53,6 +65,7 @@ export function portalApi(role: Role) {
     const token = session
       ? request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9._~-]{1,3600})$/)?.[1]
       : request.cookies.get(name)?.value;
+    if (token && /^(?:admin|operator|host2?|guest2?|owner-demo-.*)$/i.test(token)) return empty(401);
     if (session && request.method !== "POST") return empty(405);
     const signup = session && role==="host" && request.nextUrl.searchParams.get("register")==="host";
     const route = session ? signup ? "auth/host-register" : "workspace" : path.slice("/internal/api/v1/".length);

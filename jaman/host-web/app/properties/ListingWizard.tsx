@@ -432,7 +432,7 @@ function Editor({ result, stay, data, read }: Panel & { result: Result }) {
     <div className="lw-gallery">
       <div className="lw-cover">
         {cover}
-        <span>{photos.length ? "تصویر اصلی" : "تصویر نمونه"}</span>
+        <span>{photos.length ? "تصویر اصلی" : "تصویر اصلی را بارگذاری کنید"}</span>
       </div>
       <div className="lw-thumbs">
         {photos.length < 4 && uploader()}

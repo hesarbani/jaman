@@ -243,7 +243,7 @@ export default function BankPanel({ data, read, run, demo, view }: Context & { v
       </nav>
       <div className="fn-sandbox">
         <ShieldCheck />
-        {demo ? "نسخه آزمایشی · " : ""}مبنای تطبیق، روز تهران و مرجع تراکنش است. رسیدگی به مغایرت موجودی
+        {process.env.NODE_ENV === "development" && demo ? "نسخه آزمایشی · " : ""}مبنای تطبیق، روز تهران و مرجع تراکنش است. رسیدگی به مغایرت موجودی
         حساب‌ها را تغییر نمی‌دهد.
       </div>
       {notice && <strong role="status">{notice}</strong>}

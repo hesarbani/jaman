@@ -9,6 +9,9 @@ var connection = builder.Configuration.GetConnectionString("Jaman");
 if (string.IsNullOrWhiteSpace(connection))
     throw new InvalidOperationException("Set ConnectionStrings__Jaman.");
 var local = builder.Environment.IsDevelopment();
+#if !DEBUG
+if (local) throw new InvalidOperationException("Development is unavailable in Release builds.");
+#endif
 var origins = local ? new[] { "http://localhost:3000", "http://localhost:3001", "http://localhost:3002" }
     : builder.Configuration.GetSection("WebOrigins").Get<string[]>() ?? [];
 if (!local && origins.Any(o => !Uri.TryCreate(o, UriKind.Absolute, out var uri) ||
@@ -19,6 +22,7 @@ var access = new Access(builder, demo);
 builder.Services.AddProblemDetails();
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 65536);
 builder.Services.Configure<IISServerOptions>(o => o.MaxRequestBodySize = 65536);
+#if DEBUG
 var sqlDemo = demo && builder.Configuration.GetValue<bool>("SqlDemo");
 if (sqlDemo)
 {
@@ -33,12 +37,16 @@ if (demo && !sqlDemo)
     SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
     builder.Services.AddDbContext<JamanDbContext>(o => o.UseSqlite("Data Source=jaman-demo-v3.db;Foreign Keys=True"));
 }
-else builder.Services.AddDbContext<JamanDbContext>(o => o.UseSqlServer(connection));
+else
+#else
+bool sqlDemo = false;
+#endif
+    builder.Services.AddDbContext<JamanDbContext>(o => o.UseSqlServer(connection));
 builder.Services.AddJamanEndpoints();
 builder.Services.AddSingleton(TimeProvider.System);
 var minutes = builder.Configuration.GetValue<int?>("Booking:ResponseMinutes") ?? (local ? 1440 : 0);
 if (minutes is < 1 or > 10080) throw new InvalidOperationException("Set Booking:ResponseMinutes between 1 and 10080.");
-if (builder.Environment.IsProduction()) ProductionSettings.Validate(builder.Configuration, connection);
+if (!local) ProductionSettings.Validate(builder.Configuration, connection);
 TimeOnly? checkIn=null;
 if(builder.Configuration["Booking:CheckInTehran"] is {Length:>0} value)
 {
@@ -110,6 +118,7 @@ if (app.Environment.IsProduction() && builder.Configuration.GetValue<bool>("Paym
     && !app.Services.GetRequiredService<IGuestGateway>().Enabled)
     throw new InvalidOperationException("Configure Payments:Provider, MerchantId and an approved GuestOrigin.");
 await AccountSetup.Initialize(app.Services, access.Accounts, demo, builder.Configuration["Identity:Authority"]);
+#if DEBUG
 if (demo)
 {
     app.Use(async (http, next) =>
@@ -133,6 +142,7 @@ if (demo)
     if(builder.Configuration.GetValue<bool>("CampaignDemo"))await LocalDemo.SeedCampaigns(app.Services);
     if(builder.Configuration.GetValue<bool>("DisputeDemo"))await LocalDemo.SeedDisputes(app.Services);
 }
+#endif
 app.Use(async (http,next)=>{
     if(http.Request.Method=="PUT"&&(http.Request.Path=="/api/v1/admin/blog"||http.Request.Path=="/api/v1/guest/verification"||http.Request.Path=="/api/v1/host/verification"||http.Request.Path=="/api/v1/host/ownership")&&
        http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>() is {IsReadOnly:false} limit)
@@ -176,6 +186,7 @@ api.MapGet("/health/ready", async (JamanDbContext db, CancellationToken token) =
     catch (System.Data.Common.DbException) { return Results.StatusCode(503); }
 });
 
+#if DEBUG
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -193,4 +204,5 @@ if (app.Environment.IsDevelopment())
             ? Results.Ok(draft) : Results.NotFound());
 }
 
+#endif
 app.Run();

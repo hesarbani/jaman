@@ -40,8 +40,10 @@ public sealed class HostVault(IDataProtectionProvider provider,IConfiguration co
 
 public static class HostIdentity
 {
+#if DEBUG
     const string DemoIssuer="local-host-demo";
     static string DemoHash(string token)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+#endif
     public static string? Phone(HttpContext h)=>bool.TryParse(h.User.FindFirst("phone_number_verified")?.Value,out var ok)&&ok?
         EnrollmentHandler.Mobile(h.User.FindFirst("phone_number")?.Value):null;
     static (string Issuer,string Subject)? Identity(HttpContext h,Access access)
@@ -56,6 +58,8 @@ public static class HostIdentity
     }
     public static async Task<Actor?> Resolve(HttpContext h,Access access,bool demo,IEnrollmentStore store)
     {
+
+#if DEBUG
         if(demo)
         {
             var auth=h.Request.Headers.Authorization.ToString();
@@ -63,6 +67,8 @@ public static class HostIdentity
                 return await store.RegisteredHost(DemoIssuer,DemoHash(auth[7..]),h.RequestAborted);
             return null;
         }
+
+#endif
         var identity=Identity(h,access);
         return identity is {} i?await store.RegisteredHost(i.Issuer,i.Subject,h.RequestAborted):null;
     }
@@ -70,18 +76,27 @@ public static class HostIdentity
     {
         api.MapPost("/auth/host-register",async (HttpContext h,IEnrollmentStore store,IHostVault vault,CancellationToken ct)=>{
             h.Response.Headers.CacheControl="no-store";
-            var token=demo?"owner-demo-"+Convert.ToHexString(RandomNumberGenerator.GetBytes(32)):null;
             var identity=Identity(h,access);
-            if(!demo&&(identity==null||Phone(h)==null||
-                !h.RequestServices.GetRequiredService<IConfiguration>().GetValue<bool>("Identity:HostRegistration")))
+#if DEBUG
+            var token=demo?"owner-demo-"+Convert.ToHexString(RandomNumberGenerator.GetBytes(32)):null;
+            if(!demo)
+#endif
+            if(identity==null||Phone(h)==null||
+                !h.RequestServices.GetRequiredService<IConfiguration>().GetValue<bool>("Identity:HostRegistration"))
                 return Results.StatusCode(403);
             if(!vault.Ready)return Results.StatusCode(503);
             try
             {
+#if DEBUG
                 if(!demo)recent(h);
                 var id=await store.RegisterHost(demo?DemoIssuer:identity!.Value.Issuer,
                     demo?DemoHash(token!):identity!.Value.Subject,Phone(h),DateTime.UtcNow,ct);
                 return Results.Ok(new{me=new{id,role="host"},token});
+#else
+                recent(h);
+                var id=await store.RegisterHost(identity.Value.Issuer,identity.Value.Subject,Phone(h),DateTime.UtcNow,ct);
+                return Results.Ok(new{me=new{id,role="host"}});
+#endif
             }
             catch(RequestError e){return Results.Json(new{message=e.Message},statusCode:e.Code);}
         });

@@ -283,7 +283,7 @@ export function Receipt({ screen, booking: b }: { screen: Screen; booking: Booki
   if (v.amountIrr !== b.totalIrr || v.bookingId !== b.id)
     return <Text style={css.text}>اطلاعات رزرو را تازه کنید.</Text>;
   if (!__DEV__ && (v.simulated || v.sandbox)) return <Text style={css.text}>درگاه آزمایشی مجاز نیست.</Text>;
-  const test = v.simulated && screen.demo;
+  const test = __DEV__ && v.simulated && screen.demo;
   return (
     <>
       <Text style={css.title}>
@@ -298,12 +298,12 @@ export function Receipt({ screen, booking: b }: { screen: Screen; booking: Booki
       {["ready", "stalled"].includes(v.state) && (
         <Button
           disabled={busy}
-          title={test ? "شروع پرداخت آزمایشی" : "پرداخت آنلاین"}
+          title={__DEV__ && test ? "شروع پرداخت آزمایشی" : "پرداخت آنلاین"}
           onPress={() => confirm(b.title, money(v.amountIrr), () => pay(true))}
         />
       )}
       {v.state === "pending" &&
-        (test ? (
+        (__DEV__ && test ? (
           <>
             <Button title="موفق آزمایشی" disabled={busy} onPress={() => pay(false, "success")} />
             <Button title="انصراف آزمایشی" light disabled={busy} onPress={() => pay(false, "cancel")} />

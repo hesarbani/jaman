@@ -110,6 +110,7 @@ function Screen({ data, bookingId, read }: Props & { bookingId: string }) {
       function check(r: Bill) {
         if (r.bookingId !== bookingId || r.amountIrr !== b!.totalIrr || !Number.isSafeInteger(r.amountIrr))
           throw Error("اطلاعات رزرو تغییر کرده است. صفحه را دوباره بارگذاری کنید.");
+        if (process.env.NODE_ENV === "production" && (r.sandbox || r.simulated)) throw Error("درگاه پرداخت در دسترس نیست.");
         setBill(r);
       }
       check(result);
@@ -184,7 +185,7 @@ function Screen({ data, bookingId, read }: Props & { bookingId: string }) {
                 {fa(nights(b.arrival, b.departure))} شب · {fa(b.guests)} نفر
               </span>
             </div>
-            {test && <div className="jp-demo">محیط آزمایشی · هیچ مبلغی از حساب شما کسر نمی‌شود.</div>}
+            {process.env.NODE_ENV === "development" && test && <div className="jp-demo">محیط آزمایشی · هیچ مبلغی از حساب شما کسر نمی‌شود.</div>}
             <div aria-live="polite">
               <h2>
                 {receipt ? <CheckCircle2 /> : <CreditCard />}
@@ -214,10 +215,10 @@ function Screen({ data, bookingId, read }: Props & { bookingId: string }) {
                       <ShieldCheck />
                       <div>
                         <strong>
-                          {bill.simulated ? "شبیه‌ساز پرداخت جامان" : "پرداخت آنلاین با زرین‌پال"}
+                          {process.env.NODE_ENV === "development" && bill.simulated ? "شبیه‌ساز پرداخت جامان" : "پرداخت آنلاین با زرین‌پال"}
                         </strong>
                         <small>
-                          {bill.simulated
+                          {process.env.NODE_ENV === "development" && bill.simulated
                             ? "نتیجه پرداخت را برای آزمون انتخاب کنید."
                             : "اطلاعات کارت را فقط در صفحه درگاه بانکی وارد کنید."}
                         </small>
@@ -230,9 +231,9 @@ function Screen({ data, bookingId, read }: Props & { bookingId: string }) {
                     {canStart ? (
                       <button className="primary" disabled={busy} onClick={() => request("start")}>
                         <LockKeyhole />
-                        {bill.simulated ? "شروع پرداخت آزمایشی" : "انتقال به درگاه و پرداخت"}
+                        {process.env.NODE_ENV === "development" && bill.simulated ? "شروع پرداخت آزمایشی" : "انتقال به درگاه و پرداخت"}
                       </button>
-                    ) : bill.simulated ? (
+                    ) : process.env.NODE_ENV === "development" && bill.simulated ? (
                       <fieldset disabled={busy}>
                         <legend>نتیجه آزمایشی</legend>
                         {[

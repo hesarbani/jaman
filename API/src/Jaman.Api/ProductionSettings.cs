@@ -12,13 +12,17 @@ internal static class ProductionSettings
         }
         if (string.IsNullOrWhiteSpace(sql.DataSource) || string.IsNullOrWhiteSpace(sql.InitialCatalog)
             || sql.DataSource.Trim().StartsWith("(localdb)", StringComparison.OrdinalIgnoreCase)
+            || sql.InitialCatalog.Trim().Equals("JamanDemo", StringComparison.OrdinalIgnoreCase)
+            || sql.InitialCatalog.Trim().StartsWith("JamanCheck_", StringComparison.OrdinalIgnoreCase)
             || sql.AttachDBFilename.Length != 0 || sql.TrustServerCertificate
             || sql.Encrypt == SqlConnectionEncryptOption.Optional)
             throw new InvalidOperationException("Production requires encrypted SQL Server with a verified certificate and named database.");
 
-        if (config.GetValue<bool>("Otp:TestMode") || config.GetValue<bool>("SqlDemo")
+        string[] testFlags = ["Otp:TestMode", "SqlDemo", "FinanceDemo", "RefundDemo", "PayoutDemo",
+            "ReconciliationDemo", "ReviewDemo", "CampaignDemo", "DisputeDemo"];
+        if (testFlags.Any(flag => config.GetValue<bool>(flag))
             || config["Payments:Provider"] is "Simulation" or "ZarinPalSandbox")
-            throw new InvalidOperationException("Test providers are forbidden in Production.");
+            throw new InvalidOperationException("Test providers are forbidden on a deployed server.");
 
         if (config["HostVerification:HashKey"]?.Trim() is not { Length: >= 32 }
             || config["HostVerification:HashKey"] == config["Otp:HashKey"]

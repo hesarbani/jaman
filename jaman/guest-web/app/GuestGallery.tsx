@@ -105,7 +105,7 @@ function Cover(props: Source & { visit: () => void }) {
       onClick={visit}
       aria-label={"مشاهده تصاویر و جزئیات " + stay.title}
     >
-      {!count && demo ? (
+      {!count && process.env.NODE_ENV === "development" && demo ? (
         <>
           <Photo i={stay.picture} />
           <small>عکس نمونه</small>
@@ -137,7 +137,7 @@ function Cover(props: Source & { visit: () => void }) {
 type GalleryProps = Source & { actions?: React.ReactNode; host?: string; mosaic?: boolean };
 export default function GuestGallery(props: GalleryProps) {
   const sample = !props.stay.details?.photoCount;
-  if (sample && !props.demo)
+  if (sample && (process.env.NODE_ENV === "production" || !props.demo))
     return (
       <section className="gg-empty">
         <ImageOff />
@@ -163,7 +163,8 @@ function Sample({ index }: { index: number }) {
 }
 
 function Album(props: GalleryProps & { sample: boolean }) {
-  const { stay, sample, actions, host, mosaic } = props,
+  const { stay, actions, host, mosaic } = props,
+    sample = process.env.NODE_ENV === "development" && props.sample,
     d = stay.details;
   const photos = sample ? 5 : d!.photoCount;
   const total = photos + Number(!sample && !!d?.panorama);

@@ -24,6 +24,14 @@ const call = (path, method = "GET", extra = {}, body) =>
 (async () => {
   process.env.JAMAN_PORTAL_ORIGIN = origin;
   process.env.JAMAN_API_ORIGIN = api;
+  delete process.env.JAMAN_OIDC_AUTHORITY;
+  assert.equal((await call("identity")).status,503);
+  process.env.JAMAN_OIDC_AUTHORITY="https://issuer.example.test";
+  process.env.JAMAN_OIDC_CLIENT_ID="portal";
+  process.env.JAMAN_OIDC_SCOPE="openid profile";
+  assert.deepEqual(await (await call("identity")).json(),{authority:"https://issuer.example.test",client_id:"portal",scope:"openid profile"});
+  for(const key of ["admin","operator","host","guest","host2","guest2","owner-demo-123"])
+    assert.equal((await call("session","POST",{authorization:"Bearer "+key})).status,401);
   let upstreamRole = "host",
     hits = 0;
   let loggedOut = false;

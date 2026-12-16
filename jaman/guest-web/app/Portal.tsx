@@ -252,11 +252,11 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
             <button aria-label="علاقه‌مندی‌ها" onClick={() => go(2)}>
               <icons.Heart />
             </button>
-            {demo && ["guest","guest2"].includes(data.me.id)?<button className="primary" onClick={()=>location.assign("/auth/login?returnTo="+encodeURIComponent(location.pathname+location.search))}><icons.User/> ورود یا ثبت‌نام</button>:
+            {process.env.NODE_ENV === "development" && demo && ["guest","guest2"].includes(data.me.id)?<button className="primary" onClick={()=>location.assign("/auth/login?returnTo="+encodeURIComponent(location.pathname+location.search))}><icons.User/> ورود یا ثبت‌نام</button>:
             <button className="primary" onClick={() => location.assign("/account/profile")}>
               <icons.User />
               {data.me.name}
-              {demo ? " · آزمایشی" : ""}
+              {process.env.NODE_ENV === "development" && demo ? " · آزمایشی" : ""}
             </button>}
           </div>
         </nav>

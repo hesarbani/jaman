@@ -47,7 +47,10 @@ public sealed class GuestLogin(IGuestLoginStore store, IGuestSms sms, OtpOptions
             await store.CancelCode(key, challenge, CancellationToken.None);
             throw new RequestError("ارسال پیامک انجام نشد. کمی بعد دوباره تلاش کنید.", 503);
         }
-        return new { challenge, expiresIn=120, retryAfter=60, demoCode=options.Demo ? code : null };
+#if DEBUG
+        if(options.Demo) return new { challenge, expiresIn=120, retryAfter=60, demoCode=code };
+#endif
+        return new { challenge, expiresIn=120, retryAfter=60 };
     }
     public async Task<object> Verify(VerifyCode input, CancellationToken ct)
     {
