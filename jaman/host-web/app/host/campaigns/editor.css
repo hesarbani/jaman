@@ -1,0 +1,256 @@
+.oc {
+  --accent: #00725e;
+  scroll-margin-top: 90px;
+  min-width: 0;
+}
+.oc fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 16px;
+}
+.oc .panel,
+.oc nav {
+  border: 1px solid #e1e9e9;
+  padding: 20px;
+  min-width: 0;
+}
+.oc .stack {
+  gap: 16px;
+  min-width: 0;
+}
+.oc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 28%);
+  gap: 18px;
+  align-items: start;
+}
+.oc nav,
+.oc nav button,
+.oc-line,
+.oc-tools,
+.oc a,
+.oc h3,
+.oc-key,
+.oc-stays label,
+.oc .oc-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.oc .oc-line,
+.oc-tools {
+  flex-wrap: wrap;
+}
+.oc-line {
+  justify-content: space-between;
+  font-size: 13px;
+}
+.oc h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.oc a,
+.oc h3 svg,
+.oc-line b,
+.oc-ticket strong {
+  color: var(--accent);
+}
+.oc a {
+  font-size: 13px;
+  font-weight: bold;
+}
+.oc nav {
+  background: white;
+  border-radius: 16px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.oc nav button {
+  border: 0;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 13px;
+}
+.oc nav button[aria-current] {
+  background: #e8f7f1;
+  color: #006653;
+  font-weight: bold;
+}
+.oc nav b {
+  background: #edf1f3;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+}
+.oc nav button[aria-current] b {
+  color: white;
+  background: var(--accent);
+}
+.oc label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  align-content: start;
+}
+.oc input:not([type="checkbox"]),
+.oc textarea,
+.oc select {
+  border: 1px solid #d5e0df;
+  background: #fff;
+  min-width: 0;
+  width: 100%;
+  font-weight: 400;
+  border-radius: 10px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+.oc input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  padding: 0;
+  margin: 0;
+  flex: none;
+}
+.oc small {
+  font-size: 12px;
+  color: #546976;
+  line-height: 1.9;
+  display: block;
+  font-weight: 400;
+}
+.oc-grid,
+.oc-stays {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.oc .oc-tools button,
+.oc-key button {
+  padding: 7px 10px;
+  font-size: 12px;
+  min-height: 36px;
+}
+.oc .oc-tools input[type="search"] {
+  flex: 1 1 190px;
+}
+.oc-stays {
+  max-height: 240px;
+  overflow: auto;
+  gap: 9px;
+}
+.oc-stays label {
+  border: 1px solid #dde7e6;
+  border-radius: 12px;
+  padding: 11px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.oc-stays label.on {
+  background: #edfaf6;
+  border-color: #68b5a6;
+}
+.oc .oc-summary {
+  position: sticky;
+  top: 82px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.oc-budget,
+.oc-ticket {
+  background: #edf8f4;
+  border-radius: 12px;
+  padding: 15px;
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.oc-budget strong {
+  font-size: 18px;
+  color: #00634f;
+}
+.oc-titles {
+  max-height: 140px;
+  overflow: auto;
+  border-bottom: 1px solid #e1ebe9;
+  padding-bottom: 10px;
+}
+.oc-ticket code {
+  font-size: 15px;
+  font-weight: 700;
+  direction: ltr;
+}
+.oc .oc-add {
+  color: var(--accent);
+  justify-content: center;
+  border: 1px dashed #52a08d;
+  padding: 13px;
+}
+.oc [role="alert"] {
+  color: #a73543;
+  display: block;
+  margin-bottom: 12px;
+}
+.oc .oc-footer {
+  padding: 13px 20px;
+}
+.oc .oc-check {
+  cursor: pointer;
+}
+@media (max-width: 1050px) {
+  .oc-layout {
+    grid-template-columns: 100%;
+  }
+  .oc .oc-summary {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .oc .panel {
+    padding: 14px;
+  }
+  .oc nav {
+    gap: 4px;
+    padding: 5px;
+  }
+  .oc nav button {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    padding: 7px 2px;
+    white-space: normal;
+    height: 100%;
+  }
+  .oc h3 {
+    font-size: 14px;
+  }
+  .oc-grid,
+  .oc-stays,
+  .oc .oc-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oc .oc-tools {
+    gap: 6px;
+  }
+  .oc .oc-footer button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .oc input[type="datetime-local"] {
+    max-width: 100%;
+  }
+  .oc .oc-check {
+    font-size: 12px;
+  }
+}

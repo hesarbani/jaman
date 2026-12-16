@@ -1,0 +1,2078 @@
+{
+  "routes": [
+    {
+      "path": "/admin/login",
+      "role": "admin",
+      "platform": "web",
+      "component": "AdminLoginPage",
+      "design": "original based on Web-Manager",
+      "implementation": "jaman/admin-web/app/admin/login/page.tsx",
+      "tests": [
+        "tests/web/admin-login.cjs",
+        "tests/web/session.cjs"
+      ],
+      "status": "Local demo tested. Live OIDC, MFA and recovery provider pending.",
+      "screenshots": [
+        "screenshots/admin-login-desktop.png",
+        "screenshots/admin-login-mobile.png"
+      ]
+    },
+    {
+      "path": "/users/:id",
+      "role": "admin",
+      "platform": "web",
+      "component": "AdminUserDetailsPage",
+      "implementation": "jaman/admin-web/app/users/[userId]/page.tsx",
+      "tests": [
+        "tests/web/user-details.cjs",
+        "tests/web/account-status.cjs",
+        "API/tests/reservations.mjs"
+      ],
+      "status": "User details and account status changes tested with an isolated API",
+      "screenshots": [
+        "screenshots/user-details.png",
+        "screenshots/user-details-mobile.png",
+        "screenshots/accounts.png",
+        "screenshots/accounts-mobile.png"
+      ]
+    },
+    {
+      "path": "/admin/activity",
+      "role": "admin",
+      "platform": "web",
+      "component": "ActivityPanel",
+      "implementation": "jaman/admin-web/app/admin/activity/ActivityPanel.tsx",
+      "tests": [
+        "tests/web/activity.cjs",
+        "tests/web/session.cjs",
+        "API/tests/activity.mjs"
+      ],
+      "screenshots": [
+        "screenshots/activity.png",
+        "screenshots/activity-mobile.png"
+      ],
+      "status": "Local browser, SQLite and SQL Server tests"
+    },
+    {
+      "path": "/admin/fraud",
+      "role": "admin",
+      "platform": "web",
+      "component": "FraudPanel",
+      "implementation": "jaman/admin-web/app/admin/fraud/FraudPanel.tsx",
+      "tests": [
+        "tests/web/fraud.cjs",
+        "tests/web/session.cjs",
+        "API/tests/fraud.mjs"
+      ],
+      "screenshots": [
+        "screenshots/fraud.png",
+        "screenshots/fraud-mobile.png"
+      ],
+      "status": "Detection, human review and independent appeals tested locally"
+    },
+    {
+      "path": "/admin/security",
+      "role": "admin",
+      "platform": "web",
+      "component": "SecurityPanel",
+      "implementation": "jaman/admin-web/app/admin/security/SecurityPanel.tsx",
+      "tests": [
+        "tests/web/security.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reservations.mjs",
+        "API/tests/IdentityChecks/Program.cs"
+      ],
+      "screenshots": [
+        "screenshots/security.png",
+        "screenshots/security-mobile.png"
+      ],
+      "status": "Device grouping, revocation, session history and browser isolation tested locally"
+    },
+    {
+      "path": "/admin/roles",
+      "role": "admin",
+      "platform": "web",
+      "component": "RolesPanel",
+      "implementation": "jaman/admin-web/app/admin/roles/RolesPanel.tsx",
+      "tests": [
+        "tests/web/account-status.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reservations.mjs",
+        "API/tests/IdentityChecks/Program.cs"
+      ],
+      "screenshots": [
+        "screenshots/roles.png",
+        "screenshots/roles-mobile.png"
+      ],
+      "status": "Role assignment, permission checks, history and restricted manager tested locally"
+    },
+    {
+      "path": "/admin/hosts",
+      "role": "admin",
+      "platform": "web",
+      "component": "AdminHostsPage",
+      "implementation": "jaman/admin-web/app/admin/hosts/page.tsx",
+      "tests": [
+        "tests/web/hosts.cjs",
+        "API/tests/reservations.mjs"
+      ],
+      "screenshots": [
+        "screenshots/hosts.png",
+        "screenshots/hosts-mobile.png"
+      ],
+      "status": "Local browser and API tests"
+    },
+    {
+      "path": "/finance",
+      "role": "admin",
+      "platform": "web",
+      "component": "FinancePanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/finance/FinancePanel.tsx",
+      "tests": [
+        "tests/web/payments.cjs",
+        "tests/web/session.cjs",
+        "API/tests/payments.mjs"
+      ],
+      "screenshots": [
+        "screenshots/payments.png",
+        "screenshots/payments-mobile.png"
+      ],
+      "status": "Local database, review queue and Excel tested. No external bank operations."
+    },
+    {
+      "path": "/finance/transactions",
+      "role": "admin",
+      "platform": "web",
+      "component": "FinancePanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/finance/FinancePanel.tsx",
+      "tests": [
+        "tests/web/payments.cjs",
+        "tests/web/session.cjs",
+        "API/tests/payments.mjs"
+      ],
+      "screenshots": [
+        "screenshots/transactions.png"
+      ],
+      "status": "Local database, review queue and Excel tested. No external bank operations."
+    },
+    {
+      "path": "/finance/reviews",
+      "role": "admin",
+      "platform": "web",
+      "component": "FinancePanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/finance/FinancePanel.tsx",
+      "tests": [
+        "tests/web/payments.cjs",
+        "tests/web/session.cjs",
+        "API/tests/payments.mjs"
+      ],
+      "screenshots": [
+        "screenshots/payment-detail.png"
+      ],
+      "status": "Local database, review queue and Excel tested. No external bank operations."
+    },
+    {
+      "path": "/finance/wallets",
+      "role": "admin",
+      "platform": "web",
+      "component": "WalletPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/finance/wallets/WalletPanel.tsx",
+      "tests": [
+        "tests/web/wallets.cjs",
+        "tests/web/session.cjs",
+        "API/tests/wallets.mjs"
+      ],
+      "screenshots": [
+        "screenshots/wallets.png",
+        "screenshots/wallets-mobile.png"
+      ],
+      "status": "Local database, independent approval, reversal, statement and Excel tested. No external bank operations."
+    },
+    {
+      "path": "/finance/wallets/statement",
+      "role": "admin",
+      "platform": "web",
+      "component": "WalletPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/finance/wallets/WalletPanel.tsx",
+      "tests": [
+        "tests/web/wallets.cjs",
+        "tests/web/session.cjs",
+        "API/tests/wallets.mjs"
+      ],
+      "screenshots": [
+        "screenshots/wallet-statement.png"
+      ],
+      "status": "Local database, independent approval, reversal, statement and Excel tested. No external bank operations."
+    },
+    {
+      "path": "/finance/wallets/requests",
+      "role": "admin",
+      "platform": "web",
+      "component": "WalletPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/finance/wallets/WalletPanel.tsx",
+      "tests": [
+        "tests/web/wallets.cjs",
+        "tests/web/session.cjs",
+        "API/tests/wallets.mjs"
+      ],
+      "screenshots": [
+        "screenshots/wallet-requests.png"
+      ],
+      "status": "Local database, independent approval, reversal, statement and Excel tested. No external bank operations."
+    },
+    {
+      "path": "/finance/commissions",
+      "role": "admin",
+      "platform": "web",
+      "component": "CommissionPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/finance/commissions/CommissionPanel.tsx",
+      "tests": [
+        "tests/web/commissions.cjs",
+        "tests/web/session.cjs",
+        "API/tests/commissions.mjs"
+      ],
+      "screenshots": [
+        "screenshots/commissions.png",
+        "screenshots/commissions-mobile.png",
+        "screenshots/commission-form.png"
+      ],
+      "status": "Local tests with synthetic contracts only. No live commission configured."
+    },
+    {
+      "path": "/finance/commissions/report",
+      "role": "admin",
+      "platform": "web",
+      "component": "CommissionPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/finance/commissions/CommissionPanel.tsx",
+      "tests": [
+        "tests/web/commissions.cjs",
+        "tests/web/session.cjs",
+        "API/tests/commissions.mjs"
+      ],
+      "screenshots": [
+        "screenshots/commission-report.png"
+      ],
+      "status": "Local tests with synthetic contracts only. No live commission configured."
+    },
+    {
+      "path": "/finance/commissions/calculator",
+      "role": "admin",
+      "platform": "web",
+      "component": "CommissionPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/finance/commissions/CommissionPanel.tsx",
+      "tests": [
+        "tests/web/commissions.cjs",
+        "tests/web/session.cjs",
+        "API/tests/commissions.mjs"
+      ],
+      "screenshots": [
+        "screenshots/commission-calculator.png"
+      ],
+      "status": "Local tests with synthetic contracts only. No live commission configured."
+    },
+    {
+      "path": "/admin/finance/payouts",
+      "role": "admin",
+      "platform": "web",
+      "component": "PayoutPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/admin/finance/payouts/PayoutPanel.tsx",
+      "tests": [
+        "tests/web/payouts.cjs",
+        "tests/web/session.cjs",
+        "API/tests/payouts.mjs"
+      ],
+      "screenshots": [
+        "screenshots/payouts.png",
+        "screenshots/payouts-mobile.png"
+      ],
+      "status": "Tested locally with synthetic requests. Bank transfer disabled."
+    },
+    {
+      "path": "/admin/finance/payouts/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "PayoutPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/admin/finance/payouts/PayoutPanel.tsx",
+      "tests": [
+        "tests/web/payouts.cjs",
+        "tests/web/session.cjs",
+        "API/tests/payouts.mjs"
+      ],
+      "screenshots": [
+        "screenshots/payout-detail.png",
+        "screenshots/payout-blocked.png"
+      ],
+      "status": "Tested locally with synthetic requests. Bank transfer disabled."
+    },
+    {
+      "path": "/admin/finance/refunds",
+      "role": "admin",
+      "platform": "web",
+      "component": "RefundPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/admin/finance/refunds/RefundPanel.tsx",
+      "tests": [
+        "tests/web/refunds.cjs",
+        "tests/web/session.cjs",
+        "API/tests/refunds.mjs"
+      ],
+      "screenshots": [
+        "screenshots/refunds.png",
+        "screenshots/refunds-mobile.png"
+      ],
+      "status": "Local refund approval and simulated return tested. No external gateway configured."
+    },
+    {
+      "path": "/admin/finance/refunds/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "RefundPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/admin/finance/refunds/RefundPanel.tsx",
+      "tests": [
+        "tests/web/refunds.cjs",
+        "tests/web/session.cjs",
+        "API/tests/refunds.mjs"
+      ],
+      "screenshots": [
+        "screenshots/refund-detail.png",
+        "screenshots/refund-mobile-detail.png",
+        "screenshots/refund-request.png"
+      ],
+      "status": "Local refund approval and simulated return tested. No external gateway configured."
+    },
+    {
+      "path": "/admin/finance/reconciliation",
+      "role": "admin",
+      "platform": "web",
+      "component": "BankPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/admin/finance/reconciliation/BankPanel.tsx",
+      "tests": [
+        "tests/web/reconciliation.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reconciliation.mjs"
+      ],
+      "screenshots": [
+        "screenshots/bank.png",
+        "screenshots/bank-mobile.png"
+      ],
+      "status": "Tested locally with daily CSV statements and independent review. No live bank connection."
+    },
+    {
+      "path": "/admin/finance/reconciliation/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "BankPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/admin/finance/reconciliation/BankPanel.tsx",
+      "tests": [
+        "tests/web/reconciliation.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reconciliation.mjs"
+      ],
+      "screenshots": [
+        "screenshots/bank-detail.png",
+        "screenshots/bank-mobile-detail.png"
+      ],
+      "status": "Tested locally with daily CSV statements and independent review. No live bank connection."
+    },
+    {
+      "path": "/admin/finance/reconciliation/import",
+      "role": "admin",
+      "platform": "web",
+      "component": "BankPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/admin/finance/reconciliation/BankPanel.tsx",
+      "tests": [
+        "tests/web/reconciliation.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reconciliation.mjs"
+      ],
+      "screenshots": [
+        "screenshots/bank-import.png"
+      ],
+      "status": "Tested locally with daily CSV statements and independent review. No live bank connection."
+    },
+    {
+      "path": "/admin/finance/reports",
+      "role": "admin",
+      "platform": "web",
+      "component": "ReportPanel",
+      "design": "Documentation/Web-Manager/6.png",
+      "implementation": "jaman/admin-web/app/admin/finance/reports/ReportPanel.tsx",
+      "tests": [
+        "tests/web/financial-reports.cjs",
+        "tests/web/session.cjs",
+        "API/tests/financial-reports.mjs"
+      ],
+      "screenshots": [
+        "screenshots/financial.png",
+        "screenshots/financial-mobile.png",
+        "screenshots/financial-export.png"
+      ],
+      "status": "Tested against local financial records with full and summary workbooks."
+    },
+    {
+      "path": "/admin/finance/reports/owners",
+      "role": "admin",
+      "platform": "web",
+      "component": "ReportPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/admin/finance/reports/ReportPanel.tsx",
+      "tests": [
+        "tests/web/financial-reports.cjs",
+        "tests/web/session.cjs",
+        "API/tests/financial-reports.mjs"
+      ],
+      "screenshots": [
+        "screenshots/financial-owners.png"
+      ],
+      "status": "Tested against local financial records with full and summary workbooks."
+    },
+    {
+      "path": "/admin/finance/reports/entries",
+      "role": "admin",
+      "platform": "web",
+      "component": "ReportPanel",
+      "design": "Documentation/Web-Manager/5.png",
+      "implementation": "jaman/admin-web/app/admin/finance/reports/ReportPanel.tsx",
+      "tests": [
+        "tests/web/financial-reports.cjs",
+        "tests/web/session.cjs",
+        "API/tests/financial-reports.mjs"
+      ],
+      "screenshots": [
+        "screenshots/financial-entries.png"
+      ],
+      "status": "Tested against local financial records with full and summary workbooks."
+    },
+    {
+      "path": "/admin/locations",
+      "role": "admin",
+      "platform": "web",
+      "component": "LocationsPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/locations/LocationsPanel.tsx",
+      "tests": [
+        "tests/web/locations.cjs",
+        "tests/web/session.cjs",
+        "API/tests/locations.mjs"
+      ],
+      "screenshots": [
+        "screenshots/locations.png",
+        "screenshots/locations-form.png",
+        "screenshots/locations-mobile.png"
+      ],
+      "status": "Tested in Edge using the local demo catalog."
+    },
+    {
+      "path": "/admin/locations/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "LocationsPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/locations/LocationsPanel.tsx",
+      "tests": [
+        "tests/web/locations.cjs",
+        "tests/web/session.cjs",
+        "API/tests/locations.mjs"
+      ],
+      "screenshots": [
+        "screenshots/locations-detail.png"
+      ],
+      "status": "Tested in Edge using the local demo catalog."
+    },
+    {
+      "path": "/admin/amenities",
+      "role": "admin",
+      "platform": "web",
+      "component": "AmenityPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/amenities/AmenityPanel.tsx",
+      "tests": [
+        "tests/web/amenities.cjs",
+        "tests/web/session.cjs",
+        "API/tests/amenities.mjs"
+      ],
+      "screenshots": [
+        "screenshots/amenities.png",
+        "screenshots/amenities-form.png",
+        "screenshots/amenities-mobile.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/admin/amenities/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "AmenityPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/amenities/AmenityPanel.tsx",
+      "tests": [
+        "tests/web/amenities.cjs",
+        "tests/web/session.cjs",
+        "API/tests/amenities.mjs"
+      ],
+      "screenshots": [
+        "screenshots/amenities-detail.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/admin/reviews",
+      "role": "admin",
+      "platform": "web",
+      "component": "ReviewPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "Web/ReviewPanel.tsx",
+      "tests": [
+        "tests/web/reviews.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reviews.mjs"
+      ],
+      "screenshots": [
+        "screenshots/reviews.png",
+        "screenshots/reviews-mobile.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/admin/reviews/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "ReviewPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "Web/ReviewPanel.tsx",
+      "tests": [
+        "tests/web/reviews.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reviews.mjs"
+      ],
+      "screenshots": [
+        "screenshots/reviews-detail.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/host/reviews",
+      "role": "host",
+      "platform": "web",
+      "component": "ReviewPanel",
+      "design": "original based on Web-Owner",
+      "implementation": "Web/ReviewPanel.tsx",
+      "tests": [
+        "tests/web/reviews.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reviews.mjs"
+      ],
+      "screenshots": [
+        "screenshots/reviews-host.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/account/bookings",
+      "role": "guest",
+      "platform": "web",
+      "component": "ReviewPanel",
+      "design": "original based on Web-User",
+      "implementation": "Web/ReviewPanel.tsx",
+      "tests": [
+        "tests/web/reviews.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reviews.mjs"
+      ],
+      "screenshots": [
+        "screenshots/reviews-submit.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/properties/:id",
+      "role": "guest",
+      "platform": "web",
+      "component": "ReviewPanel",
+      "design": "original based on Web-User",
+      "implementation": "Web/ReviewPanel.tsx",
+      "tests": [
+        "tests/web/reviews.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reviews.mjs"
+      ],
+      "screenshots": [
+        "screenshots/reviews-public.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/admin/campaigns",
+      "role": "admin",
+      "platform": "web",
+      "component": "CampaignPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "Web/CampaignPanel.tsx",
+      "tests": [
+        "tests/web/campaigns.cjs",
+        "tests/web/session.cjs",
+        "API/tests/campaigns.mjs"
+      ],
+      "screenshots": [
+        "screenshots/campaigns.png",
+        "screenshots/campaigns-form.png",
+        "screenshots/campaigns-mobile.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/admin/campaigns/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "CampaignPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "Web/CampaignPanel.tsx",
+      "tests": [
+        "tests/web/campaigns.cjs",
+        "tests/web/session.cjs",
+        "API/tests/campaigns.mjs"
+      ],
+      "screenshots": [
+        "screenshots/campaigns-detail.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/host/campaigns",
+      "role": "host",
+      "platform": "web",
+      "component": "CampaignPanel",
+      "design": "original based on Web-Owner",
+      "implementation": "Web/CampaignPanel.tsx",
+      "tests": [
+        "tests/web/campaigns.cjs",
+        "tests/web/session.cjs",
+        "API/tests/campaigns.mjs",
+        "tests/web/owner-campaigns.cjs"
+      ],
+      "screenshots": [
+        "screenshots/campaigns-host.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/host/campaigns/details",
+      "role": "host",
+      "platform": "web",
+      "component": "CampaignPanel",
+      "design": "original based on Web-Owner",
+      "implementation": "Web/CampaignPanel.tsx",
+      "tests": [
+        "tests/web/campaigns.cjs",
+        "tests/web/session.cjs",
+        "API/tests/campaigns.mjs",
+        "tests/web/owner-campaigns.cjs"
+      ],
+      "screenshots": [],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/checkout/:stayId",
+      "role": "guest",
+      "platform": "web",
+      "component": "Guest",
+      "design": "original based on Web-User",
+      "implementation": "jaman/guest-web/app/Portal.tsx",
+      "tests": [
+        "tests/web/campaigns.cjs",
+        "tests/web/session.cjs",
+        "API/tests/campaigns.mjs"
+      ],
+      "screenshots": [
+        "screenshots/campaigns-checkout.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/admin/disputes",
+      "role": "admin",
+      "platform": "web",
+      "component": "DisputePanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "Web/DisputePanel.tsx",
+      "tests": [
+        "tests/web/disputes.cjs",
+        "tests/web/session.cjs",
+        "API/tests/disputes.mjs"
+      ],
+      "screenshots": [
+        "screenshots/disputes.png",
+        "screenshots/disputes-mobile.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/admin/disputes/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "DisputePanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "Web/DisputePanel.tsx",
+      "tests": [
+        "tests/web/disputes.cjs",
+        "tests/web/session.cjs",
+        "API/tests/disputes.mjs"
+      ],
+      "screenshots": [
+        "screenshots/disputes-details.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/host/disputes",
+      "role": "host",
+      "platform": "web",
+      "component": "DisputePanel",
+      "design": "original based on Web-Host",
+      "implementation": "Web/DisputePanel.tsx",
+      "tests": [
+        "tests/web/disputes.cjs",
+        "tests/web/session.cjs",
+        "API/tests/disputes.mjs"
+      ],
+      "screenshots": [
+        "screenshots/owner-disputes.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested across host, guest and admin. Private evidence, duplicate detection and settlement proposals verified."
+    },
+    {
+      "path": "/host/disputes/details",
+      "role": "host",
+      "platform": "web",
+      "component": "DisputePanel",
+      "design": "original based on Web-Host",
+      "implementation": "Web/DisputePanel.tsx",
+      "tests": [
+        "tests/web/disputes.cjs",
+        "tests/web/session.cjs",
+        "API/tests/disputes.mjs"
+      ],
+      "screenshots": [
+        "screenshots/disputes-host.png",
+        "screenshots/owner-dispute-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested across host, guest and admin. Private evidence, duplicate detection and settlement proposals verified."
+    },
+    {
+      "path": "/account/disputes",
+      "role": "guest",
+      "platform": "web",
+      "component": "DisputePanel",
+      "design": "original based on Web-User",
+      "implementation": "Web/DisputePanel.tsx",
+      "tests": [
+        "tests/web/disputes.cjs",
+        "tests/web/session.cjs",
+        "API/tests/disputes.mjs"
+      ],
+      "screenshots": [],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/account/disputes/details",
+      "role": "guest",
+      "platform": "web",
+      "component": "DisputePanel",
+      "design": "original based on Web-User",
+      "implementation": "Web/DisputePanel.tsx",
+      "tests": [
+        "tests/web/disputes.cjs",
+        "tests/web/session.cjs",
+        "API/tests/disputes.mjs"
+      ],
+      "screenshots": [
+        "screenshots/disputes-guest.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/support",
+      "role": "admin",
+      "platform": "web",
+      "component": "TicketPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "Web/TicketPanel.tsx",
+      "tests": [
+        "tests/web/tickets.cjs",
+        "tests/web/routes.cjs",
+        "API/tests/tickets.mjs"
+      ],
+      "screenshots": [
+        "screenshots/tickets.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/admin/support/:ticketId",
+      "role": "admin",
+      "platform": "web",
+      "component": "TicketPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "Web/TicketPanel.tsx",
+      "tests": [
+        "tests/web/tickets.cjs",
+        "tests/web/routes.cjs",
+        "API/tests/tickets.mjs"
+      ],
+      "screenshots": [
+        "screenshots/tickets-details.png",
+        "screenshots/tickets-mobile.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/support",
+      "role": "host",
+      "platform": "web",
+      "component": "TicketPanel",
+      "design": "original based on Web-Host",
+      "implementation": "Web/TicketPanel.tsx",
+      "tests": [
+        "tests/web/tickets.cjs",
+        "tests/web/routes.cjs",
+        "API/tests/tickets.mjs"
+      ],
+      "screenshots": [],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/support/:ticketId",
+      "role": "host",
+      "platform": "web",
+      "component": "TicketPanel",
+      "design": "original based on Web-Host",
+      "implementation": "Web/TicketPanel.tsx",
+      "tests": [
+        "tests/web/tickets.cjs",
+        "tests/web/routes.cjs",
+        "API/tests/tickets.mjs"
+      ],
+      "screenshots": [],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/support",
+      "role": "guest",
+      "platform": "web",
+      "component": "TicketPanel",
+      "design": "original based on Web-User",
+      "implementation": "Web/TicketPanel.tsx",
+      "tests": [
+        "tests/web/tickets.cjs",
+        "tests/web/routes.cjs",
+        "API/tests/tickets.mjs"
+      ],
+      "screenshots": [],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/support/:ticketId",
+      "role": "guest",
+      "platform": "web",
+      "component": "TicketPanel",
+      "design": "original based on Web-User",
+      "implementation": "Web/TicketPanel.tsx",
+      "tests": [
+        "tests/web/tickets.cjs",
+        "tests/web/routes.cjs",
+        "API/tests/tickets.mjs"
+      ],
+      "screenshots": [
+        "screenshots/tickets-guest.png"
+      ],
+      "status": "Tested in Edge across admin, host and guest with isolated demo data."
+    },
+    {
+      "path": "/admin/content",
+      "role": "admin",
+      "platform": "web",
+      "component": "ContentPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/content/ContentPanel.tsx",
+      "tests": [
+        "tests/web/content.cjs",
+        "tests/web/session.cjs",
+        "API/tests/content.mjs"
+      ],
+      "screenshots": [
+        "screenshots/content.png"
+      ],
+      "status": "Tested in Edge with isolated demo data."
+    },
+    {
+      "path": "/admin/content/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "ContentPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/content/ContentPanel.tsx",
+      "tests": [
+        "tests/web/content.cjs",
+        "tests/web/session.cjs",
+        "API/tests/content.mjs"
+      ],
+      "screenshots": [
+        "screenshots/content-editor.png",
+        "screenshots/content-mobile.png"
+      ],
+      "status": "Tested in Edge with isolated demo data."
+    },
+    {
+      "path": "/pages",
+      "role": "guest",
+      "platform": "web",
+      "component": "Page",
+      "design": "Documentation/Web-User/1.png",
+      "implementation": "jaman/guest-web/app/pages/page.tsx",
+      "tests": [
+        "tests/web/content.cjs",
+        "tests/web/session.cjs",
+        "API/tests/content.mjs"
+      ],
+      "screenshots": [],
+      "status": "Tested in Edge with isolated demo data."
+    },
+    {
+      "path": "/",
+      "role": "guest",
+      "platform": "web",
+      "component": "BlockView",
+      "design": "Documentation/Web-User/1.png",
+      "implementation": "Web/SiteBlocks.tsx",
+      "tests": [
+        "tests/web/content.cjs",
+        "tests/web/session.cjs",
+        "API/tests/content.mjs"
+      ],
+      "screenshots": [
+        "screenshots/content-home.png"
+      ],
+      "status": "Tested in Edge with isolated demo data."
+    },
+    {
+      "path": "/admin/notifications",
+      "role": "admin",
+      "platform": "web",
+      "component": "BroadcastPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/notifications/BroadcastPanel.tsx",
+      "tests": [
+        "tests/web/broadcasts.cjs",
+        "tests/web/session.cjs",
+        "API/tests/broadcasts.mjs"
+      ],
+      "screenshots": [
+        "screenshots/broadcasts.png"
+      ],
+      "status": "Tested in Edge with isolated demo data."
+    },
+    {
+      "path": "/admin/notifications/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "BroadcastPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/notifications/BroadcastPanel.tsx",
+      "tests": [
+        "tests/web/broadcasts.cjs",
+        "tests/web/session.cjs",
+        "API/tests/broadcasts.mjs"
+      ],
+      "screenshots": [
+        "screenshots/broadcasts-editor.png",
+        "screenshots/broadcasts-details.png",
+        "screenshots/broadcasts-mobile.png"
+      ],
+      "status": "Tested in Edge with isolated demo data."
+    },
+    {
+      "path": "/account/notifications",
+      "role": "guest",
+      "platform": "web",
+      "component": "Inbox",
+      "design": "original based on Web-User",
+      "implementation": "Web/Inbox.tsx",
+      "tests": [
+        "tests/web/broadcasts.cjs",
+        "tests/web/session.cjs",
+        "API/tests/broadcasts.mjs"
+      ],
+      "screenshots": [
+        "screenshots/broadcasts-inbox.png"
+      ],
+      "status": "Tested in Edge with isolated demo data."
+    },
+    {
+      "path": "/host/notifications",
+      "role": "host",
+      "platform": "web",
+      "component": "Inbox",
+      "design": "original based on Web-Owner",
+      "implementation": "Web/Inbox.tsx",
+      "tests": [
+        "tests/web/broadcasts.cjs",
+        "tests/web/session.cjs",
+        "API/tests/broadcasts.mjs"
+      ],
+      "screenshots": [],
+      "status": "Tested in Edge with isolated demo data."
+    },
+    {
+      "path": "/admin/integrations",
+      "role": "admin",
+      "platform": "web",
+      "component": "IntegrationsPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/integrations/IntegrationsPanel.tsx",
+      "tests": [
+        "tests/web/integrations.cjs",
+        "tests/web/session.cjs",
+        "API/tests/integrations.mjs",
+        "API/tests/IdentityChecks/IntegrationMonitorChecks.cs"
+      ],
+      "screenshots": [
+        "screenshots/integrations.png"
+      ],
+      "status": "Tested in Edge with a local sandbox provider."
+    },
+    {
+      "path": "/admin/integrations/details",
+      "role": "admin",
+      "platform": "web",
+      "component": "IntegrationsPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/integrations/IntegrationsPanel.tsx",
+      "tests": [
+        "tests/web/integrations.cjs",
+        "tests/web/session.cjs",
+        "API/tests/integrations.mjs",
+        "API/tests/IdentityChecks/IntegrationMonitorChecks.cs"
+      ],
+      "screenshots": [
+        "screenshots/integrations-details.png",
+        "screenshots/integrations-mobile.png"
+      ],
+      "status": "Tested in Edge with a local sandbox provider."
+    },
+    {
+      "path": "/admin/monitoring",
+      "role": "admin",
+      "platform": "web",
+      "component": "MonitoringPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/monitoring/MonitoringPanel.tsx",
+      "tests": [
+        "tests/web/monitoring.cjs",
+        "tests/web/session.cjs",
+        "API/tests/monitoring.mjs",
+        "API/tests/IdentityChecks/MonitoringChecks.cs"
+      ],
+      "screenshots": [
+        "screenshots/monitoring.png",
+        "screenshots/monitoring-alerts.png",
+        "screenshots/monitoring-mobile.png"
+      ],
+      "status": "Tested in Edge with an isolated local API."
+    },
+    {
+      "path": "/admin/backup",
+      "role": "admin",
+      "platform": "web",
+      "component": "BackupPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/backup/BackupPanel.tsx",
+      "tests": [
+        "tests/web/backup.cjs",
+        "tests/web/session.cjs",
+        "API/tests/backup.mjs",
+        "API/tests/IdentityChecks/Program.cs"
+      ],
+      "screenshots": [
+        "screenshots/backup.png",
+        "screenshots/backup-history.png",
+        "screenshots/backup-mobile.png"
+      ],
+      "status": "Tested in Edge with SQL Server LocalDB and isolated recovery databases."
+    },
+    {
+      "path": "/admin/ai",
+      "role": "admin",
+      "platform": "web",
+      "component": "AiPanel",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/ai/AiPanel.tsx",
+      "tests": [
+        "tests/web/ai.cjs",
+        "tests/web/session.cjs",
+        "API/tests/ai.mjs",
+        "API/tests/IdentityChecks/Program.cs"
+      ],
+      "screenshots": [
+        "screenshots/ai.png",
+        "screenshots/ai-evaluation.png",
+        "screenshots/ai-mobile.png"
+      ],
+      "status": "Tested in Edge with local rules and in API tests with an isolated gateway."
+    },
+    {
+      "path": "/host/register",
+      "role": "host",
+      "platform": "web",
+      "component": "HostRegister",
+      "design": "Documentation/Web-Owner/1.png",
+      "implementation": "jaman/host-web/app/host/register/page.tsx",
+      "tests": [
+        "tests/web/enrollment.cjs",
+        "tests/web/session.cjs",
+        "API/tests/IdentityChecks/HostChecks.cs"
+      ],
+      "screenshots": [
+        "screenshots/owner-register.png"
+      ],
+      "status": "Tested in Edge with synthetic documents and in API tests with signed identities."
+    },
+    {
+      "path": "/host/verification",
+      "role": "host",
+      "platform": "web",
+      "component": "Verification",
+      "design": "Documentation/Web-Owner/1.png",
+      "implementation": "jaman/host-web/app/host/verification/Verification.tsx",
+      "tests": [
+        "tests/web/enrollment.cjs",
+        "tests/web/session.cjs",
+        "API/tests/IdentityChecks/HostChecks.cs"
+      ],
+      "screenshots": [
+        "screenshots/owner-identity.png",
+        "screenshots/owner-verified.png",
+        "screenshots/owner-mobile.png"
+      ],
+      "status": "Tested in Edge with synthetic documents and in API tests with signed identities."
+    },
+    {
+      "path": "/admin/verification",
+      "role": "admin",
+      "platform": "web",
+      "component": "VerificationQueue",
+      "design": "Documentation/Web-Manager/7.png",
+      "implementation": "jaman/admin-web/app/admin/verification/VerificationQueue.tsx",
+      "tests": [
+        "tests/web/enrollment.cjs",
+        "tests/web/session.cjs",
+        "API/tests/IdentityChecks/HostChecks.cs",
+        "tests/web/ownership.cjs",
+        "API/tests/ownership.mjs",
+        "tests/web/guest-verification.cjs",
+        "API/tests/guest-verification.mjs"
+      ],
+      "screenshots": [
+        "screenshots/owner-queue.png",
+        "screenshots/ownership-queue.png",
+        "screenshots/guest-queue.png"
+      ],
+      "status": "Tested in Edge with synthetic documents and in API tests with signed identities."
+    },
+    {
+      "path": "/host/profile",
+      "role": "host",
+      "platform": "web",
+      "component": "OwnerProfile",
+      "design": "Documentation/Web-Owner/1.png",
+      "implementation": "jaman/host-web/app/host/profile/OwnerProfile.tsx",
+      "tests": [
+        "tests/web/profile.cjs",
+        "tests/web/session.cjs",
+        "API/tests/profile.mjs",
+        "API/tests/IdentityChecks/HostChecks.cs"
+      ],
+      "screenshots": [
+        "screenshots/profile.png",
+        "screenshots/profile-mobile.png"
+      ],
+      "status": "Tested in Edge on desktop and mobile layouts with an isolated demo database."
+    },
+    {
+      "path": "/host/profile/edit",
+      "role": "host",
+      "platform": "web",
+      "component": "OwnerProfile",
+      "design": "Documentation/Web-Owner/1.png",
+      "implementation": "jaman/host-web/app/host/profile/OwnerProfile.tsx",
+      "tests": [
+        "tests/web/profile.cjs",
+        "tests/web/session.cjs",
+        "API/tests/profile.mjs",
+        "API/tests/IdentityChecks/HostChecks.cs"
+      ],
+      "screenshots": [
+        "screenshots/profile-edit.png",
+        "screenshots/profile-edit-mobile.png"
+      ],
+      "status": "Tested in Edge on desktop and mobile layouts with an isolated demo database."
+    },
+    {
+      "path": "/host/ownership",
+      "role": "host",
+      "platform": "web",
+      "component": "Ownership",
+      "design": "Documentation/Web-Owner/1.png",
+      "implementation": "jaman/host-web/app/host/ownership/Ownership.tsx",
+      "tests": [
+        "tests/web/ownership.cjs",
+        "tests/web/session.cjs",
+        "API/tests/ownership.mjs"
+      ],
+      "screenshots": [
+        "screenshots/ownership.png",
+        "screenshots/ownership-mobile.png",
+        "screenshots/ownership-history.png"
+      ],
+      "status": "Tested with synthetic documents on desktop and mobile layouts in Edge."
+    },
+    {
+      "path": "/properties/new",
+      "role": "host",
+      "platform": "web",
+      "component": "ListingWizard",
+      "design": "Documentation/Web-Owner/3.png",
+      "implementation": "jaman/host-web/app/properties/ListingWizard.tsx",
+      "tests": [
+        "tests/web/listings.cjs",
+        "tests/web/session.cjs",
+        "API/tests/listings.mjs",
+        "tests/web/map.cjs"
+      ],
+      "screenshots": [
+        "screenshots/listing.png",
+        "screenshots/listing-mobile.png",
+        "screenshots/listing-images.png",
+        "screenshots/listing-preview.png",
+        "screenshots/map.png",
+        "screenshots/map-mobile.png"
+      ],
+      "status": "Eight steps plus final preview. Tested on Edge with synthetic data."
+    },
+    {
+      "path": "/properties/[stayId]/edit",
+      "role": "host",
+      "platform": "web",
+      "component": "ListingWizard",
+      "design": "Documentation/Web-Owner/3.png",
+      "implementation": "jaman/host-web/app/properties/ListingWizard.tsx",
+      "tests": [
+        "tests/web/listings.cjs",
+        "tests/web/session.cjs",
+        "API/tests/listings.mjs",
+        "tests/web/map.cjs"
+      ],
+      "screenshots": [
+        "screenshots/listing.png",
+        "screenshots/listing-mobile.png",
+        "screenshots/listing-images.png",
+        "screenshots/listing-preview.png",
+        "screenshots/map.png",
+        "screenshots/map-mobile.png"
+      ],
+      "status": "Eight steps plus final preview. Tested on Edge with synthetic data."
+    },
+    {
+      "path": "/host/gallery",
+      "role": "host",
+      "platform": "web",
+      "component": "OwnerGallery",
+      "design": "Documentation/Web-Owner/3.png",
+      "implementation": "jaman/host-web/app/host/gallery/OwnerGallery.tsx",
+      "tests": [
+        "tests/web/gallery.cjs",
+        "tests/web/listings.cjs",
+        "API/tests/gallery.mjs"
+      ],
+      "screenshots": [
+        "screenshots/gallery.png",
+        "screenshots/gallery-manage.png",
+        "screenshots/gallery-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with synthetic uploads."
+    },
+    {
+      "path": "/host/house-rules",
+      "role": "host",
+      "platform": "web",
+      "component": "OwnerRules",
+      "design": "Documentation/Web-Owner/5.png",
+      "implementation": "jaman/host-web/app/host/house-rules/OwnerRules.tsx",
+      "tests": [
+        "tests/web/house-rules.cjs",
+        "tests/web/amenities.cjs",
+        "tests/web/listings.cjs",
+        "API/tests/house-rules.mjs"
+      ],
+      "screenshots": [
+        "screenshots/house-rules.png",
+        "screenshots/house-rules-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with synthetic data."
+    },
+    {
+      "path": "/host/calendar",
+      "role": "host",
+      "platform": "web",
+      "component": "OwnerMonth",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/calendar/Calendar.tsx",
+      "tests": [
+        "tests/web/calendar.cjs",
+        "API/tests/calendar.mjs",
+        "API/tests/reservations.mjs"
+      ],
+      "screenshots": [
+        "screenshots/calendar.png",
+        "screenshots/calendar-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data. Also available at /calendar."
+    },
+    {
+      "path": "/pricing",
+      "role": "host",
+      "platform": "web",
+      "component": "Pricing",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/pricing/Pricing.tsx",
+      "tests": [
+        "tests/web/pricing.cjs",
+        "API/tests/pricing.mjs"
+      ],
+      "screenshots": [
+        "screenshots/pricing.png",
+        "screenshots/pricing-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data."
+    },
+    {
+      "path": "/host/campaigns/new",
+      "role": "host",
+      "platform": "web",
+      "component": "CampaignEditor",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/host/campaigns/CampaignEditor.tsx",
+      "tests": [
+        "tests/web/owner-campaigns.cjs",
+        "tests/web/campaigns.cjs",
+        "API/tests/campaigns.mjs"
+      ],
+      "screenshots": [
+        "screenshots/owner-campaigns.png",
+        "screenshots/owner-campaigns-codes.png",
+        "screenshots/owner-campaigns-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data."
+    },
+    {
+      "path": "/host/campaigns/edit",
+      "role": "host",
+      "platform": "web",
+      "component": "CampaignEditor",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/host/campaigns/CampaignEditor.tsx",
+      "tests": [
+        "tests/web/owner-campaigns.cjs",
+        "tests/web/campaigns.cjs",
+        "API/tests/campaigns.mjs"
+      ],
+      "screenshots": [
+        "screenshots/owner-campaigns.png",
+        "screenshots/owner-campaigns-codes.png",
+        "screenshots/owner-campaigns-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data."
+    },
+    {
+      "path": "/host/bank-accounts",
+      "role": "host",
+      "platform": "web",
+      "component": "OwnerBanks",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/host/bank-accounts/OwnerBanks.tsx",
+      "tests": [
+        "tests/web/banks.cjs",
+        "API/tests/banks.mjs",
+        "API/tests/payouts.mjs"
+      ],
+      "screenshots": [
+        "screenshots/banks.png",
+        "screenshots/banks-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with synthetic accounts. Live verification requires a configured provider."
+    },
+    {
+      "path": "/host/earnings",
+      "role": "host",
+      "platform": "web",
+      "component": "OwnerWallet",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/earnings/OwnerWallet.tsx",
+      "tests": [
+        "tests/web/owner-wallet.cjs",
+        "API/tests/owner-wallet.mjs",
+        "API/tests/payouts.mjs"
+      ],
+      "screenshots": [
+        "screenshots/owner-wallet.png",
+        "screenshots/owner-wallet-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with two synthetic listings. Requests enter the admin review queue."
+    },
+    {
+      "path": "/host/earnings/request",
+      "role": "host",
+      "platform": "web",
+      "component": "OwnerWallet",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/earnings/OwnerWallet.tsx",
+      "tests": [
+        "tests/web/owner-wallet.cjs",
+        "API/tests/owner-wallet.mjs",
+        "API/tests/payouts.mjs"
+      ],
+      "screenshots": [
+        "screenshots/owner-withdrawal.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with two synthetic listings. Requests enter the admin review queue."
+    },
+    {
+      "path": "/host/messages",
+      "role": "host",
+      "platform": "web",
+      "component": "BookingChat",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "Web/BookingChat.tsx",
+      "tests": [
+        "tests/web/booking-chat.cjs",
+        "API/tests/booking-chat.mjs"
+      ],
+      "screenshots": [
+        "screenshots/booking-chat.png",
+        "screenshots/booking-chat-mobile.png"
+      ],
+      "status": "Edge with isolated host and guest sessions, payment gating and two separate reservations."
+    },
+    {
+      "path": "/account/messages",
+      "role": "guest",
+      "platform": "web",
+      "component": "BookingChat",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "Web/BookingChat.tsx",
+      "tests": [
+        "tests/web/booking-chat.cjs",
+        "API/tests/booking-chat.mjs",
+        "API/tests/guest-payments.mjs",
+        "tests/web/guest-payments.cjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-chat.png",
+        "screenshots/guest-chat-mobile.png"
+      ],
+      "status": "Desktop and mobile Edge verified from simulated payment receipt and trip inbox. SQL Server and SQLite tests cover blocked payment states and participant isolation."
+    },
+    {
+      "path": "/host/reviews/details",
+      "role": "host",
+      "platform": "web",
+      "component": "ReviewPanel",
+      "design": "original based on Web-Owner",
+      "implementation": "Web/ReviewPanel.tsx",
+      "tests": [
+        "tests/web/reviews.cjs",
+        "tests/web/session.cjs",
+        "API/tests/reviews.mjs"
+      ],
+      "screenshots": [
+        "screenshots/reply-editor.png",
+        "screenshots/reply-mobile.png"
+      ],
+      "status": "Edge desktop and mobile with isolated data. Includes preview, revision, withdrawal and resubmission for moderation."
+    },
+    {
+      "path": "/host/team",
+      "role": "host",
+      "platform": "web",
+      "component": "Team",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/host/team/Team.tsx",
+      "tests": [
+        "tests/web/team.cjs",
+        "API/tests/team.mjs"
+      ],
+      "screenshots": [
+        "screenshots/team.png",
+        "screenshots/team-invite.png",
+        "screenshots/team-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with two isolated host sessions."
+    },
+    {
+      "path": "/host/team/work",
+      "role": "host",
+      "platform": "web",
+      "component": "Team",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/host/team/Team.tsx",
+      "tests": [
+        "tests/web/team.cjs",
+        "API/tests/team.mjs"
+      ],
+      "screenshots": [
+        "screenshots/team-work.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with two isolated host sessions."
+    },
+    {
+      "path": "/host/checkin",
+      "role": "host",
+      "platform": "web",
+      "component": "Visits",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/host/checkin/Visits.tsx",
+      "tests": [
+        "tests/web/visits.cjs",
+        "API/tests/visits.mjs",
+        "API/tests/calendar.mjs"
+      ],
+      "screenshots": [
+        "screenshots/visits.png",
+        "screenshots/visit-entry.png",
+        "screenshots/visit-exit.png",
+        "screenshots/visit-history.png"
+      ],
+      "status": "Edge desktop and mobile layouts with isolated data. Host and guest views verified."
+    },
+    {
+      "path": "/host/competitors",
+      "role": "host",
+      "platform": "web",
+      "component": "Competitors",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/host/competitors/Competitors.tsx",
+      "tests": [
+        "tests/web/competitors.cjs",
+        "API/tests/competitors.mjs"
+      ],
+      "screenshots": [
+        "screenshots/market.png",
+        "screenshots/market-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts verified with isolated data."
+    },
+    {
+      "path": "/host/pricing",
+      "role": "host",
+      "platform": "web",
+      "component": "SmartPricing",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/host-web/app/host/pricing/SmartPricing.tsx",
+      "tests": [
+        "tests/web/smart-pricing.cjs",
+        "API/tests/smart-pricing.mjs"
+      ],
+      "screenshots": [
+        "screenshots/smart.png",
+        "screenshots/smart-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data."
+    },
+    {
+      "path": "/auth/login",
+      "role": "guest",
+      "platform": "web",
+      "component": "GuestLogin",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/auth/GuestLogin.tsx",
+      "tests": [
+        "tests/web/guest-otp.cjs",
+        "tests/web/session.cjs",
+        "API/tests/guest-otp.mjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-login.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data and simulated SMS."
+    },
+    {
+      "path": "/auth/otp",
+      "role": "guest",
+      "platform": "web",
+      "component": "GuestLogin",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/auth/GuestLogin.tsx",
+      "tests": [
+        "tests/web/guest-otp.cjs",
+        "tests/web/session.cjs",
+        "API/tests/guest-otp.mjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-otp.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data and simulated SMS."
+    },
+    {
+      "path": "/account/profile",
+      "role": "guest",
+      "platform": "web",
+      "component": "GuestProfile",
+      "design": "Documentation/Web-User/7.png",
+      "implementation": "jaman/guest-web/app/account/profile/GuestProfile.tsx",
+      "tests": [
+        "tests/web/guest-profile.cjs",
+        "tests/web/session.cjs",
+        "API/tests/guest-profile.mjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-profile.png",
+        "screenshots/guest-profile-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data and simulated SMS."
+    },
+    {
+      "path": "/account/profile/edit",
+      "role": "guest",
+      "platform": "web",
+      "component": "GuestProfile",
+      "design": "Documentation/Web-User/7.png",
+      "implementation": "jaman/guest-web/app/account/profile/GuestProfile.tsx",
+      "tests": [
+        "tests/web/guest-profile.cjs",
+        "tests/web/session.cjs",
+        "API/tests/guest-profile.mjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-profile-edit.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data and simulated SMS."
+    },
+    {
+      "path": "/account/verification",
+      "role": "guest",
+      "platform": "web",
+      "component": "GuestVerification",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/account/verification/GuestVerification.tsx",
+      "tests": [
+        "tests/web/guest-verification.cjs",
+        "tests/web/session.cjs",
+        "API/tests/guest-verification.mjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-verification.png",
+        "screenshots/guest-verification-mobile.png",
+        "screenshots/guest-verified.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with synthetic evidence and human review."
+    },
+    {
+      "path": "/search",
+      "role": "guest",
+      "platform": "web",
+      "component": "AdvancedSearch",
+      "design": "Documentation/Web-User/3.png",
+      "implementation": "jaman/guest-web/app/search/AdvancedSearch.tsx",
+      "tests": [
+        "tests/web/amenity-search.cjs",
+        "tests/web/amenities.cjs"
+      ],
+      "screenshots": [
+        "screenshots/amenity-search.png",
+        "screenshots/amenity-search-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with isolated data and offline tiles."
+    },
+    {
+      "path": "/search?map=1",
+      "role": "guest",
+      "platform": "web",
+      "component": "CityMap",
+      "design": "Documentation/Web-User/3.png",
+      "implementation": "jaman/guest-web/app/search/CityMap.tsx",
+      "tests": [
+        "tests/web/amenity-search.cjs",
+        "tests/web/map-search.cjs"
+      ],
+      "screenshots": [
+        "screenshots/live-map.png",
+        "screenshots/live-map-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts with live OSM tiles and local demo data."
+    },
+    {
+      "path": "/properties/:id",
+      "role": "guest",
+      "platform": "web",
+      "component": "GuestGallery",
+      "design": "Documentation/Web-User/4.png",
+      "implementation": "jaman/guest-web/app/GuestGallery.tsx",
+      "tests": [
+        "tests/web/listings.cjs",
+        "tests/web/amenity-search.cjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-gallery-demo.png",
+        "screenshots/guest-gallery-mobile.png"
+      ],
+      "status": "The screenshots show the optional design preview. Edge tests use owner uploads and admin publication in an isolated database."
+    },
+    {
+      "path": "/compare",
+      "role": "guest",
+      "platform": "web",
+      "component": "Comparison",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/compare/Comparison.tsx",
+      "tests": [
+        "tests/web/compare.cjs",
+        "tests/web/amenity-search.cjs"
+      ],
+      "screenshots": [
+        "screenshots/compare.png",
+        "screenshots/compare-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with the local demo catalog and booking quotes."
+    },
+    {
+      "path": "/properties/:id",
+      "role": "guest",
+      "platform": "web",
+      "component": "GuestConditions",
+      "design": "Documentation/Web-User/4.png",
+      "implementation": "Web/GuestConditions.tsx",
+      "tests": [
+        "tests/web/house-rules.cjs",
+        "tests/web/guest-conditions.cjs",
+        "API/tests/refunds.mjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-conditions.png",
+        "screenshots/guest-conditions-mobile.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with an isolated cancellation policy. LocalDB verified the recorded refund limit."
+    },
+    {
+      "path": "/checkout/:stayId",
+      "role": "guest",
+      "platform": "web",
+      "component": "PricePanel",
+      "design": "Documentation/Web-User/5.png",
+      "implementation": "Web/GuestCosts.tsx",
+      "tests": [
+        "tests/web/campaigns.cjs",
+        "tests/web/owner-campaigns.cjs",
+        "API/tests/campaigns.mjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-cost.png",
+        "screenshots/guest-cost-mobile.png"
+      ],
+      "status": "Guest quote and recorded charges verified with isolated Edge and SQL Server tests."
+    },
+    {
+      "path": "/payment/:bookingId",
+      "role": "guest",
+      "platform": "web",
+      "component": "GuestPayment",
+      "design": "Documentation/Web-User/5.png",
+      "implementation": "jaman/guest-web/app/payment/GuestPayment.tsx",
+      "tests": [
+        "tests/web/guest-payments.cjs",
+        "API/tests/guest-payments.mjs",
+        "API/tests/PaymentChecks/Program.cs"
+      ],
+      "screenshots": [
+        "screenshots/guest-payment.png",
+        "screenshots/guest-payment-mobile.png",
+        "screenshots/guest-receipt.png"
+      ],
+      "status": "Edge desktop and mobile layouts tested with simulated payments. Live acquiring disabled."
+    },
+    {
+      "path": "/account/reviews",
+      "role": "guest",
+      "platform": "web",
+      "component": "ReviewPanel",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "Web/ReviewPanel.tsx",
+      "tests": [
+        "tests/web/reviews.cjs",
+        "API/tests/reviews.mjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-reviews.png",
+        "screenshots/reviews-submit.png",
+        "screenshots/guest-review-mobile.png",
+        "screenshots/reviews-public.png"
+      ],
+      "status": "Guest submission, per-booking history, moderation and public rating distribution tested on desktop and mobile in Edge."
+    },
+    {
+      "path": "/account/price-alerts",
+      "role": "guest",
+      "platform": "web",
+      "component": "PriceAlerts",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/account/price-alerts/PriceAlerts.tsx",
+      "tests": [
+        "tests/web/price-alerts.cjs",
+        "API/tests/price-alerts.mjs",
+        "API/tests/campaigns.mjs"
+      ],
+      "screenshots": [
+        "screenshots/price-alert-create.png",
+        "screenshots/price-alerts.png",
+        "screenshots/price-alerts-mobile.png"
+      ],
+      "status": "Guest price tracking, notification inbox and management tested on desktop and mobile in Edge. Background scans verified on SQLite and API operations on SQL Server."
+    },
+    {
+      "path": "/account/loyalty",
+      "role": "guest",
+      "platform": "web",
+      "component": "Loyalty",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/account/loyalty/Loyalty.tsx",
+      "tests": [
+        "tests/web/loyalty.cjs",
+        "API/tests/loyalty.mjs",
+        "API/tests/campaigns.mjs"
+      ],
+      "screenshots": [
+        "screenshots/loyalty.png",
+        "screenshots/loyalty-mobile.png",
+        "screenshots/loyalty-apply.png"
+      ],
+      "status": "Edge desktop and mobile with isolated sample stays. SQL Server and SQLite tests cover entitlement, exchange, expiry and cancellation. Disabled by default outside demo."
+    },
+    {
+      "path": "/trip-planner",
+      "role": "guest",
+      "platform": "web",
+      "component": "TripPlanner",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/trip-planner/TripPlanner.tsx",
+      "tests": [
+        "tests/web/trip-planner.cjs",
+        "API/tests/trip-planner.mjs"
+      ],
+      "screenshots": [
+        "screenshots/trip-planner.png",
+        "screenshots/trip-planner-mobile.png"
+      ],
+      "status": "Local preference rules and live stay prices, verified on SQLite, SQL Server and Edge with isolated data. No external model or attraction listings."
+    },
+    {
+      "path": "/account/settings",
+      "role": "guest",
+      "platform": "web",
+      "component": "AccountSettings",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/account/settings/AccountSettings.tsx",
+      "tests": [
+        "tests/web/guest-settings.cjs",
+        "API/tests/guest-settings.mjs"
+      ],
+      "screenshots": [
+        "screenshots/guest-settings.png",
+        "screenshots/guest-settings-mobile.png"
+      ],
+      "status": "Guest travel defaults, personalization, inbox offers and active sessions. Tested on SQLite, SQL Server and Edge with isolated accounts."
+    },
+    {
+      "path": "/admin/blog",
+      "role": "admin",
+      "platform": "web",
+      "component": "BlogPanel",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/admin-web/app/admin/blog/BlogPanel.tsx",
+      "tests": [
+        "tests/web/blog.cjs",
+        "API/tests/blog.mjs"
+      ],
+      "screenshots": [],
+      "status": "Verified with isolated content, SQL Server, SQLite and Edge. Public pages use server rendering."
+    },
+    {
+      "path": "/admin/blog/editor",
+      "role": "admin",
+      "platform": "web",
+      "component": "Editor",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/admin-web/app/admin/blog/Editor.tsx",
+      "tests": [
+        "tests/web/blog.cjs",
+        "API/tests/blog.mjs"
+      ],
+      "screenshots": [
+        "screenshots/blog-editor.png",
+        "screenshots/blog-editor-mobile.png"
+      ],
+      "status": "Verified with isolated content, SQL Server, SQLite and Edge. Public pages use server rendering."
+    },
+    {
+      "path": "/admin/blog/categories",
+      "role": "admin",
+      "platform": "web",
+      "component": "BlogPanel",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/admin-web/app/admin/blog/BlogPanel.tsx",
+      "tests": [
+        "tests/web/blog.cjs",
+        "API/tests/blog.mjs"
+      ],
+      "screenshots": [
+        "screenshots/blog-categories.png"
+      ],
+      "status": "Verified with isolated content, SQL Server, SQLite and Edge. Public pages use server rendering."
+    },
+    {
+      "path": "/admin/blog/seo",
+      "role": "admin",
+      "platform": "web",
+      "component": "Seo",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/admin-web/app/admin/blog/Seo.tsx",
+      "tests": [
+        "tests/web/blog.cjs",
+        "API/tests/blog.mjs"
+      ],
+      "screenshots": [
+        "screenshots/blog-seo.png",
+        "screenshots/blog-seo-mobile.png"
+      ],
+      "status": "Verified with isolated content, SQL Server, SQLite and Edge. Public pages use server rendering."
+    },
+    {
+      "path": "/admin/pages",
+      "role": "admin",
+      "platform": "web",
+      "component": "BlogPanel",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/admin-web/app/admin/blog/BlogPanel.tsx",
+      "tests": [
+        "tests/web/blog.cjs",
+        "API/tests/blog.mjs"
+      ],
+      "screenshots": [
+        "screenshots/blog-pages.png"
+      ],
+      "status": "Verified with isolated content, SQL Server, SQLite and Edge. Public pages use server rendering."
+    },
+    {
+      "path": "/admin/pages/editor",
+      "role": "admin",
+      "platform": "web",
+      "component": "Editor",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/admin-web/app/admin/blog/Editor.tsx",
+      "tests": [
+        "tests/web/blog.cjs",
+        "API/tests/blog.mjs"
+      ],
+      "screenshots": [],
+      "status": "Verified with isolated content, SQL Server, SQLite and Edge. Public pages use server rendering."
+    },
+    {
+      "path": "/blog",
+      "role": "guest",
+      "platform": "web",
+      "component": "public",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/blog/public.tsx",
+      "tests": [
+        "tests/web/blog.cjs",
+        "API/tests/blog.mjs"
+      ],
+      "screenshots": [],
+      "status": "Verified with isolated content, SQL Server, SQLite and Edge. Public pages use server rendering."
+    },
+    {
+      "path": "/blog/[slug]",
+      "role": "guest",
+      "platform": "web",
+      "component": "public",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/blog/public.tsx",
+      "tests": [
+        "tests/web/blog.cjs",
+        "API/tests/blog.mjs"
+      ],
+      "screenshots": [
+        "screenshots/blog-post.png"
+      ],
+      "status": "Verified with isolated content, SQL Server, SQLite and Edge. Public pages use server rendering."
+    },
+    {
+      "path": "/pages/[slug]",
+      "role": "guest",
+      "platform": "web",
+      "component": "public",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "jaman/guest-web/app/blog/public.tsx",
+      "tests": [
+        "tests/web/blog.cjs",
+        "API/tests/blog.mjs"
+      ],
+      "screenshots": [],
+      "status": "Verified with isolated content, SQL Server, SQLite and Edge. Public pages use server rendering."
+    },
+    {
+      "path": "/reservations",
+      "role": "admin",
+      "platform": "web",
+      "component": "Reservations",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "Web/ListFilters.tsx",
+      "tests": [
+        "tests/web/list-filters.cjs"
+      ],
+      "screenshots": [
+        "screenshots/admin-reservation-filters.png",
+        "screenshots/admin-reservation-mobile.png"
+      ],
+      "status": "Verified on desktop and mobile in Edge with fixture reservations and renamed properties."
+    },
+    {
+      "path": "/reservations",
+      "role": "host",
+      "platform": "web",
+      "component": "Reservations",
+      "design": "Documentation/AGENTS (3).md",
+      "implementation": "Web/ListFilters.tsx",
+      "tests": [
+        "tests/web/list-filters.cjs"
+      ],
+      "screenshots": [
+        "screenshots/host-reservation-filters.png",
+        "screenshots/host-reservation-mobile.png"
+      ],
+      "status": "Verified on desktop and mobile in Edge with fixture reservations and renamed properties."
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "name": "jaman",
+  "private": true,
+  "workspaces": [
+    "jaman/*",
+    "Mobile/*"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces",
+    "build": "npm run build --workspaces --if-present",
+    "test:mobile": "node tests/mobile/screens.cjs",
+    "check:web": "node tools/web-release.cjs",
+    "build:web:release": "node tools/web-release.cjs --build",
+    "check:mobile": "node Mobile/public-config.cjs",
+    "bundle:release": "node tools/mobile-bundles.cjs --release",
+    "bundle:mobile": "node tools/mobile-bundles.cjs",
+    "test:web": "node tests/web/reservations.cjs",
+    "test:property": "node tests/web/property-page.cjs",
+    "test:menus": "node tests/web/menus.cjs",
+    "test:routes": "node tests/web/routes.cjs",
+    "dev:admin": "npm run dev -w admin-web",
+    "dev:host": "npm run dev -w host-web",
+    "dev:guest": "npm run dev -w guest-web",
+    "postinstall": "node tools/metro-image-size.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "~19.1.10",
+    "@types/react-dom": "~19.1.0",
+    "image-size": "^2.3.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "~5.9.2"
+  },
+  "dependencies": {
+    "@fontsource/vazirmatn": "^5.3.1",
+    "base64-js": "^1.5.1",
+    "lucide-react": "^1.91.0",
+    "oidc-client-ts": "^3.5.0"
+  },
+  "overrides": {
+    "metro": {
+      "image-size": "2.3.0"
+    }
+  }
+}

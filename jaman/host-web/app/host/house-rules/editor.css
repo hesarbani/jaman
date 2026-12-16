@@ -1,0 +1,263 @@
+.hr,
+.he {
+  overflow-wrap: anywhere;
+  --hr-green: #006a52;
+}
+.hr-grid,
+.hr-bar,
+.he-filters,
+.he-pair {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(295px, 1fr);
+}
+.hr-bar {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 4%;
+  align-items: center;
+}
+.hr-bar > div {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.hr small,
+.he small {
+  line-height: 2;
+  color: #566b7a;
+  font-size: 13px;
+}
+.hr-edit {
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+.he-row,
+.he h3,
+.hr h3,
+.he-check,
+.he-decisions > div,
+.he-decisions label,
+.he-chips,
+.he-chips span,
+.he-chips button,
+.hr button,
+.he-decisions > div > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.he svg,
+.hr svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.he h3,
+.hr h3 {
+  margin: 0;
+  color: #17364a;
+  font-size: 16px;
+}
+.he h3 svg,
+.hr h3 svg,
+.hr-bar svg,
+.hr a,
+.he-row b,
+.he-pair svg,
+.he-check svg {
+  color: var(--hr-green);
+}
+.he-row,
+.he-decisions > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.hr select,
+.he input[type="time"],
+.he textarea,
+.he .he-filters input[type="search"],
+.he .he-filters select {
+  display: block;
+  width: 100%;
+  margin: 7px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #d5e0e6;
+  border-radius: 10px;
+  color: #183748;
+  background: #fff;
+  font: inherit;
+}
+.he-filters {
+  grid-template-columns: minmax(0, 1.4fr) minmax(120px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.he-filters label {
+  position: relative;
+}
+.he-filters label svg {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  color: #688190;
+}
+.he .he-filters input[type="search"] {
+  padding-right: 36px;
+  margin: 0;
+}
+.he .he-filters select {
+  margin: 0;
+}
+.he-filters button[aria-pressed="true"],
+.he-chips button,
+.he-chips span {
+  background: #e5f6ef;
+  color: #006349;
+}
+.he .amenity-choices {
+  padding: 12px;
+}
+.he .amenity-choices > div {
+  display: block;
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid #e8efeb;
+}
+.he .amenity-choices > div:last-child {
+  border: 0;
+}
+.he .amenity-choices > div > strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.he .amenity-choices > div > div > label {
+  flex: 1 1 142px;
+  min-height: 42px;
+}
+.he .amenity-choices > div > div > label:has(:checked) {
+  background: #e6f8f1;
+  border-color: #50aa92;
+  color: #046b53;
+}
+.he-chips,
+.he-decisions > div > div {
+  flex-wrap: wrap;
+}
+.he-chips span,
+.he-chips button {
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.he-chips button svg {
+  width: 14px;
+  height: 14px;
+}
+.he-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.he-pair label {
+  min-width: 0;
+}
+.he-decisions > div {
+  padding: 12px 0;
+  border-bottom: 1px solid #e3ebe8;
+}
+.he-decisions label {
+  padding: 7px 11px;
+  background: #f4f7f9;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.he-decisions label:has([value="true"]:checked) {
+  background: #ddf6e9;
+  color: #04644a;
+}
+.he-decisions label:has([value="false"]:checked) {
+  background: #fff0eb;
+  color: #9e3b24;
+}
+.he-decisions label:has([value="false"]:checked) input {
+  accent-color: #b74627;
+}
+.he-decisions input[type="radio"],
+.he-check input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #007557;
+}
+.he-check {
+  cursor: pointer;
+  line-height: 1.9;
+}
+.hr button {
+  justify-content: center;
+}
+.hr button:disabled {
+  opacity: 0.55;
+}
+.hr-note,
+.hr [role="status"],
+.hr [role="alert"],
+.he [role="alert"],
+.he-empty {
+  padding: 13px 15px;
+  line-height: 2;
+  border-radius: 12px;
+  background: #e5f7ef;
+  color: #06674e;
+}
+.hr [role="alert"],
+.he [role="alert"] {
+  background: #fff0ea;
+  color: #982710;
+}
+@media (max-width: 1050px) {
+  .hr-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 730px) {
+  .hr-bar {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .hr-bar label,
+  .he-filters label {
+    grid-column: 1/-1;
+  }
+  .he-filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .he-decisions > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .he-decisions label {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .he-pair {
+    gap: 9px;
+  }
+  .he .amenity-choices > div > div > label {
+    flex-basis: 117px;
+    padding: 6px;
+    font-size: 12px;
+  }
+  .he-filters button {
+    font-size: 12px;
+  }
+  .he-row b {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,457 @@
+.bc {
+  display: grid;
+  grid-template-columns: minmax(260px, 31%) minmax(0, 1fr);
+  background: #fff;
+  border: 1px solid #dfe8e6;
+  border-radius: 20px;
+  overflow: hidden;
+  height: clamp(550px, 74dvh, 830px);
+  color: #163736;
+  font-size: 14px;
+  min-width: 0;
+  width: 100%;
+  text-align: right;
+}
+.bc * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.bc-index,
+.bc-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.bc-index {
+  border-left: 1px solid #e0ebe8;
+  padding: 0 12px;
+}
+.bc-main {
+  background: #f4f8f7;
+}
+.bc a,
+.bc button {
+  color: #006e59;
+  font: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.bc .bc-head,
+.bc-between,
+.bc-search,
+.bc-tabs,
+.bc-bottom form,
+.bc-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bc .bc-head {
+  background: white;
+  padding: 16px;
+  flex-shrink: 0;
+  position: static;
+  height: auto;
+  color: #163736;
+  justify-content: flex-start;
+  box-shadow: none;
+}
+.bc-index .bc-head,
+.bc-between {
+  justify-content: space-between;
+}
+.bc-index .bc-head {
+  padding-inline: 6px;
+}
+.bc strong {
+  font-size: 16px;
+}
+.bc small {
+  display: block;
+  color: #607977;
+  line-height: 1.9;
+}
+.bc .bc-search {
+  border-radius: 12px;
+  background: #f3f6f7;
+  padding: 0 12px;
+  color: #57746e;
+}
+.bc .bc-search input {
+  font: inherit;
+  background: transparent;
+  border: 0;
+  height: 44px;
+  width: 100%;
+}
+.bc-tabs {
+  margin: 14px 0;
+}
+.bc-tabs button {
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.bc-tabs button[aria-pressed="true"] {
+  background: #006c59;
+  color: #fff;
+}
+.bc-rooms,
+.bc-log {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+.bc a.bc-card {
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 14px 10px;
+  width: 100%;
+  gap: 10px;
+  justify-content: flex-start;
+  line-height: 1.9;
+  color: #163736;
+  margin-bottom: 4px;
+}
+.bc .bc-card:hover {
+  background: #f4faf8;
+}
+.bc .bc-card[aria-current] {
+  background: #e8f7f1;
+  border-color: #96d6c3;
+}
+.bc-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #c9efe2;
+  color: #00634e;
+  font-size: 18px;
+  font-weight: bold;
+}
+.bc-card > div {
+  flex: 1;
+}
+.bc-card small,
+.bc-card div > span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bc-card div > span {
+  font-size: 13px;
+}
+.bc em {
+  background: #00735d;
+  color: white;
+  padding: 0 7px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-style: normal;
+}
+.bc a.bc-res {
+  margin-inline-start: auto;
+  font-size: 13px;
+  flex-wrap: wrap;
+  border: 1px solid #dbeae6;
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+.bc-info {
+  background: #e3f5ef;
+  color: #00654e;
+  font-size: 13px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  gap: 6px;
+}
+.bc-info span {
+  margin-inline-start: auto;
+}
+.bc-log {
+  padding: 18px;
+  overflow-anchor: none;
+}
+.bc p {
+  margin: 12px;
+  color: #607977;
+  line-height: 2;
+}
+.bc [role="alert"] {
+  color: #a53622;
+}
+.bc-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-direction: column;
+  gap: 10px;
+  margin: auto;
+  padding: 16px;
+  color: #006c59;
+}
+.bc-log .bc-empty {
+  height: 100%;
+}
+.bc-bubble {
+  width: fit-content;
+  max-width: 80%;
+  background: white;
+  color: #1c3834;
+  padding: 11px 16px 7px;
+  margin: 0 auto 12px 0;
+  border-radius: 17px 17px 4px 17px;
+  box-shadow: 0 2px 6px #003d3210;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 2;
+}
+.bc-bubble small {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 11px;
+}
+.bc .bc-mine {
+  background: #006d59;
+  color: white;
+  margin: 0 0 12px auto;
+  border-radius: 17px 17px 17px 4px;
+}
+.bc-mine small {
+  color: #ddfff3;
+}
+.bc-bottom {
+  background: white;
+  padding: 14px 18px;
+  border-top: 1px solid #dfe8e6;
+}
+.bc-bottom textarea {
+  flex: 1;
+  font: inherit;
+  resize: none;
+  padding: 10px;
+  border: 1px solid #d6e5e2;
+  border-radius: 12px;
+}
+.bc-bottom button {
+  background: #006d59;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 12px;
+}
+.bc button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.bc-bottom small {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 780px) {
+  .bc {
+    display: flex;
+    flex-direction: column;
+    height: clamp(480px, 74dvh, 780px);
+  }
+  .bc-index,
+  .bc-main {
+    flex: 1;
+  }
+  .bc:not(.bc-open) .bc-main,
+  .bc-open .bc-index {
+    display: none;
+  }
+  .bc .bc-head {
+    padding: 12px 8px;
+    gap: 6px;
+  }
+  .bc-avatar {
+    height: 33px;
+    width: 33px;
+  }
+  .bc a.bc-res {
+    padding: 5px;
+    font-size: 11px;
+  }
+  .bc-info {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .bc .bc-log,
+  .bc-bottom {
+    padding: 10px;
+  }
+  .bc-bottom button {
+    padding: 10px;
+  }
+  .bc .bc-bubble {
+    max-width: 92%;
+  }
+  .bc strong {
+    font-size: 14px;
+  }
+  .bc-bottom small {
+    font-size: 10px;
+  }
+}
+
+.bc-trips {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #dfece7;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  background: white;
+  min-width: 0;
+  width: 100%;
+}
+.bc-trips > div:first-child,
+.bc-trip-list a strong {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bc-trips a {
+  text-decoration: none;
+  color: var(--green);
+  font-weight: bold;
+}
+.bc-trips em {
+  background: #00735d;
+  color: white;
+  border-radius: 24px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-style: normal;
+}
+.bc-trip-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 10px;
+}
+.bc-trip-list a {
+  background: #f4faf8;
+  border-radius: 14px;
+  padding: 14px;
+  min-width: 0;
+  line-height: 2;
+  border: 1px solid #d7eee6;
+}
+.bc-trip-list a:hover {
+  border-color: var(--green);
+}
+.bc-trip-list span {
+  display: block;
+  color: #385854;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bc-guest {
+  box-shadow: var(--shadow);
+}
+.bc-guest .bc-log {
+  background: radial-gradient(ellipse at 95% 0%, #e0f3ea, transparent 58%), #f5f8f6;
+}
+.bc-guest .bc-info {
+  padding: 6px 12px;
+}
+.bc-guest .bc-info a {
+  font-weight: bold;
+}
+.bc-guest a.bc-travel {
+  background: #eef8f3;
+  border-radius: 12px;
+  margin: 12px 0;
+  padding: 10px;
+  font-weight: bold;
+}
+.bc-guest a.bc-travel:hover,
+.bc-guest .bc-info a:hover {
+  text-decoration: underline;
+}
+.bc-guest .bc-card small:last-child {
+  color: #33514d;
+}
+.bc-guest .bc-card b,
+.bc-guest .bc-head strong,
+.bc-guest .bc-head small {
+  overflow-wrap: anywhere;
+}
+.bc-bottom {
+  position: relative;
+}
+.bc-bottom .bc-jump {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 12px;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 22px;
+}
+.bc-prompts {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+}
+.bc-prompts button {
+  background: #f1faf6;
+  color: #00634e;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid #cde7de;
+  flex: none;
+  font-size: 13px;
+}
+.bc-prompts button:hover {
+  background: #daf1e7;
+}
+@media (max-width: 780px) {
+  .bc-guest {
+    height: clamp(480px, calc(100dvh - 146px), 820px);
+  }
+  .bc-guest .bc-info {
+    padding: 4px 8px;
+  }
+  .bc-guest .bc-prompts button {
+    font-size: 11px;
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .bc-guest .bc-prompts {
+    gap: 4px;
+  }
+  .bc-guest .bc-head .bc-res {
+    flex-shrink: 0;
+  }
+  .bc-guest .bc-head strong,
+  .bc-guest .bc-head small {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+}

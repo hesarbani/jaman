@@ -1,0 +1,209 @@
+.locations h1 {
+  font-size: 23px;
+  margin: 6px 0 0;
+}
+.locations small {
+  color: #59746d;
+}
+.locations h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 15px;
+}
+.locations .panel {
+  min-width: 0;
+  padding: 18px;
+}
+.loc-layout {
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.loc-tree {
+  max-height: 68vh;
+  overflow: auto;
+}
+.loc-tree h3 {
+  margin-bottom: 14px;
+}
+.loc-tree button {
+  width: 100%;
+  margin-top: 5px;
+  border: 0;
+  justify-content: start;
+  padding: 9px;
+  color: #294a44;
+}
+.loc-tree button span {
+  margin-inline-start: auto;
+  font-size: 11px;
+}
+.loc-tree .loc-city {
+  padding-inline-start: 24px;
+  background: #eff8f5;
+}
+.loc-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.loc-filters label {
+  position: relative;
+  flex: 1 1 190px;
+}
+.loc-filters svg {
+  position: absolute;
+  right: 11px;
+  top: 13px;
+  color: #668780;
+}
+.locations .loc-filters label input {
+  padding-right: 36px;
+  width: 100%;
+}
+.loc-filters select {
+  width: auto;
+  flex: 1 1 110px;
+  max-width: 180px;
+}
+.loc-line {
+  display: grid;
+  grid-template-columns: minmax(105px, 1.5fr) minmax(82px, 1fr) 0.7fr 1.1fr minmax(141px, 1.25fr);
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--edge);
+  text-align: center;
+}
+.loc-line:hover,
+.loc-head {
+  background: #f3f9f7;
+}
+.loc-head {
+  border-radius: 10px 10px 0 0;
+  color: #526962;
+  font-weight: bold;
+}
+.loc-line > :first-child {
+  text-align: right;
+}
+.loc-line > a {
+  color: #075b49;
+}
+.loc-line small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+}
+.loc-line .fn-tools,
+.loc-line .fn-badge,
+.loc-line > button {
+  justify-self: center;
+}
+.loc-line button,
+.loc-line .fn-tools a {
+  font-size: 12px;
+  min-height: 33px;
+  padding: 6px;
+  gap: 4px;
+}
+.loc-line > button {
+  border: none;
+  background: transparent;
+}
+.loc-line em {
+  display: none;
+}
+.loc-event {
+  padding: 14px 0;
+  line-height: 2;
+  border-bottom: 1px solid var(--edge);
+}
+.loc-fields,
+.loc-data {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.loc-fields label {
+  min-width: 0;
+}
+.loc-data {
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+}
+.loc-data div {
+  display: grid;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 13px;
+  background: #f4f9f7;
+}
+.locations dialog form {
+  margin-top: 12px;
+}
+.locations [role="alert"] {
+  color: #a63626;
+}
+.locations [role="status"] {
+  color: var(--green);
+}
+@media (max-width: 1220px) {
+  .loc-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .loc-tree {
+    max-height: 215px;
+  }
+}
+@media (max-width: 780px) {
+  .locations h1 {
+    font-size: 19px;
+  }
+  .loc-line {
+    grid-template-columns: 1fr 1fr;
+    text-align: start;
+    padding: 14px 0;
+    gap: 10px;
+  }
+  .loc-line .fn-tools {
+    grid-column: 1/-1;
+    width: 100%;
+    justify-content: end;
+  }
+  .loc-line .fn-badge,
+  .loc-line > button {
+    justify-self: end;
+  }
+  .loc-head {
+    display: none;
+  }
+  .loc-line em {
+    display: inline;
+    font-style: normal;
+  }
+  .loc-filters select {
+    max-width: none;
+    min-width: 0;
+  }
+  .locations .panel {
+    padding: 13px;
+  }
+  .locations .fn-tools {
+    gap: 5px;
+  }
+  .locations .fn-tools button {
+    padding: 7px 9px;
+  }
+  .loc-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .locations .fn-summary article:first-child {
+    grid-column: auto;
+  }
+  .locations .fn-summary article:last-child {
+    grid-column: 1/-1;
+  }
+}

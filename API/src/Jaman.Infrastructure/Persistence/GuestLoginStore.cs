@@ -1,0 +1,77 @@
+using System.Data;
+using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
+using Jaman.Application.Stays;
+using Jaman.Domain;
+using Jaman.Domain.Platform;
+
+namespace Jaman.Infrastructure.Persistence;
+
+public sealed partial class JamanDbContext : IGuestLoginStore
+{
+    const string SmsIssuer = "urn:jaman:guest:sms";
+    public async Task Reserve(GuestOtp otp, CancellationToken ct)
+    {
+        var now = otp.SentUtc;
+        await Set<GuestOtp>().Where(x => x.SentUtc < now.AddDays(-1)).ExecuteDeleteAsync(ct);
+        await using var tx = await Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        var row = await Set<GuestOtp>().SingleOrDefaultAsync(x=>x.PhoneKey==otp.PhoneKey,ct);
+        if (row == null) { row=otp; Add(row); }
+        else if (row.SentUtc > now.AddSeconds(-60) || row.WindowUtc > now.AddHours(-1) && row.Sends >= 5)
+            throw new RequestError("تعداد درخواست زیاد است. کمی بعد امتحان کنید.",429);
+        if (row.WindowUtc <= now.AddHours(-1)) { row.WindowUtc=now; row.Sends=0; }
+        row.Sends++;
+        row.SentUtc=now;
+        row.Challenge=otp.Challenge;
+        row.Proof=otp.Proof;
+        row.Failures=0;
+        row.Consumed=false;
+        await SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+    }
+    public async Task CancelCode(string key, Guid challenge, CancellationToken ct) =>
+        await Set<GuestOtp>().Where(x=>x.PhoneKey==key && x.Challenge==challenge)
+            .ExecuteUpdateAsync(s=>s.SetProperty(x=>x.Consumed,true).SetProperty(x=>x.Proof,""),ct);
+
+    public async Task<bool> Redeem(string phone,string key,Guid challenge,string proof,string tokenHash,DateTime now,CancellationToken ct)
+    {
+        await using var tx = await Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        var row=await Set<GuestOtp>().SingleOrDefaultAsync(x=>x.PhoneKey==key,ct);
+        if (row==null || row.Consumed || row.Challenge!=challenge || row.Failures>=5 ||
+            row.SentUtc<=now.AddMinutes(-2) || row.SentUtc>now) return false;
+        var match=CryptographicOperations.FixedTimeEquals(Convert.FromHexString(proof),Convert.FromHexString(row.Proof));
+        if (!match) row.Failures++;
+        if (match || row.Failures>=5) { row.Consumed=true; row.Proof=""; }
+        var allowed=false;
+        if (match)
+        {
+            var user=await Set<Users>().SingleOrDefaultAsync(x=>x.PhoneNormalized==phone,ct);
+            if (user==null)
+            {
+                var id="guest_"+Guid.NewGuid().ToString("N");
+                user=new Users { Id=id,DisplayName="مسافر جامان",PhoneNormalized=phone,Enabled=true,CreatedUtc=now };
+                Add(user);
+                Add(new GuestProfiles {UserId=id});
+                Add(new UserRoles {UserId=id,RoleId="guest"});
+                Add(new Identities {UserId=id,Issuer=SmsIssuer,Subject=id,VerifiedUtc=now});
+                Add(new AuditEntry(Guid.NewGuid(),id,"guest.register",Guid.NewGuid(),now,"ثبت‌نام مسافر"));
+                allowed=true;
+            }
+            else
+            {
+                allowed=user.StatusAt(now)=="active" &&
+                    await Set<Identities>().AnyAsync(x=>x.UserId==user.Id && x.Issuer==SmsIssuer && x.Subject==user.Id && x.VerifiedUtc!=null,ct) &&
+                    await Set<UserRoles>().AnyAsync(r=>r.UserId==user.Id && r.RoleId=="guest",ct);
+            }
+            if (allowed)
+            {
+                var session=new Sessions {UserId=user.Id,TokenHash=tokenHash,StartedUtc=now,LastSeenUtc=now,ExpiresUtc=now.Add(GuestLogin.SessionLifetime)};
+                Add(session);
+                Add(new AuditEntry(Guid.NewGuid(),user.Id,"guest.login",session.Id,now,"ورود پیامکی مسافر"));
+            }
+        }
+        await SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return allowed;
+    }
+}

@@ -1,0 +1,131 @@
+.gc-wrap,
+.gc-policy,
+.gc-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.gc-wrap {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.gc-policy {
+  border: 1px solid #dfeae6;
+  padding: 16px;
+  border-radius: 16px;
+  background: white;
+}
+.gc-policy h3 {
+  font-size: 16px;
+}
+.gc-policy h4,
+.gc-compact h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  color: #005947;
+}
+.gc-policy h4 small {
+  background: #edf5f2;
+  border-radius: 12px;
+  padding: 2px 9px;
+}
+.gc-terms {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gc-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #dfeae6;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.gc-steps li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid #e8efeb;
+}
+.gc-steps li:last-child {
+  border: 0;
+}
+.gc-steps li[aria-current] {
+  background: #e8f7f0;
+  box-shadow: inset -4px 0 #08745d;
+}
+.gc-steps li b,
+.gc-wrap a,
+.gc-compact a,
+.gc-compact summary {
+  color: #006950;
+  font-weight: 700;
+}
+.gc-summary {
+  padding: 10px 13px;
+  background: #eff7f5;
+  border-radius: 12px;
+  gap: 3px;
+  color: #085543;
+}
+.gc-wrap .house-view ul {
+  margin-bottom: 0;
+}
+.gc-wrap .house-view li {
+  font-size: 13px;
+}
+.gc-wrap small,
+.gc-compact small {
+  line-height: 1.85;
+}
+.gc-compact {
+  font-size: 12px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.gc-compact[open] {
+  text-align: right;
+}
+.gc-compact summary {
+  cursor: pointer;
+}
+.gc-compact[open] > * {
+  margin-bottom: 8px;
+}
+.gc-compact .gc-steps li {
+  padding: 7px;
+  font-size: 12px;
+}
+@media (min-width: 700px) {
+  .gc-wrap .house-view ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+  }
+}
+@media (max-width: 480px) {
+  .gc-policy,
+  .gc-wrap .house-view {
+    padding: 12px;
+  }
+  .gc-wrap {
+    font-size: 13px;
+  }
+  .gc-steps li {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .gc-policy h3 {
+    font-size: 14px;
+  }
+}

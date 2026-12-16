@@ -1,0 +1,361 @@
+.guest {
+  background: #fff;
+  min-height: 100vh;
+}
+.hero {
+  background: #07382f;
+  min-height: 29.7vw;
+  border-radius: 0 0 5% 5%;
+  position: relative;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 1.55vw;
+  isolation: isolate;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, transparent 36%, #052f4650 54%, #012f3ebf),
+    var(--homes) left -8.4vw/174% auto no-repeat;
+}
+.guest nav,
+.links,
+.finder,
+.field,
+.listing span,
+.pitch div,
+.guest h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.guest nav {
+  margin: 0 auto;
+  width: 90%;
+  justify-content: space-between;
+  background: white;
+  box-shadow: var(--shadow);
+  border-radius: 1.7vw;
+  position: relative;
+  padding: 0.6vw 1.4vw;
+  min-height: 4.7vw;
+  z-index: 5;
+}
+.links {
+  gap: 2vw;
+}
+.links button {
+  border-radius: 0;
+}
+.current {
+  border-bottom: 3px solid var(--green);
+}
+.pop {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: 210px;
+}
+.pitch {
+  padding: 2vw 5vw;
+  color: white;
+  text-shadow: 0 2px 6px #00233788;
+}
+.pitch h1 {
+  font-size: clamp(28px, 2.85vw, 58px);
+  line-height: 1.35;
+}
+.pitch em {
+  color: #ffbd40;
+  font-style: normal;
+}
+.pitch div {
+  margin-top: 1vw;
+}
+.pitch svg {
+  color: #57f3d9;
+}
+.finder {
+  background: white;
+  justify-content: space-between;
+  border-radius: 2vw;
+  padding: 1.05vw 1.45vw;
+  margin: 0 auto;
+  width: 85%;
+  box-shadow: var(--shadow);
+}
+.plain .finder {
+  margin-top: 24px;
+  border: 1px solid var(--line);
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  justify-content: flex-start;
+  border-radius: 0;
+  line-height: 1.5;
+  padding: 6px 12px;
+}
+.field span {
+  min-width: 0;
+  text-align: right;
+}
+.field:first-child {
+  flex: 1.35;
+}
+.field svg {
+  color: #415069;
+}
+.field + .field {
+  border-right: 1px solid #dfe6ef;
+}
+.field input,
+.field select {
+  background: white;
+  display: block;
+  font-weight: 400;
+  border: 0;
+  padding: 2px 0;
+  font-size: 0.95em;
+  color: var(--muted);
+}
+.finder .primary {
+  padding: 1vw 3vw;
+  border-radius: 18px;
+  font-size: 1.1em;
+}
+.catalog {
+  margin: auto;
+  padding: 1.3vw 3.8vw 3vw;
+  gap: 1.6vw;
+}
+.categories {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.65vw;
+  padding: 0 2vw;
+}
+.categories button {
+  background: #fbf8f4;
+  flex-direction: column;
+  border-radius: 1.6vw;
+  font-size: 0.96em;
+  padding: 0.95vw 4px;
+  gap: 3px;
+}
+.categories svg {
+  width: 3.1em;
+  height: 3.1em;
+  padding: 8px;
+  color: #114929;
+  background: #e8f4e3;
+  border-radius: 50%;
+}
+.categories button:nth-child(3n + 1) svg {
+  color: #73320b;
+  background: #ffefe0;
+}
+.categories button:nth-child(3n + 2) svg {
+  color: #155a9a;
+  background: #e3f2ff;
+}
+.categories [aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--green);
+}
+.catalog h2 svg {
+  color: #ff9e00;
+}
+.cards {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.35vw;
+}
+.listing {
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 6px 22px #40311410;
+}
+.listing .stack {
+  padding: 0.75vw 1vw 1vw;
+  gap: 0.65vw;
+}
+.listing h3 {
+  font-size: 1.05em;
+}
+.listing span {
+  font-size: 0.92em;
+  gap: 5px;
+  color: #374252;
+}
+.listing .primary {
+  padding: 7px 13px;
+  font-size: 0.9em;
+}
+.listing .row:last-child {
+  padding-top: 0.6vw;
+  border-top: 1px solid #eee;
+}
+.listing .heart {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  border-radius: 100%;
+  background: #fff;
+}
+.heart svg {
+  color: #18242a;
+}
+.pickDays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  direction: rtl;
+}
+.pickDays button {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  padding: 8px 0;
+}
+.pickDays button:hover {
+  background: #def6ec;
+}
+@media (max-width: 1100px) {
+  .links {
+    gap: 3px;
+  }
+  .links button {
+    font-size: 12px;
+  }
+  .guest nav {
+    width: 97%;
+  }
+  .guest .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .finder {
+    width: 94%;
+    gap: 3px;
+  }
+  .pitch {
+    padding: 1vw 4vw;
+  }
+  .hero:before {
+    background-size:
+      auto,
+      185% auto;
+    background-position:
+      0 0,
+      left -9vw;
+  }
+  .hero {
+    padding-bottom: 2vw;
+  }
+  .categories {
+    display: flex;
+    overflow: auto;
+    gap: 10px;
+  }
+  .categories button {
+    min-width: 124px;
+  }
+}
+@media (max-width: 870px) {
+  .links {
+    display: none;
+  }
+  .guest nav {
+    padding: 7px 10px;
+  }
+  .pitch {
+    padding: 30px 6vw;
+  }
+  .finder {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+    border-radius: 18px;
+  }
+  .finder .primary {
+    grid-column: 1/-1;
+    padding: 12px;
+  }
+  .field + .field {
+    border: 0;
+  }
+  .guest .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero:before {
+    background-size:
+      auto,
+      235% auto;
+    background-position:
+      0 0,
+      left -11.5vw;
+  }
+  .guest .stack {
+    gap: 14px;
+  }
+  .listing .stack {
+    padding: 14px;
+  }
+  .pitch div {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .detail .field {
+    min-width: 100px;
+    padding: 3px;
+  }
+  .catalog {
+    padding: 18px 4vw;
+  }
+  .guest h2 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 580px) {
+  .guest .cards {
+    grid-template-columns: 1fr;
+  }
+  .guest nav .row {
+    gap: 0;
+  }
+  .guest nav {
+    width: 100%;
+    border-radius: 0;
+  }
+  .hero:before {
+    background:
+      linear-gradient(90deg, transparent, #003331b0),
+      var(--homes) left -16vw/330% auto no-repeat;
+  }
+  .pitch {
+    padding: 22px 4vw;
+  }
+  .field {
+    gap: 6px;
+    padding: 7px 3px;
+  }
+  .pickDays {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .categories button {
+    min-width: 110px;
+  }
+  .guest .primary {
+    padding: 9px 14px;
+  }
+  .guest .listing .stack {
+    gap: 8px;
+  }
+}
+

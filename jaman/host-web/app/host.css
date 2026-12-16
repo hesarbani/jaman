@@ -1,0 +1,185 @@
+.host aside {
+  width: 16.5%;
+  background: #00372e;
+  display: flex;
+  flex-direction: column;
+  min-width: 212px;
+}
+.host .brand {
+  margin-bottom: 20px;
+}
+.host .brand svg {
+  background: none;
+  color: white;
+  width: 2em;
+  height: 2em;
+  padding: 0;
+}
+.profile {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.profile .avatar {
+  width: 62px;
+  height: 62px;
+}
+.profile small {
+  background: #007460;
+  padding: 2px 12px;
+  border-radius: 20px;
+}
+.host aside button {
+  padding: 7px 12px;
+}
+.exit {
+  border: 1px solid #fff9;
+  margin-top: auto;
+}
+.host .bar {
+  background: white;
+  color: var(--ink);
+  height: 68px;
+  box-shadow: var(--shadow);
+  border-bottom: 1px solid var(--line);
+}
+.host .workspace {
+  border-radius: 0;
+  padding: 16px 2vw;
+}
+.host .search {
+  background: #f5f9fe;
+  box-shadow: none;
+}
+.host input {
+  background: transparent;
+}
+.metrics,
+.choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.metrics button {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.metrics svg {
+  color: #009471;
+  font-size: 1.3em;
+}
+.metrics strong {
+  font-size: clamp(17px, 1.65vw, 32px);
+}
+.host .charts {
+  grid-template-columns: 2fr 1fr;
+}
+.host .chart {
+  max-height: 142px;
+}
+.host .lower {
+  grid-template-columns: 1fr 1.25fr 1fr;
+}
+.host .line {
+  padding: 8px 0;
+}
+.quick button {
+  border: 1px solid var(--line);
+  width: 100%;
+  margin-top: 7px;
+  justify-content: flex-start;
+  padding: 5px 15px;
+}
+.host .cards,
+.fields {
+  grid-template-columns: repeat(3, 1fr);
+}
+.fields {
+  display: grid;
+  gap: 16px;
+}
+.fields select {
+  width: 100%;
+}
+.choices button[aria-pressed="true"] {
+  outline: 3px solid var(--green);
+}
+.stay {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.horizontal {
+  flex-direction: row;
+}
+.horizontal .photo {
+  width: 28%;
+}
+.horizontal .stack {
+  flex: 1;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.calendar button {
+  background: #f5faf7;
+  flex-direction: column;
+  padding: 14px 0;
+}
+.calendar button:enabled {
+  background: #fff5ee;
+}
+@media (max-width: 1050px) {
+  .host .cards,
+  .fields,
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .host .charts,
+  .host .lower {
+    grid-template-columns: 1fr;
+  }
+  .calendar {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 850px) {
+  .host aside,
+  .host .bar h3 {
+    display: none;
+  }
+  .host .bar .row {
+    flex: 1;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .host .search {
+    min-width: 0;
+    flex: 1;
+  }
+  .host .bar {
+    gap: 7px;
+  }
+  .host .cards,
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .host .workspace {
+    padding: 12px;
+  }
+  .host .horizontal {
+    flex-direction: column;
+  }
+  .host .horizontal .photo {
+    width: 100%;
+  }
+  .choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .calendar {
+    font-size: 11px;
+  }
+}

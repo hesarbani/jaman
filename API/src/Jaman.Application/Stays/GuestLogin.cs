@@ -1,0 +1,63 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Serialization;
+using Jaman.Domain;
+
+namespace Jaman.Application.Stays;
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public record SendCode(string Phone);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public record VerifyCode(string Phone, Guid Challenge, string Code);
+public record OtpOptions(bool Demo, string? Secret);
+public interface IGuestSms
+{
+    Task Send(string phone, string code, Guid challenge, CancellationToken ct);
+}
+public interface IGuestLoginStore
+{
+    Task Reserve(GuestOtp otp, CancellationToken ct);
+    Task CancelCode(string key, Guid challenge, CancellationToken ct);
+    Task<bool> Redeem(string phone, string key, Guid challenge, string proof, string tokenHash, DateTime now, CancellationToken ct);
+}
+public sealed class GuestLogin(IGuestLoginStore store, IGuestSms sms, OtpOptions options, TimeProvider time)
+{
+    public static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(12);
+    public const string Prefix = "jguest_";
+    public static string TokenHash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes("otp:" + token)));
+    string Hash(string value)
+    {
+        if (options.Secret is not {Length: >= 32} secret)
+            throw new RequestError("سرویس پیامک در دسترس نیست.", 503);
+        return Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.ASCII.GetBytes(value)));
+    }
+    static string Phone(string value) => EnrollmentHandler.Mobile(value?.Trim())
+        ?? throw new RequestError("شماره همراه معتبر نیست.");
+    public async Task<object> Request(SendCode input, CancellationToken ct)
+    {
+        var phone = Phone(input.Phone);
+        var challenge = Guid.NewGuid();
+        var code = RandomNumberGenerator.GetInt32(1000000).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
+        var key = Hash(phone);
+        await store.Reserve(new GuestOtp { PhoneKey=key, Challenge=challenge, Proof=Hash($"{challenge:N}:{code}"),
+            SentUtc=time.GetUtcNow().UtcDateTime }, ct);
+        try { await sms.Send(phone, code, challenge, ct); }
+        catch
+        {
+            await store.CancelCode(key, challenge, CancellationToken.None);
+            throw new RequestError("ارسال پیامک انجام نشد. کمی بعد دوباره تلاش کنید.", 503);
+        }
+        return new { challenge, expiresIn=120, retryAfter=60, demoCode=options.Demo ? code : null };
+    }
+    public async Task<object> Verify(VerifyCode input, CancellationToken ct)
+    {
+        var phone = Phone(input.Phone);
+        var token = Prefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        var now = time.GetUtcNow().UtcDateTime;
+        if (input.Code is not {Length:6} code || !code.All(char.IsAsciiDigit) ||
+            !await store.Redeem(phone,Hash(phone),input.Challenge,Hash($"{input.Challenge:N}:{code}"),
+                TokenHash(token),now,ct))
+            throw new RequestError("کد معتبر نیست یا زمان آن تمام شده است. در صورت تداوم مشکل با پشتیبانی تماس بگیرید.",400);
+        return new { token, expiresUtc = now.Add(SessionLifetime) };
+    }
+}

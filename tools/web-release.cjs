@@ -1,0 +1,48 @@
+const { spawnSync } = require("node:child_process");
+const path = require("node:path");
+const { endpoint } = require("../Mobile/public-config.cjs");
+
+function portals(env = process.env) {
+  const api = endpoint("JAMAN_API_ORIGIN", env.JAMAN_API_ORIGIN, true);
+  const issuer = endpoint("NEXT_PUBLIC_OIDC_AUTHORITY", env.NEXT_PUBLIC_OIDC_AUTHORITY, false);
+  const apps = ["admin", "host", "guest"].map((role) => {
+    const prefix = "JAMAN_WEB_" + role.toUpperCase();
+    const origin = endpoint(prefix + "_ORIGIN", env[prefix + "_ORIGIN"], true);
+    const client = env[prefix + "_CLIENT_ID"];
+    const scope = env[prefix + "_SCOPES"]?.trim();
+    if (!client || !/^[a-zA-Z0-9._:@-]{1,256}$/.test(client)) throw Error("Invalid " + prefix + "_CLIENT_ID");
+    if (!scope?.split(/\s+/).includes("openid")) throw Error("Invalid " + prefix + "_SCOPES");
+    return {
+      role,
+      values: {
+        JAMAN_API_ORIGIN: api,
+        JAMAN_PORTAL_ORIGIN: origin,
+        NEXT_PUBLIC_OIDC_AUTHORITY: issuer,
+        NEXT_PUBLIC_OIDC_CLIENT_ID: client,
+        NEXT_PUBLIC_OIDC_SCOPE: scope,
+      },
+    };
+  });
+  for (const key of ["JAMAN_PORTAL_ORIGIN", "NEXT_PUBLIC_OIDC_CLIENT_ID"])
+    if (new Set(apps.map((app) => app.values[key])).size !== apps.length)
+      throw Error("Expected distinct " + key);
+  return apps;
+}
+module.exports = { portals };
+if (require.main === module) {
+  const apps = portals();
+  console.log("Validated three portal configurations");
+  if (process.argv.includes("--build")) {
+    for (const { role, values } of apps) {
+      const cwd = path.resolve(__dirname, "../jaman", role + "-web");
+      const next = require.resolve("next/dist/bin/next", { paths: [cwd] });
+      const result = spawnSync(process.execPath, [next, "build", "--webpack"], {
+        cwd,
+        stdio: "inherit",
+        env: { ...process.env, ...values, NEXT_PUBLIC_JAMAN_API: "", NODE_ENV: "production" },
+      });
+      if (result.error) throw result.error;
+      if (result.status !== 0) process.exit(result.status ?? 1);
+    }
+  }
+}

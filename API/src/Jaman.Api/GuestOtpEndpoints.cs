@@ -1,0 +1,74 @@
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using Jaman.Application.Stays;
+using Jaman.Domain.Platform;
+using Jaman.Infrastructure.Persistence;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+
+public sealed class GuestSms(IConfiguration config, IHttpClientFactory clients, OtpOptions options) : IGuestSms
+{
+    public async Task Send(string phone,string code,Guid challenge,CancellationToken ct)
+    {
+        if (options.Demo) return;
+        if (!Uri.TryCreate(config["Otp:Endpoint"],UriKind.Absolute,out var endpoint) ||
+            endpoint.Scheme!="https" || endpoint.UserInfo+endpoint.Query+endpoint.Fragment!="" ||
+            config["Otp:ApiKey"] is not {Length:>0} key) throw new InvalidOperationException();
+        using var request=new HttpRequestMessage(HttpMethod.Post,endpoint);
+        request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",key);
+        request.Headers.Add("Idempotency-Key",challenge.ToString("N"));
+        request.Content=JsonContent.Create(new {phone,code,expiresIn=120});
+        using var response=await clients.CreateClient("guest-sms").SendAsync(request,ct);
+        response.EnsureSuccessStatusCode();
+    }
+}
+
+public static class GuestOtpEndpoints
+{
+    public static void AddGuestLogin(this WebApplicationBuilder builder,bool demo)
+    {
+        var test=builder.Environment.IsDevelopment() && (demo || builder.Configuration.GetValue<bool>("Otp:TestMode"));
+        builder.Services.AddSingleton(new OtpOptions(test,test ? Convert.ToHexString(RandomNumberGenerator.GetBytes(32)) :
+            builder.Configuration["Otp:HashKey"]));
+        builder.Services.AddHttpClient("guest-sms",c=>{
+            c.Timeout=TimeSpan.FromSeconds(7);
+            c.MaxResponseContentBufferSize=8192;
+        }).ConfigurePrimaryHttpMessageHandler(()=>new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false});
+        builder.Services.AddSingleton<IGuestSms,GuestSms>();
+        builder.Services.AddScoped<IGuestLoginStore>(sp=>sp.GetRequiredService<JamanDbContext>());
+        builder.Services.AddScoped<GuestLogin>();
+    }
+
+    public static void MapGuestLogin(this RouteGroupBuilder api)
+    {
+        var group=api.MapGroup("/auth/otp");
+        group.AddEndpointFilter(async (ctx,next)=>{
+            ctx.HttpContext.Response.Headers.CacheControl="no-store";
+            try { return await next(ctx); }
+            catch(RequestError e){return Results.Json(new {message=e.Message},statusCode:e.Code);}
+            catch(Exception e) when (e.GetBaseException() is SqlException { Number:1205 or 2601 or 2627 } ||
+                e.GetBaseException() is Microsoft.Data.Sqlite.SqliteException {SqliteErrorCode:5 or 19})
+            {return Results.Json(new {message="درخواست هم‌زمان است. کمی بعد دوباره تلاش کنید."},statusCode:409);}
+        });
+        group.MapPost("/request",(SendCode input,GuestLogin handler,CancellationToken ct)=>handler.Request(input,ct))
+            .RequireRateLimiting("guest-sms");
+        group.MapPost("/verify",(VerifyCode input,GuestLogin handler,CancellationToken ct)=>handler.Verify(input,ct));
+    }
+
+    public static async Task<Actor?> Resolve(HttpContext http,JamanDbContext db)
+    {
+        var auth=http.Request.Headers.Authorization.ToString();
+        if (!auth.StartsWith("Bearer "+GuestLogin.Prefix,StringComparison.Ordinal) ||
+            auth.Length!=7+GuestLogin.Prefix.Length+64) return null;
+        var hash=GuestLogin.TokenHash(auth[7..]);
+        var now=DateTime.UtcNow;
+        var row=await (from s in db.Set<Sessions>().AsNoTracking()
+            join u in db.Set<Users>() on s.UserId equals u.Id
+            where s.TokenHash==hash && s.RevokedUtc==null && s.ExpiresUtc>now &&
+                (u.TokensInvalidThroughUtc==null || s.StartedUtc>u.TokensInvalidThroughUtc)
+            select new { Session=s,u.DisplayName }).SingleOrDefaultAsync(http.RequestAborted);
+        if(row==null)return null;
+        http.Items["guestSession"]=row.Session;
+        return new Actor(row.Session.UserId,row.DisplayName,"guest");
+    }
+}

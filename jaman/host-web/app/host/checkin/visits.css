@@ -1,0 +1,249 @@
+.vi,
+.vi .stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vi p,
+.vi h3,
+.vi h2 {
+  margin: 0;
+}
+.vi p,
+.vi small {
+  line-height: 2;
+  color: #566c6a;
+}
+.vi small {
+  display: block;
+  font-size: 13px;
+}
+.vi .vi-row,
+.vi .vi-links,
+.vi .vi-row > span,
+.vi h3,
+.vi .vi-check,
+.vi .vi-history b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.vi .vi-row {
+  justify-content: space-between;
+}
+.vi a,
+.vi button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 41px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #d5e5e0;
+  border-radius: 12px;
+  background: white;
+  color: #006b55;
+  text-decoration: none;
+}
+.vi button:hover:not(:disabled),
+.vi a:hover {
+  border-color: #12816c;
+}
+.vi .vi-primary,
+.vi .vi-stats button[aria-pressed="true"] {
+  color: white;
+  background: #006c56;
+  border-color: #006c56;
+}
+.vi button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.vi .vi-stats,
+.vi .vi-grid,
+.vi .vi-filters,
+.vi-history {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.vi .vi-stats button {
+  border-radius: 18px;
+  padding: 18px;
+  background: #e4f7ef;
+  border: 1px solid transparent;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.vi .vi-stats button:nth-child(2) {
+  background: #e5f1ff;
+  color: #18527e;
+}
+.vi .vi-stats button:nth-child(3) {
+  background: #fff1d9;
+  color: #895519;
+}
+.vi .vi-stats strong {
+  margin-inline-start: auto;
+  font-size: 26px;
+}
+.vi .vi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid #e8efec;
+  padding: 14px 0;
+}
+.vi-grid b {
+  display: block;
+  line-height: 2;
+}
+.vi .vi-history {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  background: #f3f8f6;
+  padding: 14px;
+  border-radius: 12px;
+}
+.vi-history p {
+  white-space: pre-wrap;
+}
+.vi .vi-filters {
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) auto auto;
+}
+.vi .vi-state {
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 20px;
+  background: #eef2f5;
+  color: #405866;
+}
+.vi .vi-state.inside {
+  background: #e5f1ff;
+  color: #18527e;
+}
+.vi .vi-paid {
+  color: #006d59;
+}
+.vi .vi-state.arrivals,
+.vi .vi-summary {
+  background: #e5f7f0;
+  color: #006555;
+}
+.vi .vi-summary,
+.vi .vi-warn {
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+.vi .vi-state.departures,
+.vi .vi-warn {
+  background: #fff5dc;
+  color: #825302;
+}
+.vi [role="alert"] {
+  color: #a63623;
+}
+.vi input:not([type="checkbox"]),
+.vi select,
+.vi textarea {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #d4e4e0;
+  background: white;
+  min-height: 44px;
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 11px;
+}
+.vi dialog {
+  margin: auto;
+  padding: 21px;
+  border: 0;
+  border-radius: 18px;
+  width: min(510px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #173938;
+}
+.vi dialog::backdrop {
+  background: #082c2988;
+}
+.vi dialog .vi-summary {
+  margin: 16px 0;
+}
+.vi dialog h2 {
+  font-size: 20px;
+}
+.vi dialog input,
+.vi textarea {
+  margin-top: 7px;
+  resize: vertical;
+}
+.vi .vi-check {
+  flex-wrap: nowrap;
+  cursor: pointer;
+}
+.vi input[type="checkbox"] {
+  accent-color: #007359;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+}
+@media (max-width: 1000px) {
+  .vi .vi-filters,
+  .vi .vi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vi .vi-filters input {
+    grid-column: 1/-1;
+  }
+  .vi .vi-stats button {
+    padding: 12px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .vi .vi-stats strong {
+    font-size: 20px;
+  }
+}
+@media (max-width: 650px) {
+  .vi .vi-stats button {
+    flex-direction: column;
+    text-align: center;
+    padding: 11px 3px;
+    font-size: 12px;
+  }
+  .vi .vi-stats {
+    gap: 6px;
+  }
+  .vi .vi-stats strong {
+    margin: auto;
+  }
+  .vi .vi-grid {
+    font-size: 13px;
+  }
+  .vi .vi-links {
+    width: 100%;
+  }
+  .vi .vi-links > * {
+    flex: 1;
+  }
+  .vi button,
+  .vi a,
+  .vi .vi-filters select {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .vi h3 {
+    font-size: 15px;
+  }
+  .vi small {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,124 @@
+.bk .rv-stats b {
+  font-size: 19px;
+}
+.bk-info,
+.bk-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bk-info {
+  background: linear-gradient(115deg, #e6f7f1, #fff);
+  border-color: #cfeade;
+}
+.bk-info p {
+  margin: 5px 0;
+}
+.bk-symbol {
+  display: grid;
+  place-items: center;
+  background: #dcf6ef;
+  color: #006950;
+  border-radius: 14px;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+.bk-success,
+.bk-warning {
+  padding: 12px 16px;
+  border-radius: 12px;
+  line-height: 2;
+}
+.bk-warning {
+  background: #fff3e1;
+  color: #854511;
+}
+.bk-success {
+  background: #dbf8ed;
+  color: #085b42;
+}
+.bk-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.bk-row small {
+  display: block;
+  margin: 6px 0;
+}
+.bk details {
+  margin-top: 10px;
+}
+.bk summary {
+  cursor: pointer;
+  color: #086952;
+  width: fit-content;
+}
+.bk details[open] {
+  background: #f6faf9;
+  padding: 12px;
+  border-radius: 12px;
+}
+.bk-empty {
+  text-align: center;
+  padding: 35px 10px;
+  color: #57746a;
+}
+.bk-empty svg {
+  width: 45px;
+  height: 45px;
+  color: #14836b;
+  margin-bottom: 12px;
+}
+.bk-empty h3 {
+  justify-content: center;
+}
+.bk dialog input[name="code"] {
+  display: block;
+  border: 1px solid #bfd7ce;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 8px;
+  width: 100%;
+  letter-spacing: 5px;
+  font: 18px monospace;
+}
+.bk [data-code] {
+  display: inline-block;
+  font: 18px monospace;
+  letter-spacing: 2px;
+  color: #086652;
+  background: #e6f7f1;
+  padding: 5px;
+  border-radius: 5px;
+}
+@media (max-width: 1180px) {
+  .bk-row {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+  .bk-row .rv-tools {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 680px) {
+  .bk-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bk-title {
+    grid-column: 1/-1;
+  }
+  .bk .rv-stats b {
+    font-size: 16px;
+  }
+  .bk-info {
+    align-items: flex-start;
+  }
+  .bk-info .bk-symbol {
+    display: none;
+  }
+  .bk-row button {
+    padding: 8px;
+  }
+}

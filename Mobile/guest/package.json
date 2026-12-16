@@ -1,0 +1,29 @@
+{
+  "name": "guest-mobile",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "react-native start",
+    "android": "react-native run-android",
+    "ios": "react-native run-ios",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react-native": "^0.545.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-app-auth": "^8.0.3",
+    "react-native-svg": "^15.14.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "^20.2.0",
+    "@react-native-community/cli-platform-android": "^20.2.0",
+    "@react-native-community/cli-platform-ios": "^20.2.0",
+    "@react-native/babel-preset": "0.81.5",
+    "@react-native/metro-config": "0.81.5",
+    "@react-native/typescript-config": "0.81.5"
+  }
+}

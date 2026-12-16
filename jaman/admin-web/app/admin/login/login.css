@@ -1,0 +1,296 @@
+.manager-access {
+  display: grid;
+  grid-template-columns: 48fr 52fr;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #fff;
+  color: #102f2a;
+  font:
+    15px/1.8 Vazirmatn,
+    Tahoma,
+    sans-serif;
+}
+.access-pane {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 3vw, 54px) clamp(28px, 4vw, 82px) 25px;
+  min-width: 0;
+}
+.manager-access header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.manager-access button {
+  min-height: 48px;
+  color: #07634e;
+  font-size: 14px;
+}
+.manager-access button:focus-visible,
+.manager-access a:focus-visible {
+  outline: 3px solid #148378;
+  outline-offset: 3px;
+}
+.access-pane > header button {
+  color: #415e58;
+  font-weight: 400;
+}
+.access-logo {
+  display: flex;
+  align-items: center;
+  font-size: 32px;
+  gap: 8px;
+  font-weight: 900;
+  color: #00553f;
+  letter-spacing: -1px;
+}
+.access-logo svg {
+  width: 48px;
+  height: 48px;
+}
+.access-body {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 44px 0;
+}
+.access-body form {
+  width: min(100%, 410px);
+  min-width: 0;
+}
+.access-emblem {
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: #e6f5ee;
+  color: #00674d;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
+}
+.access-emblem svg {
+  width: 35px;
+  height: 35px;
+  stroke-width: 1.75;
+}
+.manager-access h1 {
+  font-size: clamp(27px, 2.4vw, 36px);
+  line-height: 1.6;
+  letter-spacing: -0.7px;
+}
+.access-body p {
+  color: #526962;
+  margin: 6px 0 0;
+}
+.access-input {
+  margin: 32px 0 20px;
+}
+.access-input label {
+  font-weight: 700;
+  display: block;
+  margin-bottom: 8px;
+}
+.access-input > div {
+  position: relative;
+}
+.access-input svg {
+  position: absolute;
+  right: 17px;
+  top: 17px;
+  color: #53716a;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+.access-input input {
+  border: 1px solid #b9cfc8;
+  border-radius: 12px;
+  height: 56px;
+  padding: 0 51px 0 16px;
+  text-align: right;
+  font-size: 16px;
+  box-shadow: 0 2px 3px #153d2705;
+}
+.access-input input::placeholder {
+  color: #73837f;
+  font-size: 14px;
+}
+.access-input input:focus {
+  outline: 3px solid #00795d22;
+  border-color: #037359;
+}
+.manager-access .access-submit {
+  display: flex;
+  background: linear-gradient(110deg, #00563f, #007b5b);
+  color: white;
+  width: 100%;
+  height: 56px;
+  border-radius: 12px;
+  gap: 14px;
+  font-size: 16px;
+  box-shadow: 0 5px 13px #00674520;
+}
+.manager-access .access-submit:hover:enabled {
+  filter: brightness(0.92);
+}
+.access-recovery {
+  display: flex;
+  margin: 9px auto 23px;
+}
+.access-info {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px 18px;
+  gap: 12px;
+  background: #f3f8f6;
+  border: 1px solid #e1ece7;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.access-info svg {
+  color: #007157;
+  margin-top: 2px;
+}
+.access-info p {
+  font-size: 13px;
+  margin: 2px 0 0;
+}
+.manager-access footer {
+  text-align: center;
+  color: #637a74;
+  font-size: 13px;
+}
+#login-message p {
+  display: flex;
+  gap: 8px;
+  color: #a52a1c;
+  font-size: 14px;
+  margin: -6px 0 14px;
+  align-items: center;
+}
+.manager-access dialog {
+  max-width: min(440px, 92vw);
+  border: 0;
+  border-radius: 20px;
+  color: inherit;
+  padding: 0;
+}
+.manager-access dialog > div {
+  padding: 24px;
+}
+.manager-access dialog::backdrop {
+  background: #01292388;
+  backdrop-filter: blur(4px);
+}
+.manager-access dialog button {
+  min-width: 48px;
+}
+.manager-access h2 {
+  font-size: 20px;
+}
+.manager-access dialog p,
+.manager-access ol {
+  margin: 14px 0;
+  line-height: 2;
+  color: #435e56;
+}
+.manager-access ol {
+  padding-right: 20px;
+}
+.manager-access dialog a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #056047;
+  font-weight: bold;
+}
+.access-scene {
+  background: #073c38 url("/admin-valley.svg") center center/cover no-repeat;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .access-spin {
+    animation: access-rotate 1s linear infinite;
+  }
+}
+@keyframes access-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 900px) {
+  .manager-access {
+    grid-template-columns: 55fr 45fr;
+  }
+  .access-pane {
+    padding-inline: 26px;
+  }
+}
+@media (max-width: 700px) {
+  .manager-access {
+    display: flex;
+    flex-direction: column;
+  }
+  .access-scene {
+    order: -1;
+    height: clamp(130px, 24svh, 240px);
+    background-position: 50% 63%;
+  }
+  .access-pane {
+    margin-top: -22px;
+    border-radius: 24px 24px 0 0;
+    background: white;
+    flex: 1;
+    padding: 17px 24px 18px;
+  }
+  .access-body {
+    padding: 24px 0;
+  }
+  .access-logo {
+    font-size: 25px;
+  }
+  .access-logo svg {
+    width: 40px;
+    height: 40px;
+  }
+  .access-emblem {
+    display: none;
+  }
+  .access-input {
+    margin: 23px 0 16px;
+  }
+  .access-recovery {
+    margin-bottom: 14px;
+  }
+  .access-pane > header button {
+    padding-left: 0;
+  }
+  .access-info {
+    padding: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .access-pane {
+    padding-inline: 17px;
+  }
+}
+@media (min-width: 701px) and (max-height: 780px) {
+  .access-body {
+    padding: 20px 0;
+  }
+  .access-pane {
+    padding-block: 18px;
+  }
+  .access-input {
+    margin: 20px 0 16px;
+  }
+  .access-emblem {
+    height: 50px;
+    width: 50px;
+    margin-bottom: 12px;
+  }
+  .access-recovery {
+    margin-bottom: 12px;
+  }
+}

@@ -1,0 +1,149 @@
+.int-grid,
+.int-pair {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.int-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.int-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 3px 12px #164c4207;
+}
+.int-card .rv-bar {
+  margin-top: auto;
+}
+.int-name,
+.int-icon,
+.int-facts {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.int-name h2 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.int-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  justify-content: center;
+  flex: none;
+  color: #008865;
+  background: #e2f8ef;
+}
+.int-icon svg {
+  width: 23px;
+}
+.int-payment {
+  color: #6657c7;
+  background: #f0ebff;
+}
+.int-push {
+  color: #b17712;
+  background: #fff2d6;
+}
+.int-storage {
+  color: #3576bd;
+  background: #e4f2ff;
+}
+.int-email {
+  color: #b13c58;
+  background: #ffe5ef;
+}
+.int-map {
+  color: #0d7b91;
+  background: #dff8fc;
+}
+.int-facts {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  color: #59746a;
+  font-size: 12px;
+}
+.int-facts b {
+  display: block;
+  color: #193e35;
+  margin-top: 6px;
+}
+.int .int-card a {
+  background: #f4faf8;
+}
+.int .int-actions {
+  margin-top: 14px;
+}
+.int dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 18px 0;
+}
+.int dt {
+  color: #56746c;
+}
+.int dd {
+  font-weight: bold;
+  text-align: end;
+  margin: 0;
+}
+.int summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.int code {
+  display: block;
+  text-align: left;
+  background: #f1f7f5;
+  border-radius: 8px;
+  padding: 8px;
+  margin: 5px 0;
+}
+.int select,
+.int dialog input[type="number"],
+.int textarea {
+  background: white;
+  border: 1px solid #d6e5df;
+  color: #24483e;
+  font: inherit;
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 39px;
+}
+.int dialog input[type="number"] {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+.int dialog form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.int [role="alert"] {
+  line-height: 2;
+}
+@media (max-width: 1180px) {
+  .int-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .int-grid,
+  .int-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .int-bar select,
+  .int-bar .rv-tools {
+    width: 100%;
+  }
+  .int-bar a {
+    flex: 1;
+    padding: 8px 3px;
+  }
+  .int dialog label {
+    min-width: 0;
+  }
+}

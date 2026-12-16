@@ -1,0 +1,119 @@
+.lf {
+  background: #f6fafb;
+  border: 1px solid #dfe9eb;
+  padding: 15px;
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+  min-width: 0;
+  color: #163244;
+}
+.lf-fields {
+  display: grid;
+  grid-template-columns: minmax(230px, 1.65fr) repeat(3, minmax(125px, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.lf-fields label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.lf-fields :is(input, select),
+.lf-query input[type="search"] {
+  height: 43px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid #cfdde2;
+  border-radius: 10px;
+  background: white;
+  padding: 7px 10px;
+  font: inherit;
+  font-weight: 400;
+  color: #1b3444;
+}
+label.lf-query {
+  display: flex;
+  position: relative;
+  align-items: center;
+  min-width: 0;
+  gap: 0;
+}
+.lf-query svg {
+  position: absolute;
+  right: 11px;
+  color: #357266;
+  pointer-events: none;
+}
+.lf-query input[type="search"] {
+  padding-right: 36px;
+  font-size: 13px;
+}
+.lf details {
+  grid-column: 1/-1;
+}
+.lf summary {
+  color: #006952;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.lf details .lf-fields {
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  margin: 12px 0;
+  align-items: start;
+}
+.lf-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #50657a;
+}
+.lf .lf-foot button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: #006953;
+  background: white;
+  border: 1px solid #d5e8e4;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+@media (max-width: 1100px) {
+  .lf-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .lf-fields,
+  .lf details .lf-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lf {
+    padding: 10px;
+  }
+}
+
+@media (min-width: 950px) {
+  .lf-bookings > .line {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(170px, 1.25fr) minmax(130px, 1fr) 90px 60px;
+    align-items: center;
+    padding-inline: 12px;
+    gap: 12px;
+  }
+  .lf-bookings > .line :is(.badge, svg) {
+    justify-self: center;
+  }
+  .lf-bookings > .headings span:nth-last-child(-n + 2) {
+    text-align: center;
+  }
+}

@@ -1,0 +1,29 @@
+.workspace.rv.notify-inbox {
+  max-width: 880px;
+  width: 100%;
+  margin: auto;
+  padding: 32px 16px;
+}
+.notify-inbox .notify-new {
+  border-right: 4px solid #00926e;
+  background: #f8fffc;
+}
+.notify-inbox time {
+  font-size: 12px;
+  color: #527168;
+}
+.notify-inbox .rv-check {
+  margin-top: 16px;
+  cursor: pointer;
+}
+.notify-inbox .rv-check input {
+  flex-shrink: 0;
+}
+.notice-count {
+  background: #bd3439;
+  color: white;
+  border-radius: 20px;
+  min-width: 18px;
+  padding: 1px 5px;
+  font-size: 11px;
+}

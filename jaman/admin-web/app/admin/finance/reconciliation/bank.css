@@ -1,0 +1,70 @@
+.bc .fn-tools .bc-add,
+.bc button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+  text-decoration: none;
+}
+.bc-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.bc-form label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.bc-form textarea {
+  height: 115px;
+  resize: vertical;
+}
+.bc-form input,
+.bc-form textarea,
+.bc-form select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.bc-form code {
+  background: #edf6f3;
+  padding: 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+.bc-form label.bc-check {
+  display: flex;
+  align-items: center;
+}
+.bc-form .bc-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+.bc .fn-list .fn-tools input,
+.bc .fn-list .fn-tools select {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+.bc .po-line .bc-mobile {
+  display: none;
+}
+.bc .po-line .fn-tools button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.bc .po-line a {
+  color: var(--green);
+}
+.bc .po-line > div:nth-child(3) strong:after {
+  content: none;
+}
+@media (max-width: 1050px) {
+  .bc .po-line .bc-mobile {
+    display: block;
+  }
+  .bc .fn-list .fn-tools {
+    max-width: 100%;
+  }
+}

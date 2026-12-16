@@ -1,0 +1,49 @@
+.house-view {
+  padding: 14px;
+  border: 1px solid #dfeae6;
+  border-radius: 16px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.house-view h3,
+.house-view > div,
+.house-view li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.house-view h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.house-view svg {
+  color: #007354;
+}
+.house-view ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.house-view li {
+  justify-content: space-between;
+  border-top: 1px solid #e8efeb;
+  padding: 7px 0;
+}
+.house-view li b {
+  font-size: 12px;
+  padding: 1px 9px;
+  border-radius: 9px;
+}
+.house-view .allow {
+  color: #05664a;
+  background: #def6eb;
+}
+.house-view .deny {
+  color: #9e3b24;
+  background: #fff0eb;
+}
+.house-view p {
+  margin: 0;
+  white-space: pre-wrap;
+}

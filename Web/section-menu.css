@@ -1,0 +1,207 @@
+.jm-tree {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  direction: rtl;
+  font-size: 14px;
+  min-width: 0;
+}
+.jm-tree .jm-parent,
+.jm-tree .jm-link,
+.jm-rail .jm-shrink,
+.jm-sheet > button {
+  display: flex;
+  align-items: center;
+  text-align: right;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 11px;
+  font: inherit;
+  line-height: 1.75;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.jm-tree :is(a, button):focus-visible,
+.jm-dark button:focus-visible {
+  outline: 2px solid #42cfae;
+  outline-offset: -2px;
+}
+.jm-tree .jm-link:hover,
+.jm-tree .jm-parent:hover,
+.jm-tree .jm-parent[aria-expanded="true"] {
+  background: #e8f7f2;
+  color: #006950;
+}
+.jm-tree .jm-link[aria-current="page"] {
+  background: #d9f4e9;
+  color: #005947;
+  font-weight: 700;
+}
+.jm-tree svg,
+.jm-rail .jm-shrink svg {
+  width: 20px;
+  height: 20px;
+}
+.jm-tree .jm-arrow {
+  margin-inline-start: auto;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.16s;
+}
+.jm-tree .jm-parent[aria-expanded="true"] .jm-arrow {
+  transform: rotate(180deg);
+}
+.jm-tree .jm-children {
+  border-inline-start: 1px solid #d5e8e1;
+  margin: 4px 21px 8px 0;
+  padding-inline-start: 8px;
+}
+.jm-tree .jm-children[hidden] {
+  display: none;
+}
+.jm-tree .jm-children .jm-link {
+  font-size: 13px;
+  min-height: 40px;
+  padding: 8px;
+  gap: 8px;
+}
+.jm-children .jm-link svg {
+  width: 17px;
+  height: 17px;
+}
+.jm-dark {
+  color: white;
+  background: #00372e;
+}
+.jm-dark .jm-tree .jm-children {
+  border-color: #ffffff36;
+}
+.jm-dark .jm-children .jm-link {
+  color: #d8eee8;
+}
+.jm-dark .jm-tree .jm-parent[aria-expanded="true"],
+.jm-dark .jm-tree .jm-link:hover,
+.jm-dark .jm-tree .jm-parent:hover {
+  color: white;
+  background: #ffffff16;
+}
+.jm-dark .jm-tree .jm-link[aria-current="page"] {
+  color: white;
+  background: linear-gradient(130deg, #018975, #00604d);
+  box-shadow: inset -3px 0 #67e6bd;
+}
+.jm-dark .jm-group[data-current="true"] > .jm-parent {
+  color: #9df4d7;
+}
+.shell .jm-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 230px;
+  max-width: 320px;
+  flex-shrink: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff4d transparent;
+  overscroll-behavior: contain;
+}
+.shell .jm-rail > * {
+  flex-shrink: 0;
+}
+.shell .jm-rail .brand {
+  margin-bottom: 16px;
+}
+.jm-rail .jm-shrink {
+  margin-top: auto;
+  border-top: 1px solid #ffffff26;
+  border-radius: 0;
+  color: #d0ede6;
+  font-size: 13px;
+}
+.shell .jm-rail.jm-mini {
+  width: 72px;
+  min-width: 72px;
+  padding: 14px 9px;
+}
+.jm-mini .brand > :not(svg),
+.jm-mini .profile,
+.jm-mini .jm-tree span,
+.jm-mini .jm-arrow,
+.jm-mini .jm-shrink span,
+.jm-mini .exit span {
+  display: none;
+}
+.jm-mini .brand,
+.jm-mini .jm-tree .jm-parent,
+.jm-mini .jm-tree .jm-link,
+.jm-mini .jm-shrink,
+.jm-mini .exit {
+  justify-content: center;
+}
+.jm-mini .brand svg {
+  width: 36px;
+  height: 36px;
+}
+dialog.jm-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  width: min(330px, 90vw);
+  max-width: 100vw;
+  max-height: 100dvh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  direction: rtl;
+  font: inherit;
+}
+.jm-drawer:not(.jm-dark) {
+  background: white;
+  color: #193439;
+}
+.jm-drawer::backdrop {
+  background: #06292399;
+}
+.jm-sheet {
+  min-height: 100%;
+  padding: 14px 16px max(16px, env(safe-area-inset-bottom));
+}
+.jm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #859b9638;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.jm-head button {
+  color: inherit;
+  min-width: 42px;
+  min-height: 42px;
+}
+.jm-sheet > button {
+  margin-top: 12px;
+  border: 1px solid #97a9a64a;
+}
+.jm-sheet .jm-children .jm-link {
+  min-height: 44px;
+}
+@media (max-width: 850px) {
+  .shell .jm-rail {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jm-tree .jm-arrow {
+    transition: none;
+  }
+}

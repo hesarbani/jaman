@@ -1,0 +1,252 @@
+.fr .fn-nav a {
+  min-width: 130px;
+  text-decoration: none;
+}
+.fr h2,
+.fr-table a,
+.fr-open a span,
+.fr-key,
+.fr-readout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fr .fn-summary b {
+  font-size: clamp(16px, 1.35vw, 22px);
+}
+.fr h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.fr h2 svg,
+.fr a,
+.fr [role="status"] {
+  color: var(--green);
+}
+.fr [aria-current="page"],
+.fr .fn-primary svg {
+  color: white;
+}
+.fr .fn-tools a {
+  text-decoration: none;
+}
+.fr-columns {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 16px;
+  min-width: 0;
+}
+.fr-columns > section,
+.fr-trend,
+.fr-table,
+.fr-line > * {
+  min-width: 0;
+}
+.fr-open a {
+  background: #f0f9f6;
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid #def0e9;
+  border-radius: 12px;
+  text-decoration: none;
+}
+.fr-open a + a {
+  background: #fff5ee;
+  color: #8a491e;
+  border-color: #ffe8d9;
+}
+.fr-open a span {
+  justify-content: space-between;
+}
+.fr-open strong {
+  font-size: 18px;
+}
+.fr small {
+  line-height: 1.85;
+}
+.fr .fr-trend select {
+  width: auto;
+  min-width: 95px;
+}
+.fr-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  direction: ltr;
+}
+.fr-bars {
+  display: flex;
+  gap: 4px;
+  background: repeating-linear-gradient(to top, transparent 0 42px, #e6eeed 42px 43px) left top/100% 172px
+    no-repeat;
+}
+.fr .fr-bars button {
+  display: grid;
+  flex: 1 1 0;
+  justify-items: stretch;
+  grid-template-columns: 1fr;
+  align-items: end;
+  gap: 4px;
+  min-width: 0;
+  border: none;
+  border-radius: 5px;
+  padding: 0;
+  background: transparent;
+}
+.fr .fr-bars button[aria-pressed="true"],
+.fr .fr-bars button:hover {
+  background: #e8f6f28c;
+}
+.fr-bars button span {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 172px;
+  border-bottom: 1px solid #d5e6e2;
+}
+.fr-bars i,
+.fr-key i {
+  width: 26%;
+  max-width: 24px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(#0bb98c, #007258);
+}
+.fr-bars i + i,
+.fr-key i + i {
+  background: linear-gradient(#9de6cb, #49b991);
+}
+.fr-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.fr-key i + i {
+  margin-inline-start: 10px;
+}
+.fr-bars button small {
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+  direction: rtl;
+}
+.fr-readout {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+  background: #f4faf8;
+  border-radius: 10px;
+  padding: 12px;
+}
+.fr-table {
+  padding: 0;
+  overflow: hidden;
+}
+.fr-table > .fn-row {
+  padding: 16px 18px;
+}
+.fr-table a {
+  text-decoration: none;
+  font-weight: 600;
+}
+.fr-line {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1.15fr 1fr 1fr;
+  gap: 11px;
+  align-items: center;
+  padding: 15px 18px;
+  border-top: 1px solid var(--edge);
+}
+.fr-line:not(.fr-head):hover {
+  background: #f9fcfb;
+}
+.fr-head {
+  background: #f4f8f7;
+  color: #486761;
+}
+.fr .fr-mobile {
+  display: none;
+}
+.fr-pages {
+  border-top: 1px solid var(--edge);
+}
+.fr .fn-filter {
+  grid-template-columns: 1fr 1fr 1.1fr 1.15fr auto;
+}
+.fr .fn-filter .fn-tools {
+  grid-column: auto;
+}
+@media (max-width: 1300px) {
+  .fr .fn-filter {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fr .fn-filter .fn-tools {
+    grid-column: span 2;
+  }
+  .fr .fn-summary article {
+    padding: 13px 6px;
+  }
+}
+@media (max-width: 1080px) {
+  .fr-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fr-line {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fr .fr-mobile {
+    display: inline;
+  }
+  .fr-line small.fr-mobile {
+    display: block;
+  }
+  .fr-head {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .fr .fn-filter,
+  .fr-line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fr .fn-filter input,
+  .fr .fn-filter select {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .fr .fn-nav a {
+    min-width: 120px;
+  }
+  .fr .fn-row h1 {
+    font-size: 20px;
+  }
+  .fr .fn-tools a {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .fr-line {
+    padding: 14px;
+  }
+  .fr .fn-summary article > div {
+    font-size: 11px;
+  }
+  .fr .fn-row {
+    gap: 10px;
+  }
+  .fr h2 {
+    font-size: 14px;
+  }
+  .fr .fn-tools {
+    flex-wrap: wrap;
+  }
+  .fr .fn-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fr .fn-summary article:first-child {
+    grid-column: 1/-1;
+  }
+  .fr .fr-key {
+    font-size: 12px;
+  }
+}

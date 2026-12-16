@@ -1,0 +1,263 @@
+.rbac {
+  --pine: #00644d;
+  --mint: #e8f6ef;
+  --border: #e1ebe7;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rb-toolbar,
+.rb-toolbar nav,
+.rb-title,
+.rb-actions,
+.rb-people,
+.rb-grid > *,
+.rb-confirm,
+.rbac h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rb-toolbar,
+.rb-actions,
+.rb-people {
+  flex-wrap: wrap;
+}
+.rb-toolbar,
+.rb-title {
+  justify-content: space-between;
+}
+.rb-toolbar nav {
+  background: white;
+  border-radius: 14px;
+  padding: 5px;
+  border: 1px solid var(--border);
+}
+.rb-toolbar button,
+.rb-actions button {
+  min-height: 44px;
+  padding-inline: 14px;
+}
+.rb-toolbar nav b,
+.rb-title small {
+  font-size: 13px;
+  border-radius: 12px;
+  padding: 2px 9px;
+  background: #edf3f1;
+  color: var(--pine);
+}
+.rb-toolbar button[aria-pressed="true"],
+.rb-list button[aria-pressed="true"],
+.rb-grid .yes,
+.rb-note {
+  background: var(--mint);
+  color: var(--pine);
+}
+.rb-toolbar button[aria-pressed="true"] b {
+  background: white;
+}
+.rb-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 29%) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.rb-layout .panel {
+  min-width: 0;
+}
+.rb-list.wide {
+  grid-column: 1/-1;
+}
+.rb-list .search {
+  width: 100%;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.rb-role {
+  width: 100%;
+  padding: 13px 10px;
+  justify-content: start;
+  gap: 12px;
+  text-align: right;
+}
+.rb-role span {
+  flex: 1;
+}
+.rb-role > svg:first-child {
+  color: var(--pine);
+}
+.rb-role > svg:last-child {
+  width: 16px;
+}
+.rb-role small {
+  font-weight: 400;
+  margin-top: 3px;
+}
+.rb-title h2 {
+  margin: 0;
+  font-size: 1.28em;
+}
+.rb-info h3,
+.rb-editor h3 {
+  margin: 18px 0 12px;
+  font-size: 1em;
+}
+.rb-people {
+  min-height: 60px;
+  color: #405967;
+  margin-top: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rb-members {
+  margin-inline-start: auto;
+}
+.rb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  font-size: 14px;
+  margin: 12px 0;
+  line-height: 1.7;
+}
+.rb-grid > * {
+  min-height: 50px;
+  border-radius: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+}
+.rb-grid svg {
+  flex-shrink: 0;
+  width: 17px;
+}
+.rb-grid .no {
+  color: #5c6e7c;
+  background: #f8fafb;
+  border-color: #f1f3f5;
+}
+.rb-grid .yes {
+  border-color: #cee8da;
+}
+.rbac p,
+.rb-note {
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 14px 0;
+  color: #465b6c;
+}
+.rb-actions {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+}
+.rb-actions .rb-delete,
+.rbac [role="alert"] {
+  color: #ac2541;
+}
+.rb-actions .rb-delete {
+  margin-inline-start: auto;
+}
+.rb-note {
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--pine);
+}
+.rbac details {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rbac summary {
+  cursor: pointer;
+  color: var(--pine);
+}
+.rbac summary small {
+  display: inline;
+  margin-inline-start: 10px;
+}
+.rb-editor {
+  color: var(--ink);
+  border: none;
+  margin: auto;
+  width: min(670px, 95vw);
+  padding: 24px;
+  max-height: 92dvh;
+  border-radius: 20px;
+  overscroll-behavior: contain;
+}
+.rb-editor::backdrop {
+  background: #09293291;
+  backdrop-filter: blur(3px);
+}
+.rb-editor fieldset {
+  margin: 12px 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+.rb-editor input[name="name"],
+.rb-editor textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+.rb-editor input[type="checkbox"] {
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+  accent-color: var(--pine);
+}
+.rb-editor label {
+  cursor: pointer;
+  font-size: 14px;
+}
+@media (max-width: 1050px) {
+  .rb-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rb-list:not(.wide) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rb-list .search {
+    grid-column: 1/-1;
+  }
+  .rb-toolbar nav {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 650px) {
+  .rb-grid {
+    grid-template-columns: 1fr;
+  }
+  .rb-editor {
+    padding: 14px;
+  }
+  .rb-toolbar nav {
+    width: 100%;
+    gap: 3px;
+  }
+  .rb-toolbar nav button {
+    font-size: 13px;
+    padding: 6px;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rb-toolbar nav b,
+  .rb-role > svg {
+    display: none;
+  }
+  .rb-role {
+    font-size: 14px;
+  }
+  .rb-toolbar .primary {
+    width: 100%;
+  }
+  .rb-actions button {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  .rb-editor .rb-members-list label {
+    flex-wrap: wrap;
+  }
+}

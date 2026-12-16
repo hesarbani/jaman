@@ -1,0 +1,307 @@
+.og,
+.ge {
+  --forest-ink: #07664f;
+  overflow-wrap: anywhere;
+}
+.og-stay,
+.ge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.og-stay {
+  grid-template-columns: minmax(200px, 1fr) auto auto auto;
+  align-items: center;
+  gap: 4%;
+}
+.og-stay > div {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.og fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.og small,
+.ge small,
+.ge p {
+  font-size: 13px;
+  color: #50657b;
+  margin: 0;
+  line-height: 2;
+}
+.og a {
+  color: var(--forest-ink);
+  font-weight: bold;
+}
+.og svg,
+.ge svg {
+  vertical-align: middle;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.og select,
+.ge input[type="text"] {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 12px;
+  border: 1px solid #d6e0e7;
+  border-radius: 10px;
+  font: inherit;
+  color: #183748;
+}
+.og footer,
+.og-check,
+.ge-bar,
+.ge-actions,
+.ge-input,
+.ge button,
+.og footer button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ge-bar {
+  justify-content: space-between;
+}
+.ge-bar b,
+.og-stay label {
+  color: #163d40;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ge-bar svg,
+.og-stay svg,
+.ge .ge-undo {
+  color: var(--forest-ink);
+}
+.ge button,
+.ge-input,
+.og footer button {
+  justify-content: center;
+  cursor: pointer;
+}
+.ge button:disabled,
+.og button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.ge-main {
+  position: relative;
+  background: #eff5f3;
+  border-radius: 15px;
+}
+.ge-main > b,
+.ge .ge-main > button {
+  position: absolute;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 2px 6px #0001;
+  top: 10px;
+  padding: 7px 12px;
+  color: #075b45;
+}
+.ge-main > b {
+  right: 10px;
+}
+.ge .ge-main > button {
+  left: 10px;
+}
+.ge-input {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 12px;
+  background: #f0f5f8;
+  border-radius: 10px;
+}
+.ge-input input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ge-input:focus-within {
+  outline: 2px solid #006952;
+}
+.ge-drop {
+  flex-direction: column;
+  text-align: center;
+  padding: 18px 12px;
+  border: 2px dashed #7cb7a5;
+  background: #f2fbf8;
+  color: #00664c;
+}
+.ge-drop:only-child {
+  min-height: 270px;
+}
+.ge-drop svg {
+  width: 42px;
+  height: 42px;
+}
+.ge-hover {
+  background: #d5f6ea;
+}
+.ge-guide,
+.og-info,
+.og [role="status"],
+.ge [role="status"] {
+  background: #eff9f5;
+  color: #02644f;
+  border-radius: 12px;
+  padding: 14px;
+  line-height: 2;
+}
+.ge-guide p {
+  margin-top: 8px;
+}
+.ge-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+.ge-strip button {
+  display: block;
+  position: relative;
+  padding: 0;
+  border: 2px solid transparent;
+  overflow: hidden;
+  aspect-ratio: 1.25;
+  border-radius: 10px;
+  background: #e6eeef;
+}
+.ge-strip button[aria-pressed="true"] {
+  border-color: #008568;
+  outline: 2px solid #a9e3ce;
+}
+.ge-strip .listing-pixels {
+  height: 100%;
+  border-radius: 0;
+  pointer-events: none;
+}
+.ge-strip span {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  border-radius: 9px;
+  color: white;
+  background: #062c27bc;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.ge-strip button:first-child span {
+  background: #006b50;
+  color: #ffe7a7;
+}
+.ge-options {
+  border: 1px solid #e1eaef;
+  border-radius: 15px;
+  padding: 16px;
+}
+.ge-options > .ge-actions > * {
+  flex: 1;
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 10px 6px;
+}
+.ge .ge-feature {
+  background: #e8f7f0;
+  color: var(--forest-ink);
+}
+.ge .ge-feature:disabled {
+  opacity: 1;
+}
+.ge .ge-actions button {
+  min-width: 32px;
+}
+.ge-actions span {
+  font-size: 12px;
+}
+.ge dialog {
+  border: 0;
+  border-radius: 18px;
+  width: min(820px, 94vw);
+  padding: 16px;
+  color: #12333c;
+}
+.ge dialog::backdrop {
+  background: #041b1ec7;
+}
+.ge dialog canvas {
+  margin: 12px 0;
+  max-height: 68vh;
+  object-fit: contain;
+}
+.og [role="alert"],
+.ge [role="alert"] {
+  padding: 12px;
+  border-radius: 12px;
+  color: #982710;
+  background: #fff2ee;
+}
+.og-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #006f50;
+}
+.og-check {
+  flex-wrap: nowrap;
+}
+.og-check input {
+  flex-shrink: 0;
+}
+.og footer {
+  border-top: 1px solid #e7eef1;
+  padding-top: 16px;
+}
+@media (max-width: 1100px) {
+  .ge-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .og-stay {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .og-stay label,
+  .og-stay a {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 580px) {
+  .ge-grid {
+    gap: 12px;
+  }
+  .ge-options {
+    padding: 10px;
+  }
+  .ge .ge-actions > * {
+    font-size: 12px;
+  }
+  .ge-drop:only-child {
+    min-height: 180px;
+  }
+  .og footer button {
+    width: 100%;
+  }
+  .ge-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ge .ge-undo {
+    font-size: 12px;
+  }
+  .ge .ge-actions button {
+    padding: 7px;
+  }
+  .ge .ge-bar b {
+    font-size: 14px;
+  }
+}

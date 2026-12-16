@@ -1,0 +1,28 @@
+// The signing file and passwords are supplied by the release runner, never by Metro.
+def keys = ["STORE_FILE", "STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD"]
+def signing = keys.collectEntries { k -> [(k): System.getenv("JAMAN_ANDROID_" + k)] }
+def ready = keys.every { k -> signing[k]?.trim() }
+if (ready) {
+    android.signingConfigs.create("distribution") {
+        storeFile file(signing.STORE_FILE)
+        storePassword signing.STORE_PASSWORD
+        keyAlias signing.KEY_ALIAS
+        keyPassword signing.KEY_PASSWORD
+    }
+    android.buildTypes.release.signingConfig = android.signingConfigs.distribution
+}
+
+tasks.configureEach { task ->
+    if (task.name == "preReleaseBuild") {
+        task.doFirst {
+            if (!ready || !file(signing.STORE_FILE).isFile()) {
+                throw new GradleException("Missing Android distribution signing settings. See Documentation/MOBILE.md.")
+            }
+        }
+    }
+    if (task.name == "createBundleReleaseJsAndAssets") {
+        // React Native only tracks the app tree. Shared TS and deployment values can change independently.
+        task.outputs.upToDateWhen { false }
+        task.outputs.cacheIf { false }
+    }
+}

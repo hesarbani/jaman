@@ -1,0 +1,405 @@
+.guest .cmp-toggle {
+  font-size: 13px;
+  border: 1px solid #c9ded8;
+  color: #00684f;
+  background: #fff;
+  gap: 5px;
+  padding: 5px 10px;
+  width: fit-content;
+}
+.guest .cmp-toggle svg {
+  height: 16px;
+  width: 16px;
+}
+.guest .cmp-toggle[aria-pressed="true"] {
+  background: #e2f6ed;
+  border-color: #78c6a9;
+}
+.cmp-dock {
+  position: sticky;
+  bottom: 10px;
+  z-index: 4;
+  padding: 0 12px 4px;
+  pointer-events: none;
+}
+.cmp-bar,
+.cmp-chips,
+.cmp-head,
+.cmp-actions,
+.cmp-controls,
+.cmp-title,
+.cmp-add,
+.cmp-page h1,
+.cmp-page a,
+.cmp-bar a,
+.cmp-actions label,
+.cmp-yes,
+.cmp-no,
+.cmp-price small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cmp-bar {
+  pointer-events: auto;
+  background: white;
+  border: 1px solid #c7e4dc;
+  box-shadow: 0 5px 30px #00372929;
+  padding: 11px 16px;
+  max-width: 1070px;
+  margin: auto;
+  border-radius: 20px;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.cmp-bar a,
+.cmp-page a {
+  text-decoration: none;
+  justify-content: center;
+  white-space: nowrap;
+  font-weight: 700;
+  border-radius: 12px;
+}
+.cmp-chips {
+  min-width: 0;
+  flex: 1;
+}
+.cmp-chips button {
+  font-size: 12px;
+  min-width: 0;
+  background: #f0f7f5;
+  color: #164e43;
+}
+.cmp-chips span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmp-page {
+  width: min(1360px, 100%);
+  margin: auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+.cmp-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-radius: 22px;
+  padding: 24px 28px;
+  color: #fff;
+  background:
+    linear-gradient(90deg, #00453abb, #003e35ed),
+    var(--homes) left 13%/160% auto;
+}
+.cmp-head p {
+  margin-top: 5px;
+}
+.cmp-head a {
+  color: white;
+  border: 1px solid #ffffff85;
+  padding: 8px 14px;
+}
+.cmp-controls {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.cmp-controls .field {
+  flex: 1;
+  min-width: 135px;
+  text-align: right;
+  padding: 8px;
+  justify-content: flex-start;
+  border: 0;
+}
+.cmp-add {
+  max-width: 300px;
+  min-width: 200px;
+  background: #e8f6f1;
+  color: #005d49;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-weight: bold;
+}
+.cmp-add select,
+.cmp-controls .field select {
+  background: none;
+  color: inherit;
+  border: 0;
+  width: 100%;
+  padding: 6px;
+}
+.cmp-add select {
+  height: 48px;
+}
+.cmp-actions {
+  flex-wrap: wrap;
+}
+.cmp-actions label {
+  cursor: pointer;
+  margin-inline-start: auto;
+}
+.cmp-actions input {
+  width: 18px;
+  height: 18px;
+  accent-color: #00705c;
+}
+.cmp-actions button {
+  color: #a5362b;
+}
+.cmp-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 50px 16px;
+}
+.cmp-empty > svg {
+  width: 50px;
+  height: 50px;
+}
+.cmp-empty h2 {
+  justify-content: center;
+}
+.cmp-hint {
+  font-size: 14px;
+  color: #42635c;
+}
+.cmp-hint button {
+  color: var(--green);
+  text-decoration: underline;
+}
+.cmp-slide {
+  display: none;
+}
+.cmp-scroll {
+  --cmp-key: 148px;
+  --cmp-cell: 184px;
+  border: 1px solid #dfeae6;
+  border-radius: 18px;
+  overflow: auto;
+  max-height: 80dvh;
+  scrollbar-color: #97beb1 #edf5f2;
+  isolation: isolate;
+}
+.cmp-page table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 14px;
+}
+.cmp-page td,
+.cmp-page th {
+  text-align: center;
+  background: white;
+  border-left: 1px solid #e6eeec;
+  border-bottom: 1px solid #e6eeec;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.cmp-page th:first-child {
+  width: var(--cmp-key);
+  text-align: right;
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: #f8fbfa;
+  color: #34534d;
+}
+.cmp-page thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: 0 3px 4px #00593008;
+}
+.cmp-page thead th:first-child {
+  z-index: 3;
+}
+.cmp-page .cmp-section th:first-child {
+  position: static;
+  background: #e5f4ee;
+  color: #00654e;
+  font-size: 15px;
+}
+.cmp-page .gg-cover .photo {
+  aspect-ratio: 2.1;
+  background-size: 850% auto;
+  background-position-y: 74% !important;
+}
+.cmp-title {
+  justify-content: space-between;
+  gap: 4px;
+}
+.cmp-title button {
+  font-size: 15px;
+  text-align: right;
+  padding: 4px;
+}
+.cmp-title button:last-child {
+  background: #f1f5f4;
+  border-radius: 50%;
+  color: #496d64;
+}
+.cmp-title button:last-child svg {
+  width: 17px;
+  height: 17px;
+}
+.cmp-price strong {
+  color: #00634f;
+  font-size: 16px;
+}
+.cmp-price small,
+.cmp-yes,
+.cmp-no {
+  justify-content: center;
+  gap: 4px;
+}
+.cmp-price strong + small {
+  color: #007354;
+  margin-top: 3px;
+}
+.cmp-price summary {
+  cursor: pointer;
+  font-size: 13px;
+  margin-top: 6px;
+  color: #496765;
+}
+.cmp-yes {
+  color: #00755c;
+  font-weight: 700;
+}
+.cmp-no,
+.cmp-unknown {
+  color: #617283;
+}
+@media (max-width: 850px) {
+  .cmp-chips {
+    display: none;
+  }
+  .cmp-bar {
+    font-size: 12px;
+    padding: 9px;
+    gap: 4px;
+  }
+  .cmp-bar a {
+    padding: 9px;
+  }
+  .cmp-page {
+    font-size: 13px;
+    gap: 12px;
+  }
+  .cmp-head {
+    padding: 18px;
+  }
+  .cmp-head a {
+    padding: 5px 10px;
+  }
+  .cmp-scroll {
+    --cmp-key: 96px;
+    --cmp-cell: 154px;
+  }
+  .cmp-slide {
+    display: block;
+  }
+  .cmp-page td,
+  .cmp-page th {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+  .cmp-controls .field {
+    min-width: 115px;
+    gap: 5px;
+  }
+  .cmp-controls .cmp-add {
+    width: 100%;
+    max-width: none;
+  }
+  .cmp-actions {
+    gap: 7px;
+    justify-content: space-between;
+  }
+  .cmp-actions label {
+    margin: 0;
+  }
+  .cmp-price strong,
+  .cmp-title button {
+    font-size: 13px;
+  }
+  .cmp-scroll {
+    max-height: 78dvh;
+  }
+}
+
+@media (max-width: 580px) {
+  .cmp-head {
+    padding: 14px;
+    gap: 6px;
+    background: linear-gradient(115deg, #075f51, #003d36);
+  }
+  .cmp-head a {
+    padding: 2px 0;
+    border: none;
+    font-size: 12px;
+  }
+  .cmp-head p {
+    margin: 0;
+  }
+  .cmp-controls {
+    gap: 4px;
+    padding: 10px;
+  }
+  .cmp-controls .field {
+    padding: 6px;
+    min-width: 42%;
+  }
+  .cmp-controls .field span {
+    font-size: 12px;
+  }
+  .cmp-add select {
+    height: 40px;
+  }
+  .cmp-scroll {
+    --cmp-key: 74px;
+    --cmp-cell: max(117px, calc(46vw - 38px));
+  }
+  .cmp-page td,
+  .cmp-page th {
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+  .cmp-title button,
+  .cmp-price strong,
+  .cmp-page td .primary,
+  .cmp-price summary {
+    font-size: 12px;
+  }
+  .cmp-title {
+    gap: 1px;
+  }
+  .cmp-title button {
+    padding: 2px;
+  }
+  .cmp-title button:last-child svg {
+    width: 15px;
+    height: 15px;
+  }
+  .cmp-page td .primary {
+    padding: 8px 5px;
+  }
+  .cmp-page .gg-cover .photo {
+    aspect-ratio: 1.55;
+    background-size: 1130% auto;
+  }
+  .cmp-hint {
+    font-size: 12px;
+  }
+  .cmp-slide {
+    font-size: 11px;
+  }
+  .cmp-bar small {
+    font-size: 10px;
+  }
+}

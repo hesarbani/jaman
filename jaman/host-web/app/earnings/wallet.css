@@ -1,0 +1,215 @@
+.ow,
+.ow-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: none;
+  overflow-wrap: anywhere;
+}
+.ow h3,
+.ow p,
+.ow ul {
+  margin: 0;
+}
+.ow p,
+.ow small,
+.ow li {
+  line-height: 2;
+  color: #596d70;
+}
+.ow small {
+  display: block;
+}
+.ow ul {
+  background: #fff7e6;
+  padding: 12px 32px 12px 14px;
+  border-radius: 14px;
+}
+.ow li {
+  color: #805114;
+}
+.ow .ow-row,
+.ow .ow-links,
+.ow .ow-item,
+.ow .ow-check,
+.ow .ow-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ow .ow-row,
+.ow .ow-hero {
+  justify-content: space-between;
+}
+.ow a,
+.ow button,
+.ow-hero span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #006e59;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ow button,
+.ow a.ow-action {
+  padding: 9px 16px;
+  border: 1px solid #d6e5e0;
+  border-radius: 12px;
+  background: white;
+  min-height: 42px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ow button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.ow .ow-hero {
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 30% 200%, #119c80 0%, transparent 60%),
+    linear-gradient(115deg, #075e55, #013d39);
+  color: white;
+  padding: 26px 32px;
+  gap: 24px;
+}
+.ow .ow-hero span,
+.ow .ow-hero small {
+  color: #d9fff6;
+}
+.ow .ow-hero strong {
+  display: block;
+  font-size: clamp(20px, 2.1vw, 32px);
+  line-height: 1.9;
+  margin-bottom: 8px;
+}
+.ow .ow-hero div + div strong {
+  font-size: 21px;
+}
+.ow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.ow-grid .panel {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  color: #52666b;
+  margin: 0;
+}
+.ow-grid svg {
+  color: #00765c;
+}
+.ow-grid strong {
+  grid-column: 1/-1;
+  font-size: 18px;
+  color: #153838;
+}
+.ow .ow-line {
+  border-top: 1px solid #e5eeeb;
+  padding: 15px 0 0;
+}
+.ow .credit {
+  color: #007659;
+}
+.ow .debit,
+.ow [role="alert"] {
+  color: #aa3824;
+}
+.ow .ow-detail {
+  border-radius: 14px;
+  background: #f4faf8;
+  padding: 14px;
+}
+.ow form.ow-links {
+  align-items: flex-end;
+}
+.ow form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+.ow form input,
+.ow form select {
+  min-width: 0;
+  max-width: 100%;
+  height: 42px;
+  padding: 5px 10px;
+  border: 1px solid #d7e6e2;
+  border-radius: 10px;
+  background: white;
+  font: inherit;
+}
+.ow .ow-item {
+  border: 1px solid #d7e6e2;
+  border-radius: 14px;
+  padding: 16px;
+  cursor: pointer;
+}
+.ow .ow-item:has(:checked) {
+  background: #effaf6;
+  border-color: #009875;
+}
+.ow .ow-item b {
+  margin-inline-start: auto;
+  color: #00735d;
+}
+.ow input:is([type="checkbox"], [type="radio"]) {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: #007659;
+  margin: 0;
+  padding: 0;
+}
+.ow .ow-check {
+  flex-wrap: nowrap;
+  line-height: 2;
+}
+.ow button.ow-action {
+  background: #00735d;
+  color: white;
+}
+@media (max-width: 720px) {
+  .ow .ow-hero {
+    padding: 20px;
+    gap: 16px;
+  }
+  .ow-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ow-grid .panel {
+    grid-template-columns: auto 1fr auto;
+    padding: 12px;
+  }
+  .ow-grid strong {
+    grid-column: auto;
+    font-size: 14px;
+  }
+  .ow form label,
+  .ow .ow-hero > div,
+  .ow-hero .ow-action {
+    width: 100%;
+  }
+  .ow .ow-row {
+    gap: 7px;
+  }
+  .ow .ow-item {
+    padding: 10px;
+  }
+  .ow .ow-item span {
+    flex: 1;
+    min-width: 135px;
+  }
+}

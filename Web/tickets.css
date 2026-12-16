@@ -1,0 +1,71 @@
+.tk-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 26%) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.tk dl {
+  margin: 14px 0;
+}
+.tk dt {
+  color: #607973;
+  font-size: 12px;
+  margin: 12px 0 4px;
+}
+.tk dd {
+  margin: 0;
+  padding-bottom: 10px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+.tk dd small {
+  display: block;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.tk-message {
+  margin-top: 16px;
+  border: 1px solid #e1e9e7;
+  border-radius: 14px;
+  padding: 14px;
+  background: #f8fafc;
+}
+.tk-message p {
+  margin-bottom: 0;
+}
+.tk-answer {
+  background: #eefbf6;
+  border-color: #c1e9d8;
+}
+.tk-private {
+  background: #fff9e9;
+  border-color: #f5e6b7;
+}
+.tk-private b {
+  color: #865208;
+}
+.tk .dp-line b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+@media (max-width: 850px) {
+  .tk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tk dl {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .tk dt,
+  .tk dd {
+    margin: 0;
+    padding: 4px 0;
+  }
+  .tk .tk-info {
+    padding: 10px;
+  }
+}

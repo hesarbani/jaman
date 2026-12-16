@@ -1,0 +1,183 @@
+.coupon-box,
+.cost-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #dce8e4;
+  border-radius: 16px;
+  background: white;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.coupon-box {
+  background: #f5faf8;
+}
+.coupon-box .cost-summary {
+  border: none;
+  background: none;
+  padding: 0;
+}
+.coupon-box form {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.coupon-box label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.coupon-box input {
+  font-size: 16px;
+  letter-spacing: 1px;
+  padding: 7px 10px;
+}
+.coupon-box form button {
+  background: #006b56;
+  color: white;
+  padding: 10px 16px;
+}
+.coupon-box .cost-remove {
+  justify-self: start;
+  color: #973d26;
+  padding: 2px;
+  font-size: 13px;
+}
+.coupon-box [role="alert"] {
+  padding: 10px;
+  background: #fff2eb;
+  color: #913618;
+  border-radius: 12px;
+}
+.cost-summary .cost-title,
+.cost-range,
+.cost-total,
+.cost-summary dl div,
+.cost-nights div,
+.cost-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cost-title h3 {
+  font-size: 16px;
+}
+.cost-title span {
+  margin-inline-start: auto;
+  color: #075b49;
+  font-weight: 700;
+}
+.cost-range {
+  font-size: 13px;
+  color: #425b60;
+}
+.cost-summary svg,
+.coupon-box svg {
+  width: 18px;
+  height: 18px;
+}
+.cost-summary details {
+  border-radius: 12px;
+  border: 1px solid #d6e5e0;
+  background: white;
+  overflow: hidden;
+}
+.cost-summary summary {
+  cursor: pointer;
+  padding: 9px 12px;
+  color: #006750;
+  font-weight: 700;
+}
+.cost-nights {
+  max-height: 232px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.cost-nights div {
+  font-size: 13px;
+  padding: 8px 10px;
+  justify-content: space-between;
+  border-top: 1px solid #edf2ef;
+}
+.cost-nights small {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #edf5f2;
+  color: #176450;
+}
+.cost-summary dl {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+}
+.cost-summary dl div,
+.cost-total {
+  justify-content: space-between;
+}
+.cost-summary dd {
+  font-weight: bold;
+  margin: 0;
+}
+.cost-summary bdi {
+  direction: ltr;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.cost-summary .cost-saving {
+  color: #00634c;
+}
+.cost-success {
+  background: #def5e9;
+  padding: 10px;
+  color: #005542;
+  font-weight: bold;
+  border-radius: 12px;
+  gap: 5px;
+}
+.cost-success small {
+  flex-basis: 100%;
+  color: #385b53;
+}
+.cost-total {
+  border-top: 1px dashed #9cbdb4;
+  padding-top: 12px;
+  font-weight: bold;
+}
+.cost-total strong {
+  font-size: 20px;
+  color: #005b49;
+}
+.cost-summary > small,
+.coupon-box > small {
+  line-height: 1.9;
+}
+@media (max-width: 480px) {
+  .coupon-box,
+  .cost-summary {
+    font-size: 13px;
+    padding: 12px;
+    gap: 10px;
+  }
+  .cost-nights div {
+    font-size: 12px;
+    padding: 7px;
+    gap: 4px;
+  }
+  .cost-total strong {
+    font-size: 17px;
+  }
+  .cost-title h3 {
+    font-size: 14px;
+  }
+  .cost-summary .cost-title {
+    gap: 4px;
+  }
+  .coupon-box form button {
+    padding: 11px 9px;
+  }
+}

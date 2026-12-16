@@ -1,0 +1,43 @@
+.listing-pixels {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.listing-pixels.wide {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.photo.listing-cover {
+  background: #e8f1ef;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+}
+.listing-cover .listing-pixels {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.listing-gallery {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 2;
+}
+.listing-gallery .listing-pixels {
+  max-height: 360px;
+  object-fit: contain;
+  background: #eef4f3;
+}
+.listing-pages {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.listing-pages button[aria-pressed="true"] {
+  background: #00775b;
+  color: white;
+}

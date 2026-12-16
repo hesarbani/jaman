@@ -1,0 +1,134 @@
+.gv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.gv-line,
+.gv-facts,
+.gv-consent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.gv-facts {
+  background: #f6faf9;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-top: 16px;
+}
+.gv-facts a,
+.gv-line button,
+.gv .gp-file {
+  color: #006e59;
+}
+.gv-facts bdi {
+  font-weight: 700;
+}
+.gv .gv-reason {
+  color: #854c10;
+  background: #fff6e6;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.gv .approved,
+.gv .pending {
+  border-color: #b0dacc;
+}
+.gv-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 18px;
+}
+.gv-form input:not([type="file"]),
+.gv-form select {
+  display: block;
+  width: 100%;
+  margin: 5px 0 15px;
+  height: 46px;
+}
+.gv-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #f7fbfa;
+  border: 1px dashed #7db2a6;
+  border-radius: 14px;
+  min-height: 180px;
+  padding: 12px;
+}
+.gv-upload > svg {
+  width: 38px;
+  height: 38px;
+  color: #00705c;
+  margin-bottom: 12px;
+}
+.gv-upload canvas {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 8px;
+}
+.gv-upload .gp-file {
+  padding: 7px 16px;
+  border: 1px solid #aacfc6;
+  border-radius: 10px;
+  background: white;
+  margin: 10px 0;
+}
+.gv-upload button {
+  color: #a5362e;
+}
+.gv .gp-info svg {
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.gv-consent {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  cursor: pointer;
+  margin: 14px 0 4px;
+  gap: 8px;
+}
+.gv-consent input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #006e59;
+}
+.gv .gp-btn {
+  margin-top: 16px;
+  width: fit-content;
+}
+.gv-event {
+  padding-top: 14px;
+  margin-top: 12px;
+  border-top: 1px solid #e1ebe8;
+}
+.gv-event bdi {
+  overflow-wrap: anywhere;
+}
+.gv .gp-card {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .gv-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .gv .gp-btn {
+    width: 100%;
+  }
+  .gv-facts {
+    padding: 12px;
+  }
+  .gv-line {
+    gap: 6px;
+  }
+  .gv .gv-state button {
+    font-size: 12px;
+    padding: 4px;
+  }
+}

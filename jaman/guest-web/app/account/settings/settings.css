@@ -1,0 +1,35 @@
+.gs,.gs .gp-card{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.gs .gp-card{gap:10px}
+.gs h2{margin:0}
+.gs small{display:block;color:#54697b;font-size:13px;font-weight:400}
+.gs svg{width:20px;height:20px;flex-shrink:0;color:var(--jade)}
+.gs .gs-row,.gs-actions,.gs button{display:flex;gap:12px;align-items:center}
+.gs .gs-row{justify-content:space-between;padding:12px 0;border-top:1px solid #e8efef}
+.gs .gs-row:first-of-type{border-top:none}
+.gs-actions{flex-wrap:wrap;justify-content:space-between}
+.gs .gs-actions h2{flex:1 1 auto}
+.gs button,.gs a{color:var(--jade);font-weight:600;gap:5px;width:fit-content;min-height:36px;font-size:13px}
+.gs button{background:transparent;padding:5px 8px;cursor:pointer;border:none;border-radius:10px}
+.gs button:not(.gp-btn):hover{background:#edf8f5}
+.gs button:disabled{opacity:.55;cursor:default}
+.gs .gp-btn svg{color:white}
+.gs-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.gs label{font-size:14px;font-weight:600;cursor:pointer}
+.gs select{margin-top:5px;font:inherit;width:100%;padding:8px 12px;border:1px solid #d5e0e1;border-radius:12px;background:white;color:#243a49}
+.gs input[role=switch]{appearance:none;flex:none;width:46px;height:26px;cursor:pointer;border-radius:16px;background:#a0aeb8;padding:3px;margin:0;border:0}
+.gs input[role=switch]:checked{background:var(--jade)}
+.gs input[role=switch]::after{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%;box-shadow:0 1px 5px #0002}
+.gs input[role=switch]:checked::after{transform:translateX(-20px)}
+.gs :focus-visible{outline:3px solid #248f82;outline-offset:3px}
+.gs .gs-device{flex:1}
+.gs em,.gs-note{background:#e2f6ee;color:#006550;border-radius:10px;padding:3px 10px;font-size:13px}
+.gs .gs-danger,.gs-warning{color:#a52a38;background:#fff2ef}
+.gs-warning,.gs-note{padding:10px 16px;border-radius:12px;position:sticky;top:8px;z-index:2}
+@media(max-width:650px){
+ .gs-fields{grid-template-columns:1fr;gap:8px}
+ .gs .gs-row{flex-wrap:wrap;gap:8px}
+ .gs label.gs-row{flex-wrap:nowrap}
+ .gs .gs-actions{gap:6px}
+ .gs .gp-btn{width:100%}
+ .gs .gs-device small{font-size:12px}
+}

@@ -1,0 +1,134 @@
+.ai .rv-stats b {
+  font-size: 19px;
+}
+.ai-grid,
+.ai-meters,
+.ai-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ai-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai .ai-card h2 {
+  font-size: 16px;
+}
+.ai .ai-card p,
+.ai .ai-note p {
+  margin: 0;
+}
+.ai-card p {
+  color: #58746b;
+}
+.ai-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #dff8ef;
+  color: #077656;
+}
+.ai-card:nth-child(2) .ai-icon {
+  background: #eee8ff;
+  color: #7950c8;
+}
+.ai-card:nth-child(3) .ai-icon {
+  background: #e2f1ff;
+  color: #3179bd;
+}
+.ai-card:nth-child(4) .ai-icon {
+  background: #fff1d8;
+  color: #ad6218;
+}
+.ai-note,
+.ai-alert {
+  padding: 12px 15px;
+  line-height: 2;
+  border-radius: 14px;
+}
+.ai-note {
+  background: #e2f7ef;
+  color: #195c49;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ai-note svg {
+  flex-shrink: 0;
+}
+.ai-alert {
+  background: #fff0dd;
+  color: #883e0a;
+}
+.ai-meters {
+  padding: 12px;
+  background: #f7faf9;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.ai progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #008665;
+}
+.ai-actions {
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+.ai .rv-meta {
+  margin: 12px 0;
+}
+.ai .ai-actions button {
+  flex: 1 0 auto;
+  padding-inline: 8px;
+}
+.ai select,
+.ai input[type="number"] {
+  background: white;
+  padding: 8px 10px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid #cbdfd7;
+  color: #24493d;
+  font: inherit;
+  max-width: 100%;
+}
+.ai dialog select,
+.ai dialog input[type="number"] {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.ai dialog textarea {
+  height: 78px;
+}
+@media (max-width: 1100px) {
+  .ai-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 550px) {
+  .ai .rv-stats b {
+    font-size: 16px;
+  }
+  .ai .ai-actions button {
+    font-size: 12px;
+  }
+  .ai-meters {
+    gap: 10px;
+  }
+  .ai .ai-card h2 {
+    font-size: 14px;
+  }
+  .ai-pair {
+    gap: 9px;
+  }
+  .ai-note {
+    align-items: flex-start;
+  }
+}

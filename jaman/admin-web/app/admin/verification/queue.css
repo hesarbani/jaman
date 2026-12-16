@@ -1,0 +1,20 @@
+.vq.rv dialog {
+  width: min(850px, 94vw);
+  overflow: auto;
+}
+.vq dialog canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.vq dialog select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.vq [role="alert"] {
+  color: #a72922;
+}
+.vq dialog textarea {
+  height: 80px;
+}

@@ -1,0 +1,224 @@
+.access-filters,
+.access-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.access-notice,
+.access-filters,
+.access-tools,
+.access-dialog {
+  --tone: #00624c;
+  --soft: #e6f6ef;
+}
+.access-filters .all {
+  --tone: #284966;
+  --soft: #edf4fa;
+}
+:is(.access-filters, .access-tools, .access-dialog) .blocked {
+  --tone: #ab283e;
+  --soft: #fff0f2;
+}
+:is(.access-filters, .access-tools, .access-dialog) .suspended {
+  --tone: #885107;
+  --soft: #fff5da;
+}
+:is(.access-filters, .access-choices) button,
+.access-open {
+  border: 1px solid #dde8e3;
+  color: var(--tone);
+  min-height: 44px;
+}
+.access-filters button {
+  padding: 14px;
+  justify-content: start;
+}
+.access-filters b {
+  font-size: 1.35em;
+  margin-inline-start: auto;
+}
+:is(.access-filters, .access-choices) button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--tone);
+}
+.access-tools,
+.access-dialog header,
+.access-dialog footer,
+.access-who,
+.access-confirm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.access-tools {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.access-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--soft);
+  color: var(--tone);
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.access-tag:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.access-dialog {
+  margin: auto;
+  padding: 22px;
+  border: none;
+  border-radius: 20px;
+  color: var(--ink);
+  width: min(490px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  line-height: 1.85;
+  box-shadow: 0 20px 70px #112c2930;
+  overflow-wrap: anywhere;
+}
+.access-dialog::backdrop {
+  background: #102e3385;
+  backdrop-filter: blur(3px);
+}
+.access-dialog header {
+  color: var(--tone);
+}
+.access-dialog h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+}
+.access-who,
+.access-notice,
+.access-impact {
+  background: #f4f8f7;
+  border-radius: 12px;
+  justify-content: space-between;
+  padding: 12px 15px;
+  margin: 14px 0;
+}
+.access-notice,
+.access-impact {
+  color: var(--tone);
+  background: var(--soft);
+  font-size: 14px;
+}
+.access-dialog fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.access-dialog legend,
+.access-dialog label {
+  font-weight: 700;
+  font-size: 14px;
+}
+.access-dialog label {
+  display: block;
+  margin: 10px 0;
+}
+.access-choices {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  margin: 6px 0;
+}
+.access-dialog input[type="number"],
+.access-dialog textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-weight: 400;
+}
+.access-dialog label small {
+  display: inline;
+  font-weight: 400;
+}
+.access-dialog label.access-confirm {
+  display: flex;
+  cursor: pointer;
+  font-weight: 500;
+}
+.access-dialog input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--tone);
+}
+.access-dialog footer {
+  margin-top: 14px;
+}
+.access-dialog button.access-save {
+  background: var(--tone);
+  color: white;
+  flex: 1;
+  min-height: 46px;
+}
+.access-dialog details {
+  border-top: 1px solid #dfe9e5;
+  margin-top: 18px;
+  padding-top: 12px;
+  font-size: 14px;
+}
+.access-dialog summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--tone);
+}
+.access-dialog summary svg {
+  vertical-align: middle;
+  margin-inline: 6px;
+}
+.access-dialog article {
+  border-inline-start: 3px solid #acd9ca;
+  padding-inline: 12px;
+  margin: 14px 0;
+}
+@media (min-width: 1051px) {
+  .person-row .access-tools > div {
+    width: 105px;
+    text-align: center;
+  }
+  .person-row .access-tools small {
+    font-size: 12px;
+  }
+  .person-row .link {
+    min-width: 98px;
+  }
+}
+@media (max-width: 1050px) {
+  .access-filters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .person-row,
+  .person-heading {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 680px) {
+  .access-filters button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .access-tools {
+    flex-basis: 100%;
+  }
+  .access-dialog {
+    padding: 16px;
+  }
+  .access-dialog h2 {
+    font-size: 16px;
+  }
+  .access-choices button {
+    font-size: 14px;
+  }
+}

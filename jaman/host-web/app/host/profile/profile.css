@@ -1,0 +1,390 @@
+.op-side,
+.op-photo {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  color: white;
+  text-decoration: none;
+}
+.op-photo {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 0 4px #ffffff30;
+  background: linear-gradient(145deg, #45c2a3, #046852);
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.op-side .op-photo {
+  width: 62px;
+  height: 62px;
+  font-size: 18px;
+}
+.host .profile .hv-badge {
+  justify-self: center;
+}
+.op {
+  --green: #06785e;
+  --muted: #607487;
+  overflow-wrap: anywhere;
+}
+.op a,
+.op h3,
+.op-name,
+.op-name span,
+.op-row,
+.op-sub,
+.op-sub span,
+.op-tags,
+.op-confirm,
+.op-tags label,
+.op-file,
+.op button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.op a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 600;
+}
+.op a:hover {
+  text-decoration: underline;
+}
+.op h3 {
+  margin: 0;
+  color: #17364a;
+  font-size: 16px;
+}
+.op h3 svg,
+.op-tags svg {
+  color: var(--green);
+  width: 20px;
+}
+.op a svg,
+.op-sub svg {
+  width: 16px;
+  height: 16px;
+}
+.op p {
+  line-height: 2;
+  margin: 0;
+  color: #40586b;
+}
+.op small,
+.op dt {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.9;
+  display: block;
+}
+.op-banner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 26px 30px;
+  border-radius: 19px;
+  color: white;
+  background:
+    repeating-radial-gradient(circle at 7% 135%, transparent 0 21px, #ffffff12 22px, transparent 23px),
+    linear-gradient(120deg, #0b9879, #064838);
+}
+.op-intro {
+  flex: 1;
+  min-width: 0;
+}
+.op-banner a,
+.op-file,
+.op-link {
+  background: white;
+  color: var(--green);
+  padding: 11px 18px;
+  border-radius: 11px;
+  justify-content: center;
+  cursor: pointer;
+}
+.op-name,
+.op-sub,
+.op-tags {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.op-name h2 {
+  margin: 0;
+  font-size: 23px;
+}
+.op-name span {
+  background: #ffffff21;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+.op-sub {
+  margin-top: 8px;
+  color: #edfffa;
+  gap: 16px;
+}
+.op-grid,
+.op-stats,
+.op-pair,
+.op dl {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+.op-grid {
+  grid-template-columns: minmax(0, 1.85fr) minmax(265px, 1fr);
+  align-items: start;
+}
+.op-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.op-stats a {
+  color: #183949;
+  gap: 14px;
+}
+.op-stats b {
+  font-size: 19px;
+}
+.op-icon {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+  background: #dff7ee;
+  color: #008665;
+  flex-shrink: 0;
+}
+.op-icon svg {
+  width: 23px !important;
+  height: 23px !important;
+}
+.op-stats a:nth-child(2) .op-icon {
+  background: #e8f3ff;
+  color: #2672c9;
+}
+.op-stats a:nth-child(3) .op-icon {
+  background: #fff2dc;
+  color: #e48a0d;
+}
+.op-stats a:nth-child(4) .op-icon {
+  background: #f2ecff;
+  color: #8450c5;
+}
+.op dl > div {
+  border-bottom: 1px solid #e8eef1;
+  padding-bottom: 12px;
+}
+.op dd {
+  margin: 5px 0 0;
+  font-weight: 600;
+}
+.op-bio {
+  white-space: pre-wrap;
+}
+.op-tags span,
+.op-tags label,
+.op-row strong,
+.op-stay span:last-child {
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: #f0f5f8;
+  color: #496175;
+}
+.op-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: #294654;
+}
+.op-row strong {
+  color: #99560a;
+  background: #fff2dc;
+}
+.op-row strong.ok,
+.op-tags span,
+.op-tags label:has(:checked),
+.op a.op-link,
+.op-file,
+.op-note {
+  background: #e4f7f0;
+  color: #06674e;
+}
+.op a.op-stay {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  gap: 12px;
+  color: #183949;
+  padding: 12px 0;
+  border-top: 1px solid #e8eef1;
+  margin-top: 12px;
+}
+.op-stay .photo {
+  width: 100%;
+  height: 52px;
+  border-radius: 10px;
+}
+.op progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--green);
+  border: none;
+  overflow: hidden;
+  border-radius: 20px;
+}
+.op progress::-webkit-progress-bar {
+  background: #e5efeb;
+}
+.op progress::-webkit-progress-value {
+  background: var(--green);
+}
+.op-alert,
+.op-note {
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+.op-alert {
+  background: #fff1e9;
+  color: #9d3913;
+}
+.op-alert a {
+  display: inline;
+}
+.op input:not([type="checkbox"], [type="file"]),
+.op select,
+.op textarea {
+  width: 100%;
+  margin-top: 7px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #d5e0e6;
+  font: inherit;
+  background: white;
+  color: #193448;
+}
+.op input[readonly],
+.op select:disabled {
+  background: #f2f6f8 !important;
+  color: #546979 !important;
+}
+.op input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--green);
+  flex-shrink: 0;
+}
+.op textarea {
+  resize: vertical;
+}
+.op fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.op legend {
+  margin-bottom: 10px;
+}
+.op label svg {
+  vertical-align: middle;
+}
+.op-tags label,
+.op-confirm {
+  cursor: pointer;
+}
+.op-picture {
+  align-items: center;
+  text-align: center;
+}
+.op-picture h3 {
+  align-self: stretch;
+}
+.op-file {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+.op-file input {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.op-file:focus-within {
+  outline: 2px solid var(--green);
+}
+.op button,
+.op-cancel {
+  justify-content: center;
+}
+.op button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 1050px) {
+  .op-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .op-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .op-banner {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+    padding: 20px;
+  }
+  .op-name,
+  .op-sub {
+    justify-content: center;
+    gap: 7px;
+  }
+  .op-banner a {
+    width: 100%;
+  }
+  .op-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .op-stats {
+    gap: 9px;
+  }
+  .op-stats a {
+    gap: 8px;
+    padding: 10px;
+  }
+  .op-stats b {
+    font-size: 15px;
+  }
+  .op-stats small {
+    font-size: 11px;
+  }
+  .op-icon {
+    width: 32px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .op-icon svg {
+    width: 18px !important;
+  }
+  .op a.op-stay {
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+  .op-stay span:last-child {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .op dl {
+    font-size: 13px;
+  }
+}

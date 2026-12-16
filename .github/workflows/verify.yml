@@ -1,0 +1,120 @@
+name: Verify Jaman
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: node tests/web/session.cjs
+      - run: npm run typecheck
+      - run: npm run build
+      - working-directory: API
+        run: dotnet tool restore
+      - run: dotnet build API/Jaman.sln -warnaserror
+      - run: dotnet run --project API/tests/IdentityChecks
+      - working-directory: API
+        run: node tests/reservations.mjs
+      - working-directory: API
+        run: sqllocaldb start MSSQLLocalDB
+      - working-directory: API
+        run: node tests/reservations.mjs --localdb
+      - run: ./API/tests/upgrade.ps1
+      - working-directory: API
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+        run: dotnet ef migrations has-pending-model-changes --project src/Jaman.Infrastructure --startup-project src/Jaman.Api --no-build
+      - run: dotnet publish API/src/Jaman.Api -c Release -p:PublishProfile=IIS
+      - working-directory: API
+        run: node tests/production-config.mjs
+      - working-directory: API
+        run: |
+          foreach ($case in 'guest-otp', 'guest-payments', 'booking-chat') {
+            node "tests/$case.mjs"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - run: node tests/mobile/config.cjs
+      - run: npm ci --prefix tests/mobile/harness --ignore-scripts --no-audit --no-fund
+      - run: npm run test:mobile -- --isolated
+      - run: npm run bundle:mobile
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        role: [admin, host, guest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - run: npm ci
+      - working-directory: Mobile/${{ matrix.role }}/android
+        run: bash gradlew :app:assembleDebug :app:lintDebug --no-daemon
+      - name: Save the Android test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: jaman-${{ matrix.role }}-android-debug
+          path: Mobile/${{ matrix.role }}/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: admin
+            app: JamanAdmin
+          - role: host
+            app: JamanHost
+          - role: guest
+            app: JamanGuest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          working-directory: Mobile/${{ matrix.role }}
+          bundler-cache: true
+      - run: npm ci
+      - name: Install native dependencies
+        working-directory: Mobile/${{ matrix.role }}
+        run: bundle exec pod install --project-directory=ios
+      - name: Build iOS Simulator app
+        working-directory: Mobile/${{ matrix.role }}/ios
+        run: |
+          xcodebuild -workspace "${{ matrix.app }}.xcworkspace" -scheme "${{ matrix.app }}" \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent "build/Build/Products/Debug-iphonesimulator/${{ matrix.app }}.app" "${{ matrix.app }}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jaman-${{ matrix.role }}-ios-simulator
+          path: Mobile/${{ matrix.role }}/ios/${{ matrix.app }}.zip
+          if-no-files-found: error
+          retention-days: 7

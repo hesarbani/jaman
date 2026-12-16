@@ -1,0 +1,32 @@
+using Microsoft.Data.SqlClient;
+
+internal static class ProductionSettings
+{
+    internal static void Validate(IConfiguration config, string connection)
+    {
+        SqlConnectionStringBuilder sql;
+        try { sql = new(connection); }
+        catch (Exception e) when (e is ArgumentException or FormatException or NotSupportedException)
+        {
+            throw new InvalidOperationException("Invalid ConnectionStrings__Jaman.");
+        }
+        if (string.IsNullOrWhiteSpace(sql.DataSource) || string.IsNullOrWhiteSpace(sql.InitialCatalog)
+            || sql.DataSource.Trim().StartsWith("(localdb)", StringComparison.OrdinalIgnoreCase)
+            || sql.AttachDBFilename.Length != 0 || sql.TrustServerCertificate
+            || sql.Encrypt == SqlConnectionEncryptOption.Optional)
+            throw new InvalidOperationException("Production requires encrypted SQL Server with a verified certificate and named database.");
+
+        if (config.GetValue<bool>("Otp:TestMode") || config.GetValue<bool>("SqlDemo")
+            || config["Payments:Provider"] is "Simulation" or "ZarinPalSandbox")
+            throw new InvalidOperationException("Test providers are forbidden in Production.");
+
+        if (config["HostVerification:HashKey"]?.Trim() is not { Length: >= 32 }
+            || config["HostVerification:HashKey"] == config["Otp:HashKey"]
+            || config["HostVerification:HashKey"] == "development-only-jaman-enrollment-key")
+            throw new InvalidOperationException("Set a distinct HostVerification:HashKey.");
+        if (!Uri.TryCreate(config["Otp:Endpoint"], UriKind.Absolute, out var uri)
+            || uri.Scheme != "https" || uri.IsLoopback || uri.UserInfo + uri.Query + uri.Fragment != ""
+            || string.IsNullOrWhiteSpace(config["Otp:ApiKey"]) || config["Otp:HashKey"]?.Trim() is not { Length: >= 32 })
+            throw new InvalidOperationException("Configure production Otp:Endpoint, Otp:ApiKey and Otp:HashKey.");
+    }
+}
