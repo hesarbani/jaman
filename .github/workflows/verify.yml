@@ -22,6 +22,9 @@ jobs:
       - run: node tests/web/session.cjs
       - run: npm run typecheck
       - run: npm run build
+        env:
+          JAMAN_STANDALONE: '1'
+          NEXT_PUBLIC_JAMAN_FIXTURES: '0'
       - working-directory: API
         run: dotnet tool restore
       - run: dotnet build API/Jaman.sln -warnaserror
@@ -50,6 +53,28 @@ jobs:
       - run: npm ci --prefix tests/mobile/harness --ignore-scripts --no-audit --no-fund
       - run: npm run test:mobile -- --isolated
       - run: npm run bundle:mobile
+      - name: Package IIS API and standalone web applications
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          npm run package:public -- --built-web
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $packages = @(Get-ChildItem -Path 'artifacts/Jaman-Public-*.zip' -File)
+          if ($packages.Count -ne 1) { throw 'Expected one verified public package' }
+          $name = "Jaman-$env:GITHUB_SHA.zip"
+          Rename-Item -LiteralPath $packages[0].FullName -NewName $name
+          $hash = (Get-FileHash -LiteralPath "artifacts/$name" -Algorithm SHA256).Hash
+          "$hash  $name" | Set-Content -LiteralPath "artifacts/$name.sha256" -Encoding ascii
+      - name: Store IIS release candidate
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: jaman-iis-${{ github.sha }}
+          path: |
+            artifacts/Jaman-${{ github.sha }}.zip
+            artifacts/Jaman-${{ github.sha }}.zip.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
