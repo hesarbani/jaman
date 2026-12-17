@@ -85,7 +85,7 @@ dotnet build Jaman.sln -c Release
 node tests/production-config.mjs
 dotnet ef migrations has-pending-model-changes --project src/Jaman.Infrastructure --startup-project src/Jaman.Api -- --environment Development
 dotnet ef migrations script --idempotent --project src/Jaman.Infrastructure --startup-project src/Jaman.Api -o ../artifacts/Jaman.sql -- --environment Development
-dotnet publish src/Jaman.Api -c Release -p:PublishProfile=IIS
+dotnet publish src/Jaman.Api -c Release -p:PublishProfile=IISFull
 Pop-Location
 ```
 

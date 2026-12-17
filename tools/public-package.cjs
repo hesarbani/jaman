@@ -13,7 +13,7 @@ function run(cmd,args,cwd=root,extra={}) {
 }
 const api=join(dest,"api");
 const sql=join(dest,"database.sql");
-run("dotnet",["publish","API/src/Jaman.Api","-c","Release","--no-restore","-p:PublishProfile=IIS","-p:DebugType=None","-p:DebugSymbols=false","-o",api]);
+run("dotnet",["publish","API/src/Jaman.Api","-c","Release","--no-restore","-p:PublishProfile=IISFull","-p:DebugType=None","-p:DebugSymbols=false","-o",api]);
 run("dotnet",["ef","migrations","script","--idempotent","--no-build","--project","src/Jaman.Infrastructure","--startup-project","src/Jaman.Api","--output",sql],join(root,"API"),{ASPNETCORE_ENVIRONMENT:"Development",DOTNET_ENVIRONMENT:"Development"});
 fs.copyFileSync(join(root,"Documentation","PUBLIC.md"),join(dest,"README.md"));
 const { packagePortal } = require("./iis-web.cjs");
