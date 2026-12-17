@@ -21,7 +21,8 @@ export function portalApi(role: Role) {
       if (new URL(origin).origin !== origin) return empty(503);
     } catch { return empty(503); }
     if (
-      request.headers.get("sec-fetch-site") !== "same-origin" ||
+      (request.headers.get("sec-fetch-site") !== "same-origin" &&
+        !(publicRead && !request.headers.has("sec-fetch-site"))) ||
       (request.method !== "GET" && request.headers.get("origin") !== origin)
     )
       return empty(403);
@@ -77,7 +78,7 @@ export function portalApi(role: Role) {
       });
       return response;
     }
-    const token = session
+    const token = publicRead ? undefined : session
       ? request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9._~-]{1,3600})$/)?.[1]
       : request.cookies.get(name)?.value;
     if (token && /^(?:admin|operator|host2?|guest2?|owner-demo-.*)$/i.test(token)) return empty(401);

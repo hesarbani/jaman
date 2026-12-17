@@ -30,7 +30,7 @@ function destination() {
     : "/";
 }
 export default function Login() {
-  const [mode, setMode] = useState<"loading" | "offline" | "demo" | "identity">("loading");
+  const [mode, setMode] = useState<"loading" | "offline" | "demo" | "identity" | "public">("loading");
   const [username, setUsername] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,13 +53,17 @@ export default function Login() {
     }
     async function check() {
       try {
+        const result = await client(api, "")<{ demo: boolean; publicOnly?: boolean }>("mode");
+        if (!active) return;
+        if (result.publicOnly === true) {
+          setMode("public");
+          return;
+        }
         if (production && location.protocol !== "https:") {
           setError("برای ورود به مدیریت، صفحه را با HTTPS باز کنید.");
           setMode("offline");
           return;
         }
-        const result = await client(api, "")<{ demo: boolean }>("mode");
-        if (!active) return;
         if (typeof result.demo !== "boolean" || (!fixtures && result.demo)) throw Error();
         setMode(result.demo ? "demo" : "identity");
         if (fixtures && result.demo) setUsername("admin");
@@ -88,7 +92,7 @@ export default function Login() {
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || seconds || mode === "loading") return;
+    if (busy || seconds || mode === "loading" || mode === "public") return;
     if (mode === "offline") {
       if (production && location.protocol === "http:") {
         location.replace("https://" + location.hostname + "/admin/login");
@@ -149,7 +153,14 @@ export default function Login() {
           </button>
         </header>
         <div className="access-body">
-          <form onSubmit={submit} noValidate aria-busy={loading}>
+          {mode === "public" ? (
+            <section role="status">
+              <div className="access-emblem"><ShieldCheck /></div>
+              <h1>ورود به پنل مدیریت</h1>
+              <p>جامان در حالت نمایش عمومی است. ورود مدیران هنوز فعال نشده است.</p>
+              <button type="button" className="access-submit" onClick={() => setRetry(n => n + 1)}>بررسی دوباره</button>
+            </section>
+          ) : <form onSubmit={submit} noValidate aria-busy={loading}>
             <div className="access-emblem">
               <ShieldCheck />
             </div>
@@ -243,7 +254,7 @@ export default function Login() {
                 </p>
               </div>
             </div>
-          </form>
+          </form>}
         </div>
         <footer>سامانه مدیریت اقامتگاه‌های جامان</footer>
       </section>

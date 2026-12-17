@@ -127,6 +127,7 @@ export type Props = {
 };
 export function Session({ role, children }: { role: Role; children: (p: Props) => ReactNode }) {
   const [key, setKey] = useState(""),
+    [publicOnly, setPublicOnly] = useState(false),
     [demo, setDemo] = useState(false),
     [busy, setBusy] = useState(false);
   const [data, setData] = useState<Workspace>(),
@@ -155,8 +156,9 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
     setChecking(true);
     setError("");
     try {
-      if (production && location.protocol !== "https:") throw Error("آدرس سرور باید HTTPS باشد");
-      if (new URLSearchParams(location.search).has("state")) {
+      const callback = new URLSearchParams(location.search).has("state");
+      if (callback && production && location.protocol !== "https:") throw Error("برای ورود به اتصال امن HTTPS نیاز است.");
+      if (callback) {
         const user = await (await import("./identity")).finishLogin();
         const signup = role === "host" && (user.state as {hostSignup?:boolean}|undefined)?.hostSignup===true;
         if (production) {
@@ -179,8 +181,14 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
         expire((user.expires_at ?? Math.floor(Date.now() / 1000) + 900) * 1000);
         return;
       }
-      const mode = await client(url, "")<{ demo: boolean }>("mode");
+      const mode = await client(url, "")<{ demo: boolean; publicOnly?: boolean }>("mode");
       if (typeof mode.demo !== "boolean" || (mode.demo && !fixtures)) throw Error("سرویس ورود در دسترس نیست.");
+      if (mode.publicOnly === true) {
+        if (role === "admin") redirectAdmin();
+        else setPublicOnly(true);
+        return;
+      }
+      if (production && location.protocol !== "https:") throw Error("برای ورود به اتصال امن HTTPS نیاز است.");
       setDemo(fixtures && mode.demo);
       if (production) {
         try {
@@ -315,7 +323,16 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
         } as React.CSSProperties
       }
     >
-      {data ? (
+      {publicOnly ? (
+        <main className="login">
+          <section className="panel stack" role="status">
+            <Mountain size={56} />
+            <h1>جامان | {roles[role]}</h1>
+            <p>فعلاً فقط مطالب عمومی جامان در دسترس است. ورود و ثبت‌نام هنوز فعال نشده‌اند.</p>
+            <a className="primary" href={role === "guest" ? "/blog" : "//jaman.ir/blog"}>مشاهدهٔ مجله سفر</a>
+          </section>
+        </main>
+      ) : data ? (
         children({
           data,
           read: client(url, key),

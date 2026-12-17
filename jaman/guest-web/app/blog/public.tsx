@@ -27,15 +27,29 @@ export const api =
 export const absolute = (p: string) => new URL(p, origin).href;
 const cover = (id: string) => "/blog/image/" + id;
 export const tagPath = (t: string) => "/blog/tag/" + encodeURIComponent(t);
+class BlogUnavailable extends Error {}
 async function get<T>(query: string): Promise<T> {
-  const res = await fetch(api + "/api/v1/blog" + query, {
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(10000),
-  });
-  if (res.status === 404) notFound();
-  if (!res.ok) throw Error("دریافت مطالب جامان ممکن نشد");
-  return res.json();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let response: Response;
+    try {
+      response = await fetch(api + "/api/v1/blog" + query, {
+        cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000),
+      });
+    } catch (error) {
+      if (!attempt) continue;
+      console.error("Blog API unreachable", (error as {cause?:{code?:string}}).cause?.code);
+      throw new BlogUnavailable("connection");
+    }
+    if (response.status === 404) notFound();
+    if (response.ok) {
+      try { return await response.json(); }
+      catch { throw new BlogUnavailable("invalid_json"); }
+    }
+    await response.body?.cancel();
+    if (attempt || ![502,503,504].includes(response.status))
+      throw new BlogUnavailable("HTTP " + response.status);
+  }
+  throw new BlogUnavailable("connection");
 }
 export const mapItems = () =>
   get<{
@@ -236,7 +250,22 @@ export async function Story({ kind, slug }: { kind: string; slug: string }) {
 }
 export type Search = Promise<{ q?: string; page?: string }>;
 export async function archive(type: string, slug: string, search: Search) {
-  const { rows, categories } = await catalog(),
+  const data = await catalog().catch(error => {
+    if (!(error instanceof BlogUnavailable)) throw error;
+    return error;
+  });
+  if (data instanceof BlogUnavailable || !Array.isArray(data?.rows) || !Array.isArray(data?.categories)) {
+    const reason = data instanceof BlogUnavailable ? data.message : "invalid_response";
+    return {
+      meta: { title: "مجله سفر جامان", robots: { index: false, follow: false } },
+      view: <Frame rows={[]}><header role="alert">
+        <h1>مجله سفر جامان</h1>
+        <p>دریافت مطالب فعلاً ممکن نیست. کمی بعد دوباره تلاش کنید.</p>
+        <a href="/blog">تلاش دوباره</a> · <small dir="ltr">{reason}</small>
+      </header></Frame>,
+    };
+  }
+  const { rows, categories } = data,
     params = await search;
   slug = segment(slug);
   const cat = categories.find((c) => c.slug === slug),
