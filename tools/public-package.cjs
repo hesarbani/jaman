@@ -25,6 +25,7 @@ for(const role of ["admin","host","guest"]) {
   const app=join(target,"jaman",name);
   const copy=(from,to)=>fs.cpSync(from,to,{recursive:true,dereference:true,filter:f=>!/^\.env(?:\.|$)/i.test(path.basename(f))});
   copy(join(cwd,".next","standalone"),target);
+  for (const file of ["web.config","server.js"]) fs.copyFileSync(join(cwd,file),join(target,file));
   copy(join(cwd,".next","static"),join(app,".next","static"));
   if(fs.existsSync(join(cwd,"public")))copy(join(cwd,"public"),join(app,"public"));
   fs.accessSync(join(app,"server.js"));

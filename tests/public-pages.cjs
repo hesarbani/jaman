@@ -7,7 +7,7 @@ const dir=path.resolve(process.argv[2]);
 async function check(browser,role,port,routes){
   const origin="http://127.0.0.1:"+port;
   const name=role+"-web";
-  const cwd=path.join(dir,name,"jaman",name);
+  const cwd=path.join(dir,name);
   const env={...process.env,NODE_ENV:"production",PORT:String(port),HOSTNAME:"127.0.0.1",JAMAN_API_ORIGIN:"https://127.0.0.1:1",JAMAN_PORTAL_ORIGIN:"https://"+role+".invalid",JAMAN_OIDC_AUTHORITY:"https://issuer.invalid",JAMAN_OIDC_CLIENT_ID:role+"-only"};
   const server=spawn(process.execPath,["server.js"],{cwd,env,windowsHide:true,stdio:"inherit"});
   try{

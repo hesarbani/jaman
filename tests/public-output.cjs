@@ -20,6 +20,13 @@ for(const name of ["کارشناس آزمایشی","سارا محمدی","IR8500
   assert(!binary.includes(Buffer.from(name,"utf16le")),name);
 }
 for(const role of ["admin","host","guest"]){
+  const port = {guest:3000,host:3001,admin:3002}[role];
+  const config = read(role+"-web/web.config");
+  assert(config.includes('url="http://127.0.0.1:'+port+'/{R:1}"'));
+  assert(config.includes('appendQueryString="true"'));
+  const launcher = read(role+"-web/server.js");
+  assert(launcher.includes('process.env.PORT ||= "'+port+'"'));
+  assert(launcher.includes('process.env.HOSTNAME = "127.0.0.1"'));
   const web=role+"-web/jaman/"+role+"-web/";
   assert.match(read(web+"server.js"),/production/);
   assert(files.some(f=>f.replaceAll("\\","/").startsWith(web+".next/static/")&&f.endsWith(".js")));
