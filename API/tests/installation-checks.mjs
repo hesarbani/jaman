@@ -10,6 +10,8 @@ const env = {
   ASPNETCORE_ENVIRONMENT: "Production", ASPNETCORE_URLS: "http://127.0.0.1:0",
   ConnectionStrings__Jaman: "Server=tcp:127.0.0.1,1;Database=Jaman;Integrated Security=True;Encrypt=True"
 };
+const noLocalSql = process.argv.includes("--no-local-sql");
+if (noLocalSql) delete env.ConnectionStrings__Jaman;
 const child = spawn("dotnet", ["Jaman.Api.dll"], {cwd, env, windowsHide:true});
 const exited = once(child, "exit");
 const timeout = setTimeout(() => child.kill(), 25000);
@@ -34,6 +36,14 @@ try {
   const database = await fetch(url + "/api/v1/health/database");
   assert.equal(database.status, 503);
   assert.equal((await database.json()).status, "database_unavailable");
+  const local = await fetch(url + "/api/v1/health/database-local");
+  if (noLocalSql && process.platform === "win32") {
+    assert.equal(local.status, 503);
+    assert.equal((await local.json()).status, "database_unavailable");
+  } else {
+    // A TCP target must never enable the installation-only local probe.
+    assert.equal(local.status, 404);
+  }
   console.log("PASS: installation checks only, no readiness or business operations");
 } finally {
   clearTimeout(timeout);
