@@ -38,11 +38,11 @@
 | نام | کاربرد |
 |---|---|
 | ASPNETCORE_ENVIRONMENT | Staging یا Production. متغیر LocalDemo باید حذف یا false باشد. |
-| ConnectionStrings__Jaman | SQL Server با ارتباط رمزگذاری‌شده، اعتبارسنجی گواهی و حساب با حداقل دسترسی |
+| ConnectionStrings__Jaman | پیش‌فرض Production از حساب ویندوز پردازش برای دیتابیس Jaman روی localhost استفاده می‌کند. اگر گواهی SQL برای نام دیگری صادر شده، رشته اتصال را با نام معتبر سرور در محیط اختصاصی API تنظیم کنید. |
 | Identity__Authority | ناشر HTTPS دارای اطلاعات کشف OpenID Connect و کلید امضا |
 | Identity__Audience و Identity__AdminAudience | دو مخاطب متمایز برای API عمومی و مدیریت. توکن مدیر باید amr شامل mfa داشته باشد. |
 | Accounts__0__Id، Accounts__0__Name، Accounts__0__Role، Accounts__0__Subject | شناسه داخلی یکتا با حداکثر ۸۰ حرف یا رقم لاتین، خط تیره و زیرخط، نام، نقش admin یا host یا guest، و مقدار sub متناظر با ناشر. شماره حساب بعدی ۱ است. KeyHash برای انتشار پذیرفته نمی‌شود. |
-| Booking__ResponseMinutes | مهلت پاسخ مالک به دقیقه، بین ۱ تا ۱۰۰۸۰. فقط در توسعه مقدار پیش‌فرض ۱۴۴۰ است. |
+| Booking__ResponseMinutes | مهلت پاسخ مالک به دقیقه، بین ۱ تا ۱۰۰۸۰. مقدار پیش‌فرض در توسعه و بسته Production برابر ۱۴۴۰ است. |
 | WebOrigins__0 و موارد بعدی | در صورت جدا بودن دامنه، مبدأ HTTPS دقیق هر وب بدون مسیر یا اسلش پایانی |
 | Management__SuperAdmins__0 | شناسهٔ داخلی مدیرکل پیکربندی‌شده در Accounts با نوع admin. فهرست خالی یعنی هیچ مدیری امکان تغییر نقش‌ها را ندارد. مدیرکل از طریق وب قابل انتساب، تعلیق یا مسدودسازی نیست. |
 | Management__AccountModerators__0 | شناسهٔ مدیر مجاز به تغییر وضعیت و مشاهدهٔ سوابق حساب مسافران و مالکان در /users. فهرست خالی به معنی نداشتن مجوز است. |

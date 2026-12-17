@@ -38,7 +38,16 @@ public sealed class Access
             Accounts.DistinctBy(a => a.Id, StringComparer.OrdinalIgnoreCase).Count() != Accounts.Length)
             throw new InvalidOperationException("Invalid or duplicate account configuration.");
         if (!development && (config.GetValue<bool>("LocalDemo") || !identity || Accounts.Length == 0))
-            throw new InvalidOperationException("Configure Identity and Accounts. LocalDemo is development only.");
+        {
+            string[] required = ["Identity:Authority", "Identity:Audience", "Identity:AdminAudience",
+                "Otp:Endpoint", "Otp:ApiKey", "Otp:HashKey", "HostVerification:HashKey", "Booking:ResponseMinutes"];
+            var missing = required.Where(key => string.IsNullOrWhiteSpace(config[key]))
+                .Select(key => key.Replace(":", "__")).ToList();
+            if (Accounts.Length == 0)
+                missing.AddRange(["Accounts__0__Id", "Accounts__0__Name", "Accounts__0__Role", "Accounts__0__Subject"]);
+            var hint = missing.Count == 0 ? "" : " Missing settings: " + string.Join(", ", missing);
+            throw new InvalidOperationException("Configure Identity and Accounts. LocalDemo is development only." + hint);
+        }
         if (identity)
         {
             if (!Uri.TryCreate(authority, UriKind.Absolute, out var issuer) || issuer.Scheme != "https" ||
