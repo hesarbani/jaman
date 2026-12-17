@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using System.Text.Json;
 using System.Security.Cryptography;
 using Jaman.Application.Stays;
 using Jaman.Domain.Platform;
@@ -8,9 +9,49 @@ using Microsoft.EntityFrameworkCore;
 
 public sealed class GuestSms(IConfiguration config, IHttpClientFactory clients, OtpOptions options) : IGuestSms
 {
+    internal static bool IsKavenegar(IConfiguration settings) =>
+        string.Equals(settings["Otp:Provider"], "Kavenegar", StringComparison.OrdinalIgnoreCase);
+
+    internal static (string Key, string Template) ValidateLookup(IConfiguration settings)
+    {
+        if (settings["Otp:ApiKey"] is not { Length: > 0 } key ||
+            !key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
+            throw new InvalidOperationException("Configure Kavenegar Otp:ApiKey.");
+        if (settings["Otp:Template"] is not { Length: > 0 } template ||
+            template.Any(c => char.IsControl(c) || char.IsWhiteSpace(c)))
+            throw new InvalidOperationException("Configure Kavenegar Otp:Template.");
+        return (key, template);
+    }
+
+    private async Task Lookup(string phone, string code, CancellationToken ct)
+    {
+        var (key, template) = ValidateLookup(config);
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["receptor"] = phone.StartsWith("+98", StringComparison.Ordinal) ? "0" + phone[3..] : phone,
+            ["template"] = template,
+            ["token"] = code,
+            ["type"] = "sms"
+        });
+        using var client = clients.CreateClient("guest-sms");
+        using var response = await client.PostAsync($"https://api.kavenegar.com/v1/{key}/verify/lookup.json", form, ct);
+        response.EnsureSuccessStatusCode();
+        using var result = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
+        var root = result.RootElement;
+        if (root.GetProperty("return").GetProperty("status").GetInt32() != 200 ||
+            root.GetProperty("entries").GetArrayLength() == 0)
+            throw new InvalidOperationException("SMS request rejected.");
+    }
+
     public async Task Send(string phone,string code,Guid challenge,CancellationToken ct)
     {
         if (options.Demo) return;
+        if (IsKavenegar(config))
+        {
+            await Lookup(phone, code, ct);
+            return;
+        }
+        if (!string.IsNullOrEmpty(config["Otp:Provider"])) throw new InvalidOperationException("Unknown Otp:Provider.");
         if (!Uri.TryCreate(config["Otp:Endpoint"],UriKind.Absolute,out var endpoint) ||
             endpoint.Scheme!="https" || endpoint.UserInfo+endpoint.Query+endpoint.Fragment!="" ||
             config["Otp:ApiKey"] is not {Length:>0} key) throw new InvalidOperationException();
@@ -37,7 +78,8 @@ public static class GuestOtpEndpoints
         builder.Services.AddHttpClient("guest-sms",c=>{
             c.Timeout=TimeSpan.FromSeconds(7);
             c.MaxResponseContentBufferSize=8192;
-        }).ConfigurePrimaryHttpMessageHandler(()=>new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false});
+        // VerifyLookup includes the provider key in the URL.
+        }).RemoveAllLoggers().ConfigurePrimaryHttpMessageHandler(()=>new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false});
         builder.Services.AddSingleton<IGuestSms,GuestSms>();
         builder.Services.AddScoped<IGuestLoginStore>(sp=>sp.GetRequiredService<JamanDbContext>());
         builder.Services.AddScoped<GuestLogin>();

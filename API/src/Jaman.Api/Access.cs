@@ -40,7 +40,8 @@ public sealed class Access
         if (!development && (config.GetValue<bool>("LocalDemo") || !identity || Accounts.Length == 0))
         {
             string[] required = ["Identity:Authority", "Identity:Audience", "Identity:AdminAudience",
-                "Otp:Endpoint", "Otp:ApiKey", "Otp:HashKey", "HostVerification:HashKey", "Booking:ResponseMinutes"];
+                GuestSms.IsKavenegar(config) ? "Otp:Template" : "Otp:Endpoint",
+                "Otp:ApiKey", "Otp:HashKey", "HostVerification:HashKey", "Booking:ResponseMinutes"];
             var missing = required.Where(key => string.IsNullOrWhiteSpace(config[key]))
                 .Select(key => key.Replace(":", "__")).ToList();
             if (Accounts.Length == 0)

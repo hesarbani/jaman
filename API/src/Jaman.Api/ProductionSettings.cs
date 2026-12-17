@@ -32,9 +32,18 @@ internal static class ProductionSettings
             || config["HostVerification:HashKey"] == config["Otp:HashKey"]
             || config["HostVerification:HashKey"] == "development-only-jaman-enrollment-key")
             throw new InvalidOperationException("Set a distinct HostVerification:HashKey.");
+        if (config["Otp:HashKey"]?.Trim() is not { Length: >= 32 })
+            throw new InvalidOperationException("Configure production Otp:HashKey.");
+        if (GuestSms.IsKavenegar(config))
+        {
+            GuestSms.ValidateLookup(config);
+            return;
+        }
+        if (!string.IsNullOrEmpty(config["Otp:Provider"]))
+            throw new InvalidOperationException("Unknown Otp:Provider.");
         if (!Uri.TryCreate(config["Otp:Endpoint"], UriKind.Absolute, out var uri)
             || uri.Scheme != "https" || uri.IsLoopback || uri.UserInfo + uri.Query + uri.Fragment != ""
-            || string.IsNullOrWhiteSpace(config["Otp:ApiKey"]) || config["Otp:HashKey"]?.Trim() is not { Length: >= 32 })
+            || string.IsNullOrWhiteSpace(config["Otp:ApiKey"]))
             throw new InvalidOperationException("Configure production Otp:Endpoint, Otp:ApiKey and Otp:HashKey.");
     }
 }

@@ -47,6 +47,9 @@ reject({Payments__Provider:"Simulation"},/Test providers/);
 reject({Otp__Endpoint:"http://sms.invalid"},/Otp:Endpoint/);
 reject({Otp__HashKey:"short"},/Otp:HashKey/);
 reject({Otp__ApiKey:""},/Otp:ApiKey/);
+reject({Otp__Provider:"unknown"},/Otp:Provider/);
+reject({Otp__Provider:"Kavenegar",Otp__Template:""},/Otp:Template/);
+reject({Otp__Provider:"Kavenegar",Otp__Template:"login",Otp__ApiKey:"bad/key"},/Otp:ApiKey/);
 reject({Payments__Enabled:"true"},/Payments:Provider/);
 reject({HostVerification__HashKey:""},/HostVerification:HashKey/);
 reject({HostVerification__HashKey:config.Otp__HashKey},/HostVerification:HashKey/);
@@ -57,4 +60,4 @@ for (const name of ["JamanDemo","JamanCheck_01"])
 for (const flag of ["FinanceDemo","RefundDemo","PayoutDemo","ReconciliationDemo","ReviewDemo","CampaignDemo","DisputeDemo","SqlDemo"])
   reject({[flag]:"true"},/Test providers/);
 reject({JamanLocalPublic:"true"},/IISLocalPublic requires/);
-console.log("PASS: 33 invalid deployment configurations refused");
+console.log("PASS: 36 invalid deployment configurations refused");

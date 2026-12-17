@@ -28,7 +28,7 @@
 - Identity__Authority و دو مخاطب مستقل Identity__Audience و Identity__AdminAudience. برای مدیر، ورود دومرحله‌ای و ادعای amr شامل mfa ضروری است.
 - Accounts__0__Id، Accounts__0__Name، Accounts__0__Role برابر admin و Accounts__0__Subject مطابق sub مدیر واقعی. Management__SuperAdmins__0 برابر شناسهٔ داخلی همین مدیر
 - WebOrigins__0 تا WebOrigins__2 برای سه مبدأ HTTPS بدون اسلش پایانی
-- Otp__Endpoint و Otp__ApiKey برای پیامک و دو کلید تصادفی مستقل و پایدار Otp__HashKey و HostVerification__HashKey هرکدام حداقل ۳۲ نویسه. ذخیره و پشتیبان‌گیری امن کلیدهای Data Protection را پیش از دریافت مدارک بررسی کنید.
+- برای پیامک مسافر Otp__ApiKey و آدرس درگاه Otp__Endpoint یا تنظیمات کاوه‌نگار در RELEASE.md و دو کلید تصادفی مستقل و پایدار Otp__HashKey و HostVerification__HashKey هرکدام حداقل ۳۲ نویسه. ذخیره و پشتیبان‌گیری امن کلیدهای Data Protection را پیش از دریافت مدارک بررسی کنید.
 - برای ثبت‌نام مالک Identity__HostRegistration را فعال و دریافت شمارهٔ تأییدشده را در سرویس هویت تنظیم کنید. در آزمون عمومی Payments__Enabled را false نگه دارید تا انتقال وجه واقعی انجام نشود.
 
 ۳. برای هر سه فرانت باید Node.js نسخهٔ ۶۴ بیتی، iisnode و URL Rewrite روی سرور نصب باشند. مسیر Node در هر `web.config` برابر `C:\Program Files\nodejs\node.exe` است. در صورت تفاوت، مقدار `nodeProcessCommandLine` را اصلاح کنید. برای بررسی ماژول‌ها از Windows PowerShell مدیریتی استفاده کنید.

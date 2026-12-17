@@ -11,6 +11,7 @@ using System.Security.Cryptography;
 using System.Net;
 using System.Net.Http.Headers;
 
+await LookupChecks.Run();
 var transportRequest = new DefaultHttpContext().Request;
 transportRequest.Scheme = "http";
 transportRequest.Method = "GET";
