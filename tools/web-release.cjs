@@ -1,5 +1,4 @@
-const { spawnSync } = require("node:child_process");
-const path = require("node:path");
+const { packagePortal } = require("./iis-web.cjs");
 const { endpoint } = require("../Mobile/public-config.cjs");
 const defaults = require("../Web/portal-origins.json");
 
@@ -44,15 +43,9 @@ if (require.main === module) {
   console.log("Validated three portal configurations");
   if (process.argv.includes("--build")) {
     for (const { role, values } of apps) {
-      const cwd = path.resolve(__dirname, "../jaman", role + "-web");
-      const next = require.resolve("next/dist/bin/next", { paths: [cwd] });
-      const result = spawnSync(process.execPath, [next, "build", "--webpack"], {
-        cwd,
-        stdio: "inherit",
-        env: { ...process.env, ...values, NEXT_PUBLIC_JAMAN_API: "", NODE_ENV: "production" },
+      packagePortal(role, undefined, {
+        env: { ...process.env, ...values, NEXT_PUBLIC_JAMAN_API: "" },
       });
-      if (result.error) throw result.error;
-      if (result.status !== 0) process.exit(result.status ?? 1);
     }
   }
 }

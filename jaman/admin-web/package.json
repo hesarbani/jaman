@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3002",
-    "build": "next build --webpack",
+    "build": "node ../../tools/iis-web.cjs admin",
     "start": "node server.js",
     "typecheck": "next typegen && tsc --noEmit"
   },

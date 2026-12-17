@@ -2,7 +2,7 @@
 
 process.env.NODE_ENV = "production";
 process.env.HOSTNAME = "127.0.0.1";
-process.env.PORT ||= "3000";
+process.env.PORT = process.env.HTTP_PLATFORM_PORT ?? process.env.PORT ?? "3000";
 if (!/^\d{1,5}$/.test(process.env.PORT) || +process.env.PORT < 1 || +process.env.PORT > 65535)
   throw new Error("Invalid PORT for guest-web");
 

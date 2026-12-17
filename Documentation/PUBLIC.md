@@ -13,23 +13,25 @@
 - Otp__Endpoint و Otp__ApiKey برای پیامک و دو کلید تصادفی مستقل و پایدار Otp__HashKey و HostVerification__HashKey هرکدام حداقل ۳۲ نویسه. ذخیره و پشتیبان‌گیری امن کلیدهای Data Protection را پیش از دریافت مدارک بررسی کنید.
 - برای ثبت‌نام مالک Identity__HostRegistration را فعال و دریافت شمارهٔ تأییدشده را در سرویس هویت تنظیم کنید. در آزمون عمومی Payments__Enabled را false نگه دارید تا انتقال وجه واقعی انجام نشود.
 
-۳. برای هر سایت، فقط فایل `web.config` همان فرانت را در ریشهٔ عمومی IIS بگذارید. اگر فایل تنظیمات قبلی دارید ابتدا از آن پشتیبان بگیرید و قوانین را بررسی کنید. URL Rewrite و پروکسی ARR باید فعال باشند. هدرهای Origin و Sec-Fetch-Site را حفظ کنید. کل مخزن، پوشه‌های برنامه و فایل SQL را بیرون ریشهٔ عمومی نگه دارید.
+۳. برای هر سه فرانت، روی سرور ویندوزی یک بار Node.js نسخهٔ ۶۴ بیتی و [HttpPlatformHandler 1.2 نسخهٔ x64](https://www.iis.net/downloads/microsoft/httpplatformhandler) را نصب کنید. مسیر پیش‌فرض Node در هر `web.config` برابر `C:\Program Files\nodejs\node.exe` است. در صورت تفاوت، مقدار `processPath` را به مسیر واقعی تغییر دهید. نصب ماژول سراسری IIS را در زمان مناسب برای سایر سایت‌ها انجام دهید. برای بررسی ماژول از Windows PowerShell مدیریتی استفاده کنید.
 
-| سایت | پوشهٔ بسته | پوشه در Git | پورت داخلی |
-|---|---|---|---|
-| jaman.ir | guest-web | jaman/guest-web | 3000 |
-| host.jaman.ir | host-web | jaman/host-web | 3001 |
-| admin.jaman.ir | admin-web | jaman/admin-web | 3002 |
+```powershell
+Import-Module WebAdministration
+Get-WebGlobalModule -Name httpPlatformHandler
+Test-Path 'C:\Program Files\nodejs\node.exe'
+```
 
-از ریشهٔ هر یک از سه پوشهٔ بسته، `node server.js` را به‌عنوان فرایند مستقل و پایدار با حساب محدود اجرا کنید. کل ساختار زیرپوشه‌ها را حفظ کنید. در حالت اجرای مستقیم از Git، ابتدا در ریشهٔ مخزن `npm ci` و سپس `npm run build` را اجرا کنید. پس از ساخت، در هر پوشهٔ فرانت همان دستور `node server.js` را اجرا کنید. پس از تغییرات Git دوباره بسازید و فرایندهای مربوط را مجدداً راه‌اندازی کنید.
+برای ساخت محلی در ریشهٔ مخزن روی ویندوز، `npm ci --include=dev` و سپس `npm run build` را اجرا کنید. برای ساخت فقط یک سایت از فرمانی مانند `npm run build --workspace=guest-web` استفاده کنید. در بستهٔ کامل GitHub نیز همین سه پوشه در کنار پوشهٔ api قرار دارند.
 
-هر فرایند فقط روی `127.0.0.1` گوش می‌دهد. متغیر `PORT` را خالی بگذارید تا پورت جدول انتخاب شود. اگر پورت را تغییر می‌دهید، نشانی مقصد را در `web.config` همان سایت نیز تغییر دهید. ARR فقط درخواست‌ها را هدایت می‌کند و فرایند Node را اجرا نمی‌کند.
+| سایت | خروجی محلی | ریشهٔ سایت IIS |
+|---|---|---|
+| jaman.ir | `artifacts\iis-web\guest-web` | `C:\inetpub\Jaman.ir` |
+| host.jaman.ir | `artifacts\iis-web\host-web` | `C:\inetpub\host.jaman.ir` |
+| admin.jaman.ir | `artifacts\iis-web\admin-web` | `C:\inetpub\admin.jaman.ir` |
 
-| سرویس | فرمان |
-| --- | --- |
-| مسافر | `node guest-web/jaman/guest-web/server.js` |
-| مالک | `node host-web/jaman/host-web/server.js` |
-| مدیریت | `node admin-web/jaman/admin-web/server.js` |
+از نسخهٔ قبلی و تنظیمات اختصاصی آن پشتیبان بگیرید. برای هر سایت، فقط Application Pool اختصاصی همان سایت را متوقف کنید، محتوای کامل پوشهٔ خروجی را در یک مسیر خالی قرار دهید و ریشهٔ سایت را به آن متصل کنید. مسیرهای جدول نمونه‌اند. فایل‌های `server.js` و `web.config` باید مستقیماً در ریشه باشند. ساختار داخلی `jaman`، `node_modules` و `.next` را حفظ کنید. از ترکیب قانون قبلی ARR با فایل تنظیمات جدید خودداری کنید. حساب App Pool به مجوز خواندن و اجرای برنامه نیاز دارد. مقادیر اختصاصی محیط را خارج از خروجی ساخت نگه دارید.
+
+Application Pool را شروع کنید و سایت را باز کنید. اولین درخواست، Node را با پورت داخلی اختصاص‌یافته توسط IIS اجرا می‌کند. اجرای دستی `node server.js`، پورت ثابت، نصب npm روی سرور اجرا و تغییر سراسری ARR لازم نیست. اگر باز کردن سایت موفق نبود، ثبت ماژول، مسیر Node، دسترسی حساب App Pool، فایل‌های بسته و گزارش Application در Event Viewer را بررسی کنید. برای بازگشت، ریشه و تنظیمات قبلی سایت را بازیابی کنید.
 
 در محیط Production هر سه وب و وبلاگ به‌طور پیش‌فرض از `https://api.jaman.ir:1725` استفاده می‌کنند. مبدأ هر وب مطابق دامنهٔ جدول بالاست. متغیرهای محیطی فرایند Node بر `Web/portal-origins.json` اولویت دارند. آدرس‌ها را بدون مسیر یا اسلش پایانی وارد کنید و پس از تغییر، فرایند را مجدداً راه‌اندازی کنید. `JAMAN_PORTAL_ORIGIN` باید مبدأ HTTPS خود سایت باشد.
 

@@ -16,21 +16,9 @@ const sql=join(dest,"database.sql");
 run("dotnet",["publish","API/src/Jaman.Api","-c","Release","--no-restore","-p:PublishProfile=IIS","-p:DebugType=None","-p:DebugSymbols=false","-o",api]);
 run("dotnet",["ef","migrations","script","--idempotent","--no-build","--project","src/Jaman.Infrastructure","--startup-project","src/Jaman.Api","--output",sql],join(root,"API"),{ASPNETCORE_ENVIRONMENT:"Development",DOTNET_ENVIRONMENT:"Development"});
 fs.copyFileSync(join(root,"Documentation","PUBLIC.md"),join(dest,"README.md"));
-for(const role of ["admin","host","guest"]) {
-  const name=role+"-web";
-  const cwd=join(root,"jaman",name);
-  if(!process.argv.includes("--built-web"))
-    run(process.execPath,[require.resolve("next/dist/bin/next",{paths:[cwd]}),"build","--webpack"],cwd);
-  const target=join(dest,name);
-  const app=join(target,"jaman",name);
-  const copy=(from,to)=>fs.cpSync(from,to,{recursive:true,dereference:true,filter:f=>!/^\.env(?:\.|$)/i.test(path.basename(f))});
-  copy(join(cwd,".next","standalone"),target);
-  for (const file of ["web.config","server.js"]) fs.copyFileSync(join(cwd,file),join(target,file));
-  copy(join(cwd,".next","static"),join(app,".next","static"));
-  if(fs.existsSync(join(cwd,"public")))copy(join(cwd,"public"),join(app,"public"));
-  fs.accessSync(join(app,"server.js"));
-  if(fs.readFileSync(join(cwd,".next","BUILD_ID"),"utf8")!==fs.readFileSync(join(app,".next","BUILD_ID"),"utf8"))
-    throw Error("Stale standalone build: "+name);
+const { packagePortal } = require("./iis-web.cjs");
+for (const role of ["admin", "host", "guest"]) {
+  packagePortal(role, dest, {build: !process.argv.includes("--built-web"), env});
 }
 run(process.execPath,["tests/public-output.cjs",dest]);
 run("tar.exe",["-a","-cf",dest+".zip","-C",dest,"."]);
