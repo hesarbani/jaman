@@ -18,7 +18,8 @@ if (!local && origins.Any(o => !Uri.TryCreate(o, UriKind.Absolute, out var uri) 
     uri.Scheme != "https" || uri.GetLeftPart(UriPartial.Authority) != o || uri.UserInfo.Length != 0))
     throw new InvalidOperationException("WebOrigins must be exact HTTPS origins.");
 var demo = builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalDemo");
-if (builder.Environment.IsProduction() && InstallationChecks.Enabled(builder.Configuration))
+if (builder.Environment.IsProduction() && (builder.Configuration.GetValue<bool>("JamanLocalPublic") ||
+    InstallationChecks.Enabled(builder.Configuration)))
 {
     ProductionSettings.ValidateDatabase(builder.Configuration, connection);
     await InstallationChecks.Run(builder, connection);

@@ -7,6 +7,22 @@ using Microsoft.EntityFrameworkCore;
 
 public static class StayEndpoints
 {
+    public static void MapPublicContent(this RouteGroupBuilder api)
+    {
+        api.MapGet("/blog",async (HttpContext h,string? kind,string? slug,BlogHandler s,CancellationToken ct)=>{
+            h.Response.Headers.CacheControl="no-store";
+            try {return Results.Ok(await s.Public(kind,slug,ct));}
+            catch(RequestError e){return Results.Json(new {message=e.Message},statusCode:e.Code);}
+        });
+        api.MapGet("/blog/map",(BlogHandler s,CancellationToken ct)=>s.Map(ct));
+        api.MapGet("/blog/image/{id:guid}",async (Guid id,BlogHandler s,CancellationToken ct)=>
+            await s.Image(id,ct) is byte[] bytes ? Results.File(bytes,"image/jpeg") : Results.NotFound());
+        api.MapGet("/content",(HttpContext h,string? slot,Guid? id,ContentHandler s,CancellationToken ct)=>{
+            h.Response.Headers.CacheControl="no-store";
+            return s.Public(slot,id,ct);
+        });
+    }
+
     public static void MapStayEndpoints(this RouteGroupBuilder api, Access access, bool demo)
     {
         var accounts = access.Accounts;
@@ -393,22 +409,11 @@ public static class StayEndpoints
             if(c.Action=="rotate"||c.Mode=="production")RecentAuthentication(h);
             return s.Change(Who(h),c,ct);
         });
-        api.MapGet("/blog",async (HttpContext h,string? kind,string? slug,BlogHandler s,CancellationToken ct)=>{
-            h.Response.Headers.CacheControl="no-store";
-            try {return Results.Ok(await s.Public(kind,slug,ct));}
-            catch(RequestError e){return Results.Json(new {message=e.Message},statusCode:e.Code);}
-        });
-        api.MapGet("/blog/map",(BlogHandler s,CancellationToken ct)=>s.Map(ct));
-        api.MapGet("/blog/image/{id:guid}",async (Guid id,BlogHandler s,CancellationToken ct)=>
-            await s.Image(id,ct) is byte[] bytes ? Results.File(bytes,"image/jpeg") : Results.NotFound());
+        api.MapPublicContent();
         secured.MapGet("/admin/blog",(HttpContext h,Guid? id,int? version,bool? audit,BlogHandler s,CancellationToken ct)=>
             audit==true?s.Audit(Who(h),ct):s.Admin(Who(h),id,version,ct));
         secured.MapPut("/admin/blog",(HttpContext h,BlogChange c,BlogHandler s,CancellationToken ct)=>
             s.Change(Who(h),c,ct));
-        api.MapGet("/content",(HttpContext h,string? slot,Guid? id,ContentHandler s,CancellationToken ct)=>{
-            h.Response.Headers.CacheControl="no-store";
-            return s.Public(slot,id,ct);
-        });
         secured.MapGet("/admin/content",(HttpContext h,Guid? id,int? version,ContentHandler s,CancellationToken ct)=>{
             h.Response.Headers.CacheControl="no-store";
             return s.Admin(Who(h),id,version,ct);

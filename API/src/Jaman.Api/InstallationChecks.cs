@@ -1,5 +1,8 @@
 using System.Net;
 using Microsoft.Data.SqlClient;
+using Jaman.Application.Stays;
+using Jaman.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 internal static class InstallationChecks
 {
@@ -12,15 +15,56 @@ internal static class InstallationChecks
 
     internal static async Task Run(WebApplicationBuilder builder, string connection)
     {
+        var localPublic = builder.Configuration.GetValue<bool>("JamanLocalPublic");
+        if (localPublic)
+        {
+            if (!Enabled(builder.Configuration) || !SupportsLocal(new(connection)))
+                throw new InvalidOperationException("IISLocalPublic requires an unconfigured Windows installation with local Jaman and integrated authentication.");
+            builder.Services.AddDbContext<JamanDbContext>(o => o.UseSqlServer(LocalSql().ConnectionString)
+                .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
+            builder.Services.AddSingleton(TimeProvider.System);
+            builder.Services.AddScoped<IContentStore>(sp=>sp.GetRequiredService<JamanDbContext>());
+            builder.Services.AddScoped<ContentHandler>();
+            builder.Services.AddScoped<IBlogStore>(sp=>sp.GetRequiredService<JamanDbContext>());
+            builder.Services.AddScoped<BlogHandler>();
+        }
         var app = builder.Build();
-        app.Logger.LogWarning("Installation checks only. Configure Identity, Accounts, Otp and HostVerification to enable Jaman.");
+        var mode = localPublic ? "public_only" : "setup_required";
+        app.Logger.LogWarning("Limited installation mode {Mode}. Authenticated operations disabled.", mode);
         app.Use(async (context, next) =>
         {
             context.Response.Headers.CacheControl = "no-store";
             await next();
         });
-        app.MapGet("/", () => Results.Json(new { status = "setup_required" }, statusCode: 503));
-        app.MapGet("/api/v1/health/live", () => Results.Ok(new { status = "live", mode = "setup_required" }));
+        if (localPublic)
+        {
+            app.MapGet("/", () => Results.Ok(new { status = mode, version = typeof(InstallationChecks).Assembly.GetName().Version!.ToString(3) }));
+            app.MapGet("/api/v1/mode", () => new { demo = false, publicOnly = true });
+            var pages = app.MapGroup("/api/v1");
+            pages.AddEndpointFilter(async (ctx, next) =>
+            {
+                var http = ctx.HttpContext;
+                var db = http.RequestServices.GetRequiredService<JamanDbContext>();
+                try
+                {
+                    await db.Database.OpenConnectionAsync(http.RequestAborted);
+                    await using var check = db.Database.GetDbConnection().CreateCommand();
+                    check.CommandText = "SELECT CONNECTIONPROPERTY('net_transport')";
+                    if (!string.Equals(await check.ExecuteScalarAsync(http.RequestAborted) as string, "Shared memory", StringComparison.OrdinalIgnoreCase))
+                        return Results.StatusCode(503);
+                    return await next(ctx);
+                }
+                catch (RequestError e) { return Results.Json(new {message=e.Message}, statusCode:e.Code); }
+                catch (SqlException e)
+                {
+                    app.Logger.LogWarning("Public content SQL error {Number}", e.Number);
+                    return Results.StatusCode(503);
+                }
+            });
+            pages.MapPublicContent();
+        }
+        else app.MapGet("/", () => Results.Json(new { status = mode }, statusCode: 503));
+        app.MapGet("/api/v1/health/live", () => Results.Ok(new { status = "live", mode }));
         app.MapGet("/api/v1/health/ready", () => Results.StatusCode(503));
         async Task<IResult> CheckDatabase(HttpContext context, bool sharedMemory)
         {
@@ -32,18 +76,8 @@ internal static class InstallationChecks
             var sql = new SqlConnectionStringBuilder(connection) { ConnectTimeout = 5, ConnectRetryCount = 0 };
             if (sharedMemory)
             {
-                if (!OperatingSystem.IsWindows() || !sql.IntegratedSecurity ||
-                    sql.DataSource != "localhost" || sql.InitialCatalog != "Jaman" ||
-                    !string.IsNullOrEmpty(sql.FailoverPartner) || sql.Encrypt == SqlConnectionEncryptOption.Strict)
-                    return Results.NotFound();
-
-                // Isolated installation probe only. Never reuse credentials, aliases or failover settings.
-                sql = new SqlConnectionStringBuilder
-                {
-                    DataSource = "lpc:localhost", InitialCatalog = "Jaman", IntegratedSecurity = true,
-                    Encrypt = SqlConnectionEncryptOption.Mandatory, TrustServerCertificate = true,
-                    ConnectTimeout = 5, ConnectRetryCount = 0, Pooling = false
-                };
+                if (!SupportsLocal(sql)) return Results.NotFound();
+                sql = LocalSql();
             }
             await using var db = new SqlConnection(sql.ConnectionString);
             try
@@ -77,4 +111,16 @@ internal static class InstallationChecks
         app.MapFallback("/{**path}", () => Results.StatusCode(503));
         await app.RunAsync();
     }
+
+    static bool SupportsLocal(SqlConnectionStringBuilder sql) =>
+        OperatingSystem.IsWindows() && sql.IntegratedSecurity && sql.DataSource == "localhost" &&
+        sql.InitialCatalog == "Jaman" && string.IsNullOrEmpty(sql.FailoverPartner) &&
+        sql.Encrypt != SqlConnectionEncryptOption.Strict;
+
+    static SqlConnectionStringBuilder LocalSql() => new()
+    {
+        DataSource = "lpc:localhost", InitialCatalog = "Jaman", IntegratedSecurity = true,
+        Encrypt = SqlConnectionEncryptOption.Mandatory, TrustServerCertificate = true,
+        ConnectTimeout = 5, ConnectRetryCount = 0, Pooling = false
+    };
 }

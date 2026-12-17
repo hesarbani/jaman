@@ -56,4 +56,5 @@ for (const name of ["JamanDemo","JamanCheck_01"])
   reject({ConnectionStrings__Jaman:config.ConnectionStrings__Jaman+";Database="+name},/encrypted SQL Server/);
 for (const flag of ["FinanceDemo","RefundDemo","PayoutDemo","ReconciliationDemo","ReviewDemo","CampaignDemo","DisputeDemo","SqlDemo"])
   reject({[flag]:"true"},/Test providers/);
-console.log("PASS: 32 invalid deployment configurations refused");
+reject({JamanLocalPublic:"true"},/IISLocalPublic requires/);
+console.log("PASS: 33 invalid deployment configurations refused");

@@ -11,6 +11,8 @@ const env = {
   ConnectionStrings__Jaman: "Server=tcp:127.0.0.1,1;Database=Jaman;Integrated Security=True;Encrypt=True"
 };
 const noLocalSql = process.argv.includes("--no-local-sql");
+const publicOnly = process.argv.includes("--public-only");
+if (publicOnly) env.JamanLocalPublic = "true";
 if (noLocalSql) delete env.ConnectionStrings__Jaman;
 const child = spawn("dotnet", ["Jaman.Api.dll"], {cwd, env, windowsHide:true});
 const exited = once(child, "exit");
@@ -28,8 +30,14 @@ try {
   ]);
   const live = await fetch(url + "/api/v1/health/live");
   assert.equal(live.status, 200);
-  assert.deepEqual(await live.json(), {status:"live", mode:"setup_required"});
-  for (const path of ["/", "/api/v1/health/ready", "/api/v1/mode", "/api/v1/content"]) {
+  assert.deepEqual(await live.json(), {status:"live", mode:publicOnly ? "public_only" : "setup_required"});
+  if (publicOnly) {
+    assert.equal((await (await fetch(url + "/")).json()).status, "public_only");
+    assert.deepEqual(await (await fetch(url + "/api/v1/mode")).json(), {demo:false, publicOnly:true});
+  } else {
+    for (const path of ["/","/api/v1/mode"]) assert.equal((await fetch(url + path)).status, 503);
+  }
+  for (const path of ["/api/v1/health/ready", "/api/v1/workspace", "/api/v1/admin/blog", "/api/v1/content?slot=home"]) {
     assert.equal((await fetch(url + path)).status, 503);
   }
   assert.equal((await fetch(url + "/api/v1/bookings", {method:"POST"})).status, 503);
@@ -44,7 +52,7 @@ try {
     // A TCP target must never enable the installation-only local probe.
     assert.equal(local.status, 404);
   }
-  console.log("PASS: installation checks only, no readiness or business operations");
+  console.log("PASS: restricted mode, no readiness or business operations", {publicOnly});
 } finally {
   clearTimeout(timeout);
   child.kill();
