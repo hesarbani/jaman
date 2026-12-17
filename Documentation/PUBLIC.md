@@ -13,11 +13,11 @@
 - Otp__Endpoint و Otp__ApiKey برای پیامک و دو کلید تصادفی مستقل و پایدار Otp__HashKey و HostVerification__HashKey هرکدام حداقل ۳۲ نویسه. ذخیره و پشتیبان‌گیری امن کلیدهای Data Protection را پیش از دریافت مدارک بررسی کنید.
 - برای ثبت‌نام مالک Identity__HostRegistration را فعال و دریافت شمارهٔ تأییدشده را در سرویس هویت تنظیم کنید. در آزمون عمومی Payments__Enabled را false نگه دارید تا انتقال وجه واقعی انجام نشود.
 
-۳. برای هر سه فرانت، روی سرور ویندوزی یک بار Node.js نسخهٔ ۶۴ بیتی و [HttpPlatformHandler 1.2 نسخهٔ x64](https://www.iis.net/downloads/microsoft/httpplatformhandler) را نصب کنید. مسیر پیش‌فرض Node در هر `web.config` برابر `C:\Program Files\nodejs\node.exe` است. در صورت تفاوت، مقدار `processPath` را به مسیر واقعی تغییر دهید. نصب ماژول سراسری IIS را در زمان مناسب برای سایر سایت‌ها انجام دهید. برای بررسی ماژول از Windows PowerShell مدیریتی استفاده کنید.
+۳. برای هر سه فرانت باید Node.js نسخهٔ ۶۴ بیتی، iisnode و URL Rewrite روی سرور نصب باشند. مسیر Node در هر `web.config` برابر `C:\Program Files\nodejs\node.exe` است. در صورت تفاوت، مقدار `nodeProcessCommandLine` را اصلاح کنید. برای بررسی ماژول‌ها از Windows PowerShell مدیریتی استفاده کنید.
 
 ```powershell
 Import-Module WebAdministration
-Get-WebGlobalModule -Name httpPlatformHandler
+Get-WebGlobalModule | Where-Object Name -in 'iisnode','RewriteModule'
 Test-Path 'C:\Program Files\nodejs\node.exe'
 ```
 
@@ -29,9 +29,11 @@ Test-Path 'C:\Program Files\nodejs\node.exe'
 | host.jaman.ir | `artifacts\iis-web\host-web` | `C:\inetpub\host.jaman.ir` |
 | admin.jaman.ir | `artifacts\iis-web\admin-web` | `C:\inetpub\admin.jaman.ir` |
 
-از نسخهٔ قبلی و تنظیمات اختصاصی آن پشتیبان بگیرید. برای هر سایت، فقط Application Pool اختصاصی همان سایت را متوقف کنید، محتوای کامل پوشهٔ خروجی را در یک مسیر خالی قرار دهید و ریشهٔ سایت را به آن متصل کنید. مسیرهای جدول نمونه‌اند. فایل‌های `server.js`، `next-standalone.cjs`، `package.json` و `web.config` و پوشه‌های `node_modules` و `.next` باید مستقیماً در ریشه باشند. پوشه‌های دیگر خروجی از جمله `public` و `Web` را هم در صورت وجود کپی کنید. پوشهٔ سورس و پوشهٔ `.next` به‌تنهایی برای انتشار کافی نیستند. خروجی ساخت به نصب Next CLI روی سرور نیاز ندارد. از ترکیب قانون قبلی ARR با فایل تنظیمات جدید خودداری کنید. حساب App Pool به مجوز خواندن و اجرای برنامه نیاز دارد. مقادیر اختصاصی محیط را خارج از خروجی ساخت نگه دارید.
+برای تست خروجی در ویندوز، در ریشهٔ مخزن `node tests/iisnode.cjs` را اجرا کنید. این تست با Named Pipe ویندوز هر سه برنامه را اجرا می‌کند و بدون نیاز به IIS، پاسخ صفحه و فایل JavaScript را بررسی می‌کند.
 
-Application Pool را شروع کنید و سایت را باز کنید. اولین درخواست، Node را با پورت داخلی اختصاص‌یافته توسط IIS اجرا می‌کند. اجرای دستی `node server.js`، پورت ثابت، نصب npm روی سرور اجرا و تغییر سراسری ARR لازم نیست. اگر باز کردن سایت موفق نبود، ثبت ماژول، مسیر Node، دسترسی حساب App Pool، فایل‌های بسته و گزارش Application در Event Viewer را بررسی کنید. برای بازگشت، ریشه و تنظیمات قبلی سایت را بازیابی کنید.
+از تنظیمات قبلی سایت نسخهٔ پشتیبان بگیرید. محتوای کامل خروجی هر فرانت را به یک پوشهٔ خالی منتقل کنید. فایل‌های `server.js`، `web.config`، `package.json` و پوشه‌های `.next` و `node_modules` باید مستقیماً در ریشه باشند. پوشهٔ `public` را هم در صورت وجود کپی کنید. از ترکیب فایل‌های پروژهٔ قبلی یا تنظیمات HttpPlatformHandler و ARR با خروجی جدید خودداری کنید. تنظیمات سایر سایت‌ها را تغییر ندهید. حساب Application Pool اختصاصی هر سایت به مجوز خواندن و اجرای فایل‌های همان سایت نیاز دارد.
+
+برای انتشار، فقط Application Pool همان سایت را متوقف کنید، Physical Path را به پوشهٔ جدید وصل کنید و Pool را شروع کنید. اولین درخواست، فرایند Node را از طریق iisnode اجرا می‌کند. متغیر `PORT` را خود iisnode برای ارتباط داخلی تعیین می‌کند. روی سرور اجرا نیازی به نصب وابستگی‌ها با npm یا باز کردن پورت عمومی Node ندارید. برای عیب‌یابی در پوشهٔ خروجی، `node server.js` را بدون متغیر PORT اجرا کنید و پس از بررسی با Ctrl+C ببندید. برای بازگشت، مسیر و تنظیمات سایت قبلی را بازیابی کنید.
 
 در محیط Production هر سه وب و وبلاگ به‌طور پیش‌فرض از `https://api.jaman.ir:1725` استفاده می‌کنند. مبدأ هر وب مطابق دامنهٔ جدول بالاست. متغیرهای محیطی فرایند Node بر `Web/portal-origins.json` اولویت دارند. آدرس‌ها را بدون مسیر یا اسلش پایانی وارد کنید و پس از تغییر، فرایند را مجدداً راه‌اندازی کنید. `JAMAN_PORTAL_ORIGIN` باید مبدأ HTTPS خود سایت باشد.
 

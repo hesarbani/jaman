@@ -22,17 +22,18 @@ for(const name of ["کارشناس آزمایشی","سارا محمدی","IR8500
 for(const role of ["admin","host","guest"]){
   const port = {guest:3000,host:3001,admin:3002}[role];
   const config = read(role+"-web/web.config");
-  assert(config.includes('modules="httpPlatformHandler"'));
-  assert(config.includes('arguments=".\\server.js"'));
-  assert(config.includes('name="PORT" value="%HTTP_PLATFORM_PORT%"'));
-  assert.doesNotMatch(config, /<rewrite>|127\.0\.0\.1:300[012]/);
+  assert(config.includes('modules="iisnode"'));
+  assert(config.includes('type="Rewrite" url="server.js" appendQueryString="true"'));
+  assert(config.includes('devErrorsEnabled="false"'));
+  assert.doesNotMatch(config, /httpPlatform|127\.0\.0\.1:300[012]/i);
   const launcher = read(role+"-web/server.js");
-  assert(launcher.includes('process.env.HTTP_PLATFORM_PORT ?? process.env.PORT ?? "'+port+'"'));
-  assert(launcher.includes('process.env.HOSTNAME = "127.0.0.1"'));
+  assert(launcher.includes('process.env.PORT || "'+port+'"'));
+  assert(launcher.includes('server.listen(endpoint)'));
   const web=role+"-web/";
   assert.doesNotMatch(launcher,/next\/dist\/bin\/next/);
   assert(!fs.existsSync(path.join(dir,web,"jaman")));
-  assert.match(read(web+"next-standalone.cjs"),/production/);
+  assert(!fs.existsSync(path.join(dir,web,"next-standalone.cjs")));
+  assert.notEqual(JSON.parse(read(web+".next/required-server-files.json")).config.output,"standalone");
   assert(read(web+".next/BUILD_ID").trim());
   assert.equal(JSON.parse(read(web+"node_modules/next/package.json")).name,"next");
   assert(files.some(f=>f.replaceAll("\\","/").startsWith(web+".next/static/")&&f.endsWith(".js")));

@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,"..");
 const output=path.join(root,"artifacts");
 fs.mkdirSync(output,{recursive:true});
 const dest=fs.mkdtempSync(path.join(output,"Jaman-Public-"));
-const env={...process.env,JAMAN_STANDALONE:"1",NEXT_PUBLIC_JAMAN_FIXTURES:"0",NEXT_TELEMETRY_DISABLED:"1"};
+const env={...process.env,NEXT_PUBLIC_JAMAN_FIXTURES:"0",NEXT_TELEMETRY_DISABLED:"1"};
 const join=path.join;
 function run(cmd,args,cwd=root,extra={}) {
   execFileSync(cmd,args,{cwd,env:{...env,...extra},stdio:"inherit",windowsHide:true});

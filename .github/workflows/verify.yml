@@ -23,8 +23,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
         env:
-          JAMAN_STANDALONE: '1'
           NEXT_PUBLIC_JAMAN_FIXTURES: '0'
+      - run: node tests/iisnode.cjs
       - working-directory: API
         run: dotnet tool restore
       - run: dotnet build API/Jaman.sln -warnaserror
@@ -53,7 +53,7 @@ jobs:
       - run: npm ci --prefix tests/mobile/harness --ignore-scripts --no-audit --no-fund
       - run: npm run test:mobile -- --isolated
       - run: npm run bundle:mobile
-      - name: Package IIS API and standalone web applications
+      - name: Package IIS API and iisnode web applications
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           npm run package:public -- --built-web

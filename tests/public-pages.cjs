@@ -9,9 +9,6 @@ async function check(browser,role,port,routes){
   const name=role+"-web";
   const cwd=path.join(dir,name);
   const env={...process.env,NODE_ENV:"production",PORT:String(port),HOSTNAME:"127.0.0.1",JAMAN_API_ORIGIN:"https://127.0.0.1:1",JAMAN_PORTAL_ORIGIN:"https://"+role+".invalid",JAMAN_OIDC_AUTHORITY:"https://issuer.invalid",JAMAN_OIDC_CLIENT_ID:role+"-only"};
-  // Simulate the IIS-selected listener even when an unrelated PORT is inherited.
-  env.HTTP_PLATFORM_PORT = String(port);
-  env.PORT = "invalid";
   const server=spawn(process.execPath,["server.js"],{cwd,env,windowsHide:true,stdio:"inherit"});
   try{
     for(let i=0;i<60;i++){
