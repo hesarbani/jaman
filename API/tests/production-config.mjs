@@ -34,6 +34,7 @@ function reject(overrides,reason){
 reject({ConnectionStrings__Jaman:""},/ConnectionStrings__Jaman/);
 reject({LocalDemo:"true"},/LocalDemo is development only/);
 reject({Identity__Authority:""},/Configure Identity/);
+reject({Identity__Authority:"",AllowUnconfiguredHealthChecks:"true"},/Configure Identity/);
 reject({Identity__Authority:"http:\/\/identity.invalid"},/HTTPS issuer/);
 reject({Identity__AdminAudience:"app"},/distinct audiences/);
 reject({Accounts__0__KeyHash:"test"},/unique subjects/);
@@ -55,4 +56,4 @@ for (const name of ["JamanDemo","JamanCheck_01"])
   reject({ConnectionStrings__Jaman:config.ConnectionStrings__Jaman+";Database="+name},/encrypted SQL Server/);
 for (const flag of ["FinanceDemo","RefundDemo","PayoutDemo","ReconciliationDemo","ReviewDemo","CampaignDemo","DisputeDemo","SqlDemo"])
   reject({[flag]:"true"},/Test providers/);
-console.log("PASS: 31 invalid deployment configurations refused");
+console.log("PASS: 32 invalid deployment configurations refused");

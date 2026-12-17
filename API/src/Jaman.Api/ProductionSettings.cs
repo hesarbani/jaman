@@ -2,7 +2,7 @@ using Microsoft.Data.SqlClient;
 
 internal static class ProductionSettings
 {
-    internal static void Validate(IConfiguration config, string connection)
+    internal static void ValidateDatabase(IConfiguration config, string connection)
     {
         SqlConnectionStringBuilder sql;
         try { sql = new(connection); }
@@ -23,7 +23,11 @@ internal static class ProductionSettings
         if (testFlags.Any(flag => config.GetValue<bool>(flag))
             || config["Payments:Provider"] is "Simulation" or "ZarinPalSandbox")
             throw new InvalidOperationException("Test providers are forbidden on a deployed server.");
+    }
 
+    internal static void Validate(IConfiguration config, string connection)
+    {
+        ValidateDatabase(config, connection);
         if (config["HostVerification:HashKey"]?.Trim() is not { Length: >= 32 }
             || config["HostVerification:HashKey"] == config["Otp:HashKey"]
             || config["HostVerification:HashKey"] == "development-only-jaman-enrollment-key")
