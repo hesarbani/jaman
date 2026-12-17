@@ -11,6 +11,29 @@ using System.Security.Cryptography;
 using System.Net;
 using System.Net.Http.Headers;
 
+var transportRequest = new DefaultHttpContext().Request;
+transportRequest.Scheme = "http";
+transportRequest.Method = "GET";
+foreach (var resource in new[] { "mode", "content", "blog", "blog/map", "blog/image/" + Guid.NewGuid() })
+{
+    transportRequest.Path = "/api/v1/" + resource;
+    if (!WebTransport.Allows(transportRequest)) throw new Exception("Public HTTP GET denied");
+}
+foreach (var header in new[] { "Authorization", "Cookie" })
+{
+    transportRequest.Headers[header] = "test";
+    if (WebTransport.Allows(transportRequest)) throw new Exception("HTTP credential accepted");
+    transportRequest.Headers.Remove(header);
+}
+transportRequest.Path = "/api/v1/workspace";
+if (WebTransport.Allows(transportRequest)) throw new Exception("HTTP workspace accepted");
+transportRequest.Method = "POST";
+transportRequest.Path = "/api/v1/auth/otp/request";
+if (WebTransport.Allows(transportRequest)) throw new Exception("HTTP OTP accepted");
+transportRequest.Scheme = "https";
+if (!WebTransport.Allows(transportRequest)) throw new Exception("HTTPS denied");
+Console.WriteLine("PASS HTTP public reads and HTTPS-only credentials");
+
 const string issuer = "https://issuer.invalid";
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
 builder.WebHost.UseUrls("http://127.0.0.1:0");

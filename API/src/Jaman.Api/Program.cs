@@ -159,7 +159,7 @@ if (!local)
     app.UseHsts();
     app.Use(async (http, next) =>
     {
-        if (!http.Request.IsHttps) { http.Response.StatusCode = 400; return; }
+        if (!WebTransport.Allows(http.Request)) { http.Response.StatusCode = 400; return; }
         http.Response.Headers["X-Content-Type-Options"] = "nosniff";
         http.Response.Headers["Referrer-Policy"] = "no-referrer";
         http.Response.Headers.CacheControl = "no-store";

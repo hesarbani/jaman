@@ -10,20 +10,25 @@ export function portalApi(role: Role) {
   return async function handle(request: NextRequest) {
     const defaults = process.env.NODE_ENV === "production" ? productionOrigins : undefined;
     const origin = process.env.JAMAN_PORTAL_ORIGIN ?? defaults?.[role];
-    const api = process.env.JAMAN_API_ORIGIN ?? defaults?.api;
+    const path = request.nextUrl.pathname;
+    const publicRead = request.method === "GET" &&
+      (path === "/internal/api/v1/mode" || path === "/internal/api/v1/content");
+    const configured = process.env.JAMAN_API_ORIGIN ?? defaults?.api;
+    const api = publicRead ? configured : (process.env.JAMAN_SECURE_API_ORIGIN ??
+      (configured?.startsWith("http://") ? undefined : configured));
     if (
       !origin?.startsWith("https://") ||
-      !api?.startsWith("https://") ||
-      new URL(origin).origin !== origin ||
-      new URL(api).origin !== api
+      !api || !(api.startsWith("https://") || (publicRead && api.startsWith("http://")))
     )
       return empty(503);
+    try {
+      if (new URL(origin).origin !== origin || new URL(api).origin !== api) return empty(503);
+    } catch { return empty(503); }
     if (
       request.headers.get("sec-fetch-site") !== "same-origin" ||
       (request.method !== "GET" && request.headers.get("origin") !== origin)
     )
       return empty(403);
-    const path = request.nextUrl.pathname;
     if (path === "/internal/identity" && request.method === "GET") {
       const authority = process.env.JAMAN_OIDC_AUTHORITY;
       const client_id = process.env.JAMAN_OIDC_CLIENT_ID;
@@ -153,13 +158,13 @@ export function portalApi(role: Role) {
     if(route==="content" && request.method!=="GET")return empty(404);
     if (!token && !otp && route !== "mode" && route !== "content") return empty(401);
     const h = new Headers();
-    if (token && !otp) h.set("Authorization", "Bearer " + token);
-    const device = request.headers.get("x-jaman-device");
-    if (device) h.set("X-Jaman-Device", device);
-    const ua = request.headers.get("user-agent");
-    if (ua) h.set("User-Agent", ua);
-    const key = request.headers.get("idempotency-key");
-    if (key) h.set("Idempotency-Key", key);
+    if (api.startsWith("https://")) {
+      if (token && !otp) h.set("Authorization", "Bearer " + token);
+      for (const key of ["X-Jaman-Device", "User-Agent", "Idempotency-Key"]) {
+        const value = request.headers.get(key);
+        if (value) h.set(key, value);
+      }
+    }
     const method = session && !signup ? "GET" : request.method;
     if (method !== "GET" && !signup) {
       const length = Number(request.headers.get("content-length") || "NaN");

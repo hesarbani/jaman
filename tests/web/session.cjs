@@ -25,6 +25,7 @@ const call = (path, method = "GET", extra = {}, body) =>
   process.env.NODE_ENV = "production";
   delete process.env.JAMAN_PORTAL_ORIGIN;
   delete process.env.JAMAN_API_ORIGIN;
+  delete process.env.JAMAN_SECURE_API_ORIGIN;
   for (const [role, site] of Object.entries({admin:"admin.jaman.ir",host:"host.jaman.ir",guest:"jaman.ir"})) {
     let upstream;
     global.fetch = async (url) => {
@@ -38,6 +39,32 @@ const call = (path, method = "GET", extra = {}, body) =>
     assert.equal(response.status,204);
   }
   console.log("PASS three portal API defaults on HTTPS port 1725");
+  process.env.JAMAN_API_ORIGIN = "http://api.jaman.ir:1725";
+  process.env.JAMAN_PORTAL_ORIGIN = origin;
+  for (const role of ["admin", "host", "guest"]) {
+    const handler = exportsObject.portalApi(role);
+    const headers = {origin,"sec-fetch-site":"same-origin",cookie:"__Host-jaman-"+role+"=mock-token","x-jaman-device":"device"};
+    let seen;
+    global.fetch = async (url, options) => {
+      seen = {url, headers:options.headers};
+      return Response.json({me:{role}});
+    };
+    for (const path of ["mode","content?slot=home"]) {
+      assert.equal((await handler(new NextRequest(origin+"/internal/api/v1/"+path,{headers}))).status,200);
+      assert.equal(seen.url,"http://api.jaman.ir:1725/api/v1/"+path);
+      for (const key of ["authorization","cookie","x-jaman-device"]) assert.equal(seen.headers.has(key),false);
+    }
+    seen = null;
+    const workspace = () => handler(new NextRequest(origin+"/internal/api/v1/workspace",{headers}));
+    assert.equal((await workspace()).status,503);
+    assert.equal(seen,null);
+    process.env.JAMAN_SECURE_API_ORIGIN = "https://api.jaman.ir";
+    assert.equal((await workspace()).status,200);
+    assert.equal(seen.url,"https://api.jaman.ir/api/v1/workspace");
+    assert.equal(seen.headers.get("authorization"),"Bearer mock-token");
+    delete process.env.JAMAN_SECURE_API_ORIGIN;
+  }
+  console.log("PASS mixed HTTP public and HTTPS authenticated API for all portals");
   process.env.JAMAN_PORTAL_ORIGIN = origin;
   process.env.JAMAN_API_ORIGIN = api;
   delete process.env.JAMAN_OIDC_AUTHORITY;
