@@ -1,4 +1,5 @@
 import GuestMenu from "../GuestMenu";
+import productionOrigins from "../../../../Web/portal-origins.json";
 import type { Metadata } from "next";
 import { cache, type ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -17,12 +18,12 @@ import {
 import "./blog.css";
 
 export const origin =
-  process.env.JAMAN_PORTAL_ORIGIN || (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "");
+  process.env.JAMAN_PORTAL_ORIGIN ?? (process.env.NODE_ENV === "development" ? "http://localhost:3000" : productionOrigins.guest);
 export const api =
-  process.env.JAMAN_API_ORIGIN ||
+  process.env.JAMAN_API_ORIGIN ??
   (process.env.NODE_ENV === "development"
     ? process.env.NEXT_PUBLIC_JAMAN_API || "http://127.0.0.1:4000"
-    : "");
+    : productionOrigins.api);
 export const absolute = (p: string) => new URL(p, origin).href;
 const cover = (id: string) => "/blog/image/" + id;
 export const tagPath = (t: string) => "/blog/tag/" + encodeURIComponent(t);

@@ -8,10 +8,10 @@ const origin = "https://guest.example.test";
 const api = "https://api.example.test";
 const file = path.resolve(__dirname, "../../Web/server.ts");
 const js = ts.transpileModule(fs.readFileSync(file, "utf8"), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
 }).outputText;
 const exportsObject = {};
-new Function("require", "exports", js)(require, exportsObject);
+new Function("require", "exports", js)(require("node:module").createRequire(file), exportsObject);
 const handle = exportsObject.portalApi("guest");
 const call = (path, method = "GET", extra = {}, body) =>
   handle(
@@ -22,6 +22,22 @@ const call = (path, method = "GET", extra = {}, body) =>
     }),
   );
 (async () => {
+  process.env.NODE_ENV = "production";
+  delete process.env.JAMAN_PORTAL_ORIGIN;
+  delete process.env.JAMAN_API_ORIGIN;
+  for (const [role, site] of Object.entries({admin:"admin.jaman.ir",host:"host.jaman.ir",guest:"jaman.ir"})) {
+    let upstream;
+    global.fetch = async (url) => {
+      upstream = url;
+      return Response.json({me:{role}});
+    };
+    const response = await exportsObject.portalApi(role)(new NextRequest("https://"+site+"/internal/session", {
+      method:"POST", headers:{origin:"https://"+site,"sec-fetch-site":"same-origin",authorization:"Bearer mock-token"}
+    }));
+    assert.equal(upstream, "https://api.jaman.ir:1725/api/v1/workspace");
+    assert.equal(response.status,204);
+  }
+  console.log("PASS three portal API defaults on HTTPS port 1725");
   process.env.JAMAN_PORTAL_ORIGIN = origin;
   process.env.JAMAN_API_ORIGIN = api;
   delete process.env.JAMAN_OIDC_AUTHORITY;

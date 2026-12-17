@@ -1,13 +1,14 @@
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const { endpoint } = require("../Mobile/public-config.cjs");
+const defaults = require("../Web/portal-origins.json");
 
 function portals(env = process.env) {
-  const api = endpoint("JAMAN_API_ORIGIN", env.JAMAN_API_ORIGIN, true);
+  const api = endpoint("JAMAN_API_ORIGIN", env.JAMAN_API_ORIGIN ?? defaults.api, true);
   const issuer = endpoint("NEXT_PUBLIC_OIDC_AUTHORITY", env.NEXT_PUBLIC_OIDC_AUTHORITY, false);
   const apps = ["admin", "host", "guest"].map((role) => {
     const prefix = "JAMAN_WEB_" + role.toUpperCase();
-    const origin = endpoint(prefix + "_ORIGIN", env[prefix + "_ORIGIN"], true);
+    const origin = endpoint(prefix + "_ORIGIN", env[prefix + "_ORIGIN"] ?? defaults[role], true);
     const client = env[prefix + "_CLIENT_ID"];
     const scope = env[prefix + "_SCOPES"]?.trim();
     if (!client || !/^[a-zA-Z0-9._:@-]{1,256}$/.test(client)) throw Error("Invalid " + prefix + "_CLIENT_ID");

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "../Shared/stays";
+import productionOrigins from "./portal-origins.json";
 
 // Each portal is deployed on its own HTTPS origin. Forward only known API paths.
 export function portalApi(role: Role) {
@@ -7,8 +8,9 @@ export function portalApi(role: Role) {
   const headers = { "Cache-Control": "private, no-store" };
   const empty = (status: number) => new NextResponse(null, { status, headers });
   return async function handle(request: NextRequest) {
-    const origin = process.env.JAMAN_PORTAL_ORIGIN;
-    const api = process.env.JAMAN_API_ORIGIN;
+    const defaults = process.env.NODE_ENV === "production" ? productionOrigins : undefined;
+    const origin = process.env.JAMAN_PORTAL_ORIGIN ?? defaults?.[role];
+    const api = process.env.JAMAN_API_ORIGIN ?? defaults?.api;
     if (
       !origin?.startsWith("https://") ||
       !api?.startsWith("https://") ||
