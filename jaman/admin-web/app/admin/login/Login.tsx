@@ -53,7 +53,11 @@ export default function Login() {
     }
     async function check() {
       try {
-        if (production && location.protocol !== "https:") throw Error();
+        if (production && location.protocol !== "https:") {
+          setError("برای ورود به مدیریت، صفحه را با HTTPS باز کنید.");
+          setMode("offline");
+          return;
+        }
         const result = await client(api, "")<{ demo: boolean }>("mode");
         if (!active) return;
         if (typeof result.demo !== "boolean" || (!fixtures && result.demo)) throw Error();
@@ -86,6 +90,10 @@ export default function Login() {
     event.preventDefault();
     if (busy || seconds || mode === "loading") return;
     if (mode === "offline") {
+      if (production && location.protocol === "http:") {
+        location.replace("https://" + location.hostname + "/admin/login");
+        return;
+      }
       setRetry((n) => n + 1);
       return;
     }
@@ -195,7 +203,7 @@ export default function Login() {
               {mode === "offline" ? (
                 <p role="alert">
                   <AlertCircle />
-                  ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کنید.
+                  {error || "اتصال به سرویس جامان برقرار نشد. دسترسی سرور وب به API را بررسی کنید."}
                 </p>
               ) : (
                 error && (
@@ -214,7 +222,7 @@ export default function Login() {
                   : mode === "loading"
                     ? "در حال اتصال…"
                     : mode === "offline"
-                      ? "تلاش مجدد"
+                      ? (production && location.protocol === "http:" ? "باز کردن با HTTPS" : "تلاش مجدد")
                       : "ادامه ورود امن"}
               {loading ? (
                 <LoaderCircle className="access-spin" />

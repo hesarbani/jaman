@@ -27,6 +27,10 @@ async function check(browser,role,port,routes){
       assert.equal(res.status(),200);
       await page.locator(selector).first().waitFor({timeout:8000});
       const body=await page.locator("body").innerText();
+      if (role === "admin" && route === "/admin/login") {
+        assert.match(body, /HTTPS/);
+        assert.doesNotMatch(body, /اتصال اینترنت را بررسی کنید/);
+      }
       assert.doesNotMatch(body,/آزمایشی|محیط نمایشی|کد نمونه|کلید ورود|operator|ورود سریع/);
       assert.equal(await page.locator('input[value="admin"], input[value="guest"], input[value="host"]').count(),0);
       assert.deepEqual(errors,[]);

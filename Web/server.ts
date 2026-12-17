@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { networkInterfaces } from "node:os";
 import type { Role } from "../Shared/stays";
 import productionOrigins from "./portal-origins.json";
+const localAddress = new URL(productionOrigins.api).hostname;
 
 // Each portal is deployed on its own HTTPS origin. Forward only known API paths.
 export function portalApi(role: Role) {
@@ -14,15 +16,9 @@ export function portalApi(role: Role) {
     const publicRead = request.method === "GET" &&
       (path === "/internal/api/v1/mode" || path === "/internal/api/v1/content");
     const configured = process.env.JAMAN_API_ORIGIN ?? defaults?.api;
-    const api = publicRead ? configured : (process.env.JAMAN_SECURE_API_ORIGIN ??
-      (configured?.startsWith("http://") ? undefined : configured));
-    if (
-      !origin?.startsWith("https://") ||
-      !api || !(api.startsWith("https://") || (publicRead && api.startsWith("http://")))
-    )
-      return empty(503);
+    if (!origin?.startsWith("https://")) return empty(503);
     try {
-      if (new URL(origin).origin !== origin || new URL(api).origin !== api) return empty(503);
+      if (new URL(origin).origin !== origin) return empty(503);
     } catch { return empty(503); }
     if (
       request.headers.get("sec-fetch-site") !== "same-origin" ||
@@ -41,6 +37,18 @@ export function portalApi(role: Role) {
       } catch { return empty(503); }
       return NextResponse.json({authority, client_id, scope}, {headers});
     }
+    const api = publicRead ? configured : (process.env.JAMAN_SECURE_API_ORIGIN ?? configured);
+    if (!api) return empty(503);
+    // The IIS API and Node workers share this machine. Never send a credential
+    // over plain HTTP to another machine, even elsewhere on the same subnet.
+    const localApi = api === productionOrigins.api && !publicRead &&
+      Object.values(networkInterfaces()).some(entries =>
+        entries?.some(entry => entry.address === localAddress));
+    if (!api.startsWith("https://") && !localApi && !(publicRead && api.startsWith("http://")))
+      return empty(503);
+    try {
+      if (new URL(api).origin !== api) return empty(503);
+    } catch { return empty(503); }
     const session = path === "/internal/session";
     if (session && request.method === "DELETE") {
       let status = 204;
@@ -158,7 +166,7 @@ export function portalApi(role: Role) {
     if(route==="content" && request.method!=="GET")return empty(404);
     if (!token && !otp && route !== "mode" && route !== "content") return empty(401);
     const h = new Headers();
-    if (api.startsWith("https://")) {
+    if (api.startsWith("https://") || localApi) {
       if (token && !otp) h.set("Authorization", "Bearer " + token);
       for (const key of ["X-Jaman-Device", "User-Agent", "Idempotency-Key"]) {
         const value = request.headers.get(key);

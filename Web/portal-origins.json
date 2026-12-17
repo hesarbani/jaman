@@ -1,5 +1,5 @@
 {
-  "api": "https://api.jaman.ir:1725",
+  "api": "http://192.168.100.100:1725",
   "admin": "https://admin.jaman.ir",
   "host": "https://host.jaman.ir",
   "guest": "https://jaman.ir"

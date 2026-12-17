@@ -30,9 +30,19 @@ if (WebTransport.Allows(transportRequest)) throw new Exception("HTTP workspace a
 transportRequest.Method = "POST";
 transportRequest.Path = "/api/v1/auth/otp/request";
 if (WebTransport.Allows(transportRequest)) throw new Exception("HTTP OTP accepted");
+var transportConnection = transportRequest.HttpContext.Connection;
+transportConnection.LocalIpAddress = IPAddress.Parse("192.168.100.100");
+transportConnection.LocalPort = 1725;
+transportConnection.RemoteIpAddress = IPAddress.Parse("192.168.100.101");
+transportRequest.Headers["X-Forwarded-For"] = "192.168.100.100";
+if (WebTransport.Allows(transportRequest)) throw new Exception("Remote HTTP OTP accepted");
+transportConnection.RemoteIpAddress = IPAddress.Parse("::ffff:192.168.100.100");
+if (!WebTransport.Allows(transportRequest)) throw new Exception("Local IIS API denied");
+transportConnection.LocalPort = 80;
+if (WebTransport.Allows(transportRequest)) throw new Exception("Incorrect API port accepted");
 transportRequest.Scheme = "https";
 if (!WebTransport.Allows(transportRequest)) throw new Exception("HTTPS denied");
-Console.WriteLine("PASS HTTP public reads and HTTPS-only credentials");
+Console.WriteLine("PASS public HTTP reads, HTTPS and same-machine IIS API");
 
 const string issuer = "https://issuer.invalid";
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Production" });

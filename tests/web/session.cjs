@@ -11,7 +11,11 @@ const js = ts.transpileModule(fs.readFileSync(file, "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
 }).outputText;
 const exportsObject = {};
-new Function("require", "exports", js)(require("node:module").createRequire(file), exportsObject);
+const load = require("node:module").createRequire(file);
+let localAddress = "192.168.100.100";
+new Function("require", "exports", js)(name => name === "node:os"
+  ? {networkInterfaces: () => ({ethernet:[{address:localAddress}]})}
+  : load(name), exportsObject);
 const handle = exportsObject.portalApi("guest");
 const call = (path, method = "GET", extra = {}, body) =>
   handle(
@@ -28,17 +32,21 @@ const call = (path, method = "GET", extra = {}, body) =>
   delete process.env.JAMAN_SECURE_API_ORIGIN;
   for (const [role, site] of Object.entries({admin:"admin.jaman.ir",host:"host.jaman.ir",guest:"jaman.ir"})) {
     let upstream;
-    global.fetch = async (url) => {
-      upstream = url;
+    global.fetch = async (url,options) => {
+      upstream = {url,headers:options.headers};
       return Response.json({me:{role}});
     };
     const response = await exportsObject.portalApi(role)(new NextRequest("https://"+site+"/internal/session", {
       method:"POST", headers:{origin:"https://"+site,"sec-fetch-site":"same-origin",authorization:"Bearer mock-token"}
     }));
-    assert.equal(upstream, "https://api.jaman.ir:1725/api/v1/workspace");
+    assert.equal(upstream.url, "http://192.168.100.100:1725/api/v1/workspace");
+    assert.equal(upstream.headers.get("authorization"),"Bearer mock-token");
     assert.equal(response.status,204);
   }
-  console.log("PASS three portal API defaults on HTTPS port 1725");
+  localAddress = "192.168.100.101";
+  global.fetch = async () => { throw Error("Unexpected request"); };
+  assert.equal((await call("session","POST",{origin:"https://jaman.ir",authorization:"Bearer mock-token"})).status,503);
+  console.log("PASS three portal API defaults and same-machine restriction");
   process.env.JAMAN_API_ORIGIN = "http://api.jaman.ir:1725";
   process.env.JAMAN_PORTAL_ORIGIN = origin;
   for (const role of ["admin", "host", "guest"]) {

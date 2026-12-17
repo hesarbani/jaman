@@ -1,8 +1,14 @@
 public static class WebTransport
 {
+    private static readonly System.Net.IPAddress LocalApi = System.Net.IPAddress.Parse("192.168.100.100").MapToIPv6();
+
     public static bool Allows(HttpRequest request)
     {
         if (request.IsHttps) return true;
+        var connection = request.HttpContext.Connection;
+        if (connection.LocalPort == 1725 &&
+            LocalApi.Equals(connection.LocalIpAddress?.MapToIPv6()) &&
+            LocalApi.Equals(connection.RemoteIpAddress?.MapToIPv6())) return true;
         if (!HttpMethods.IsGet(request.Method) || request.Headers.ContainsKey("Authorization")
             || request.Headers.ContainsKey("Cookie")) return false;
         var path = request.Path.Value;

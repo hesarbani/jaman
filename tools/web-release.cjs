@@ -5,13 +5,13 @@ const defaults = require("../Web/portal-origins.json");
 function portals(env = process.env) {
   const api = env.JAMAN_API_ORIGIN ?? defaults.api;
   const secure = env.JAMAN_SECURE_API_ORIGIN ?? (api.startsWith("https://") ? api : undefined);
-  if (api.startsWith("http://")) {
+  if (api !== defaults.api && api.startsWith("http://")) {
     const url = new URL(api);
     if (url.origin !== api) throw Error("Invalid JAMAN_API_ORIGIN");
     url.protocol = "https:";
     endpoint("JAMAN_API_ORIGIN", url.origin, true);
-  } else endpoint("JAMAN_API_ORIGIN", api, true);
-  if (secure !== undefined) endpoint("JAMAN_SECURE_API_ORIGIN", secure, true);
+  } else if (api !== defaults.api) endpoint("JAMAN_API_ORIGIN", api, true);
+  if (secure !== undefined && secure !== defaults.api) endpoint("JAMAN_SECURE_API_ORIGIN", secure, true);
   const issuer = endpoint("NEXT_PUBLIC_OIDC_AUTHORITY", env.NEXT_PUBLIC_OIDC_AUTHORITY, false);
   const apps = ["admin", "host", "guest"].map((role) => {
     const prefix = "JAMAN_WEB_" + role.toUpperCase();
