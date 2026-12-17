@@ -9,6 +9,43 @@ public static class StayEndpoints
 {
     public static void MapPublicContent(this RouteGroupBuilder api)
     {
+        var catalog = api.MapGroup("/catalog");
+        catalog.AddEndpointFilter(async (ctx, next) =>
+        {
+            ctx.HttpContext.Response.Headers.CacheControl = "no-store";
+            try { return await next(ctx); }
+            catch (RequestError e) { return Results.Json(new {message=e.Message}, statusCode:e.Code); }
+        });
+        catalog.MapGet("", (JamanDbContext db, WorkspaceHandler clock, CancellationToken ct) =>
+            db.PublicCatalog(clock.Today, ct));
+        catalog.MapGet("/stay-calendar", (Guid stayId, DateOnly start, int guests, JamanDbContext db, CancellationToken ct) =>
+            db.PublicCalendar(stayId, start, guests, ct));
+        catalog.MapGet("/unavailable", (DateOnly arrival, DateOnly departure, int guests, JamanDbContext db, CancellationToken ct) =>
+            db.PublicUnavailable(arrival, departure, guests, ct));
+        catalog.MapGet("/listing-photo", (Guid stayId, int index, JamanDbContext db, CancellationToken ct) =>
+            db.Photo(new Actor("", "", "guest"), stayId, index, ct));
+        catalog.MapGet("/conditions", (Guid stayId, DateOnly? arrival, GuestConditionsHandler service, CancellationToken ct) =>
+            service.Handle(new Actor("", "", "guest"), new(stayId, null, arrival), ct));
+        catalog.MapGet("/estimate", async (Guid stayId, DateOnly arrival, DateOnly departure, int guests,
+            JamanDbContext db, WorkspaceHandler clock, CancellationToken ct) =>
+        {
+            var stay = await db.GuestListing(stayId,ct) ?? throw new RequestError("اقامتگاه پیدا نشد",404);
+            if (arrival < clock.Today || departure > clock.Today.AddYears(2) ||
+                departure.DayNumber - arrival.DayNumber is < 1 or > 90 || guests < 1 || guests > stay.Capacity)
+                throw new RequestError("تاریخ یا ظرفیت معتبر نیست");
+            if (await db.Nights.AnyAsync(n => n.StayId == stayId && n.Night >= arrival && n.Night < departure,ct) ||
+                await db.Set<Jaman.Domain.NightLimit>().AnyAsync(n => n.StayId == stayId && n.Night >= arrival &&
+                    n.Night < departure && (n.BlockReason != null || n.Capacity < guests),ct))
+                throw new RequestError("این بازه در دسترس نیست",409);
+            var rates = await db.Prices(stayId,arrival,departure,ct);
+            var charges = Enumerable.Range(0,departure.DayNumber-arrival.DayNumber).Select(i => {
+                var night = arrival.AddDays(i);
+                var (rateIrr,source) = StayCommands.Nightly(stay,night,rates.days,rates.seasons);
+                return new { night, rateIrr, source };
+            }).ToArray();
+            var totalIrr = charges.Sum(n => n.rateIrr);
+            return new { charges, totalIrr, grossIrr=totalIrr, discountIrr=0, guestFeeIrr=0, taxIrr=0 };
+        });
         api.MapGet("/blog",async (HttpContext h,string? kind,string? slug,BlogHandler s,CancellationToken ct)=>{
             h.Response.Headers.CacheControl="no-store";
             try {return Results.Ok(await s.Public(kind,slug,ct));}

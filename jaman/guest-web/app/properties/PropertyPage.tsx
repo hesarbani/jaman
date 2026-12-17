@@ -235,11 +235,11 @@ export default function PropertyPage(p: Options) {
             </a>
           </div>
           <div className="pd-row">
-            <GuestMenu current="/search" destination={p.destination} logout={p.logout} refresh={p.refresh} />
-            <a href="/account/profile">حساب کاربری</a>
+            <GuestMenu current="/search" destination={p.destination} logout={data.me.id?p.logout:undefined} refresh={p.refresh} />
+            {data.me.id ? <><a href="/account/profile">حساب کاربری</a>
             <a className="pd-black" href="/account/bookings">
               سفرهای من
-            </a>
+            </a></> : <a className="pd-black" href={"/auth/login?returnTo="+encodeURIComponent(location.pathname+location.search)}>ورود یا ثبت‌نام</a>}
           </div>
         </div>
       </header>
@@ -401,14 +401,14 @@ export default function PropertyPage(p: Options) {
               <h2>
                 <Star /> امتیاز کلی اقامتگاه {s.reviewCount ? fa(s.rating ?? 0) + " از ۵" : ""}
               </h2>
-              <ReviewPanel data={data} read={read} run={run} stay={s} />
+              {data.me.id ? <ReviewPanel data={data} read={read} run={run} stay={s} /> : <StayRating stay={s}/>}
             </section>
             <section className="pd-section" id="host">
               <h2>
                 <span className="pd-avatar">{host[0]}</span>
                 {host}
               </h2>
-              <p>میزبان {fa(own.length + 1)} اقامتگاه در جامان</p>
+              {s.owner && <><p>میزبان {fa(own.length + 1)} اقامتگاه در جامان</p>
               <details>
                 <summary>مشاهده پروفایل میزبان</summary>
                 {[s, ...own].map((x) => (
@@ -417,7 +417,7 @@ export default function PropertyPage(p: Options) {
                     <StayRating stay={x} />
                   </a>
                 ))}
-              </details>
+              </details></>}
             </section>
           </article>
           <div role="complementary" aria-label="درخواست رزرو" id="guests" className="pd-side">

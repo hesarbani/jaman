@@ -8,9 +8,18 @@ const assert = require("node:assert/strict");
 
 (async () => {
   let outage = false;
+  const stay = {id:"11111111-1111-4111-8111-111111111111",title:"ویلای ساحلی",city:"رامسر",
+    status:"published",kind:"ویلا",description:"نزدیک دریا",capacity:4,rateIrr:12000000,version:"abc",amenityIds:[]};
   const api = http.createServer((req, res) => {
     const blog = req.url === "/api/v1/blog";
     res.setHeader("Content-Type", "application/json");
+    if(req.url==="/api/v1/catalog")return res.end(JSON.stringify({today:"2027-01-01",stays:[stay],amenities:[],
+      dailyRates:[{stayId:stay.id,night:"2027-01-03",rateIrr:15000000}],seasonRates:[]}));
+    if(req.url.startsWith("/api/v1/catalog/stay-calendar?"))return res.end('["2027-01-02"]');
+    if(req.url.startsWith("/api/v1/catalog/conditions?"))return res.end('{"state":"listing","policy":null}');
+    if(req.url.startsWith("/api/v1/catalog/estimate?"))return res.end(JSON.stringify({
+      grossIrr:15000000,totalIrr:15000000,discountIrr:0,guestFeeIrr:0,taxIrr:0,
+      charges:[{night:"2027-01-03",rateIrr:15000000,source:"daily"}]}));
     if (blog && outage) res.statusCode = 503;
     res.end(JSON.stringify(blog ? {categories:[],rows:[]} : req.url === "/api/v1/mode"
       ? {demo:false,publicOnly:true} : []));
@@ -47,7 +56,20 @@ const assert = require("node:assert/strict");
         assert.equal((await fetch(base+"/internal/api/v1/workspace")).status,403);
         await page.goto(base + (role==="admin" ? "/admin/login" : "/"));
         if (role==="guest") {
-          await page.getByText("هنوز مقاله‌ای منتشر نشده است.").waitFor();
+          await page.getByText(stay.title).first().waitFor();
+          await page.getByText("مشاهده و رزرو").first().click();
+          await page.locator('[data-date="2027-01-03"]:enabled').first().waitFor({state:"attached"});
+          assert.ok(await page.locator('[data-date="2027-01-02"]').first().isDisabled());
+          await page.locator('[data-date="2027-01-03"]').first().click();
+          await page.locator('[data-date="2027-01-04"]').first().click();
+          await page.locator("button.pd-book:visible:enabled").first().click();
+          await page.waitForURL("**/auth/login?*");
+          const back = new URL(new URL(page.url()).searchParams.get("returnTo"),base);
+          assert.equal(back.pathname,"/checkout/"+stay.id);
+          assert.equal(back.searchParams.get("arrival"),"2027-01-03");
+          assert.equal(back.searchParams.get("departure"),"2027-01-04");
+          assert.equal(back.searchParams.get("guests"),"1");
+          await page.getByText(/ورود و ثبت رزرو هنوز فعال/).waitFor();
           await page.goto(base+"/blog");
           await page.getByText("هنوز مقاله‌ای منتشر نشده است.").waitFor();
           outage = true;

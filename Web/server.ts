@@ -13,8 +13,10 @@ export function portalApi(role: Role) {
     const defaults = process.env.NODE_ENV === "production" ? productionOrigins : undefined;
     const origin = process.env.JAMAN_PORTAL_ORIGIN ?? defaults?.[role];
     const path = request.nextUrl.pathname;
+    const catalog = role === "guest" && request.method === "GET" &&
+      /^\/internal\/api\/v1\/catalog(\/(stay-calendar|unavailable|listing-photo|conditions|estimate))?$/.test(path);
     const publicRead = request.method === "GET" &&
-      (path === "/internal/api/v1/mode" || path === "/internal/api/v1/content");
+      (catalog || path === "/internal/api/v1/mode" || path === "/internal/api/v1/content");
     const configured = process.env.JAMAN_API_ORIGIN ?? defaults?.api;
     if (!origin?.startsWith("https://")) return empty(503);
     try {
@@ -86,7 +88,7 @@ export function portalApi(role: Role) {
     const signup = session && role==="host" && request.nextUrl.searchParams.get("register")==="host";
     const route = session ? signup ? "auth/host-register" : "workspace" : path.slice("/internal/api/v1/".length);
     if (
-      !session &&
+      !session && !catalog && !(role==="guest" && route==="stay-calendar" && request.method==="GET" && path==="/internal/api/v1/stay-calendar") &&
       (!path.startsWith("/internal/api/v1/") ||
         !/^(mode|workspace|auth\/check|auth\/otp\/(request|verify)|appeals|chats(\/[\da-f-]{36}(\/read)?)?|guest\/(profile|verification|conditions|costs|price-alerts|loyalty|trip-planner|settings)|host\/competitors|host\/checkin|host\/team(\/work)?|host\/wallet|host\/payouts(\/(cancel|[\da-f-]{36}))?|admin\/financial-reports(\/export)?|admin\/reconciliation(\/(preview|export|[\da-f-]{36}))?|admin\/(refunds|payouts)(\/(export|[\da-f-]{36}))?|admin\/commissions(\/(preview|export))?|admin\/wallets(\/(requests|change|export|[\da-f-]{36}))?|admin\/payments(\/(review|export|[\da-f-]{36}))?|admin\/activity(\/export)?|admin\/fraud(\/[\da-f-]{36})?|admin\/sessions(\/revoke)?|reviews|host\/pricing(\/(preview|suggest|confirm))?|host\/calendar|host\/bank-accounts|host\/house-rules|host\/listings|listing-photo|host\/ownership|admin\/ownership|host\/profile|host\/verification|admin\/verification|admin\/ai|admin\/backup|admin\/monitoring|admin\/integrations|notifications|admin\/notifications|content|admin\/content|admin\/blog|disputes|admin\/disputes|admin\/campaigns|host\/campaigns|bookings\/quote|bookings\/[\da-f-]{36}\/payments(\/verify)?|admin\/reviews|admin\/amenities|admin\/locations|admin\/roles|admin\/accounts|admin\/users\/[a-zA-Z0-9_-]{1,80}(\/(history|status))?|admin\/hosts(\/[a-zA-Z0-9_-]{1,80}\/(history|status))?|unavailable|favorites\/[\da-f-]{36}|(tickets|stays|bookings)(\/[\da-f-]{36}(\/(review|rate))?)?)$/.test(
           route,
@@ -165,7 +167,7 @@ export function portalApi(role: Role) {
       if (role !== "admin" || request.method !== expected) return empty(404);
     }
     if(route==="content" && request.method!=="GET")return empty(404);
-    if (!token && !otp && route !== "mode" && route !== "content") return empty(401);
+    if (!token && !otp && !publicRead) return empty(401);
     const h = new Headers();
     if (api.startsWith("https://") || localApi) {
       if (token && !otp) h.set("Authorization", "Bearer " + token);

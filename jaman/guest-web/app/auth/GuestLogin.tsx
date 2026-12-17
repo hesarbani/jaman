@@ -37,6 +37,15 @@ function destination(path: string | null) {
 }
 const clock = (s: number) => [Math.floor(s / 60), s % 60].map((n) => fa(n).padStart(2, "۰")).join(":");
 export default function GuestLogin({ verify }: { verify: boolean }) {
+  const [access, setAccess] = useState(production ? "checking" : "ready");
+  useEffect(() => {
+    if (!production) return;
+    let active = true;
+    client(api, "")<{publicOnly?: boolean}>("mode").then(mode => {
+      if (active) setAccess(mode.publicOnly ? "public" : location.protocol === "https:" ? "ready" : "https");
+    }).catch(() => { if (active) setAccess("offline"); });
+    return () => {active=false};
+  }, []);
   const [phone, setPhone] = useState(""),
     [code, setCode] = useState(""),
     [pending, setPending] = useState<Pending>();
@@ -145,7 +154,14 @@ export default function GuestLogin({ verify }: { verify: boolean }) {
           </a>
           <span>رزرو اقامتگاه در سراسر ایران</span>
         </div>
-        <form
+        {access !== "ready" ? <form onSubmit={e=>e.preventDefault()}>
+          <h1>ورود یا ثبت‌نام مسافر</h1>
+          <p role="status">{access==="checking" ? "در حال بررسی ورود…" : access==="public"
+            ? "در حال حاضر فقط مشاهدهٔ اقامتگاه‌ها فعال است. ورود و ثبت رزرو هنوز فعال نشده‌اند."
+            : access==="https" ? "برای ورود به اتصال امن HTTPS نیاز است." : "بررسی سرویس ورود ممکن نشد."}</p>
+          {access==="https" && <a href={"https://"+location.host+location.pathname+location.search}>ادامه با اتصال امن</a>}
+          {access!=="checking" && <a href={back.current.replace("/checkout/","/properties/")}>بازگشت به سایت</a>}
+        </form> : <form
           onSubmit={(e) => {
             e.preventDefault();
             if (ready && !busy) void (verify ? submit() : send());
@@ -239,7 +255,7 @@ export default function GuestLogin({ verify }: { verify: boolean }) {
             )
           )}
           {error && <div role="alert">{error}</div>}
-        </form>
+        </form>}
       </article>
       <footer>
         <ShieldCheck />

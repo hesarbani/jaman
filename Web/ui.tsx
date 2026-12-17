@@ -125,8 +125,9 @@ export type Props = {
   refresh: () => void;
   demo: boolean;
 };
-export function Session({ role, children }: { role: Role; children: (p: Props) => ReactNode }) {
+export function Session({ role, children, browse }: { role: Role; children: (p: Props) => ReactNode; browse?: ReactNode }) {
   const [key, setKey] = useState(""),
+    [visitor, setVisitor] = useState(false),
     [publicOnly, setPublicOnly] = useState(false),
     [demo, setDemo] = useState(false),
     [busy, setBusy] = useState(false);
@@ -183,6 +184,10 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
       }
       const mode = await client(url, "")<{ demo: boolean; publicOnly?: boolean }>("mode");
       if (typeof mode.demo !== "boolean" || (mode.demo && !fixtures)) throw Error("سرویس ورود در دسترس نیست.");
+      if (role === "guest" && browse && (mode.publicOnly || (production && location.protocol !== "https:"))) {
+        setVisitor(true);
+        return;
+      }
       if (mode.publicOnly === true) {
         if (role === "admin") redirectAdmin();
         else setPublicOnly(true);
@@ -208,6 +213,7 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
         else redirectAdmin();
       } else if (fixtures && mode.demo && sessionStorage.getItem("demo-" + role) !== "out")
         await load(sessionStorage.getItem("demo-" + role) || role);
+      else if (role === "guest" && browse) setVisitor(true);
     } catch (e) {
       if (e instanceof SessionExpired && !production) {
         if (role === "guest") sessionStorage.removeItem("guest-otp-token");
@@ -282,6 +288,7 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
     };
   }, [data, key]);
   function logout() {
+    if (role === "guest" && browse) setVisitor(true);
     if (role === "guest") sessionStorage.removeItem("guest-otp-token");
     if (!production && key) {
       void client(url, key)("auth/logout", {}).catch(() => setError("خروج از سرور کامل نشد."));
@@ -323,7 +330,7 @@ export function Session({ role, children }: { role: Role; children: (p: Props) =
         } as React.CSSProperties
       }
     >
-      {publicOnly ? (
+      {visitor && browse ? browse : publicOnly ? (
         <main className="login">
           <section className="panel stack" role="status">
             <Mountain size={56} />

@@ -23,6 +23,10 @@ internal static class InstallationChecks
             builder.Services.AddDbContext<JamanDbContext>(o => o.UseSqlServer(LocalSql().ConnectionString)
                 .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
             builder.Services.AddSingleton(TimeProvider.System);
+            builder.Services.AddScoped<IStayStore>(sp => sp.GetRequiredService<JamanDbContext>());
+            builder.Services.AddScoped<WorkspaceHandler>();
+            builder.Services.AddScoped<GuestConditionsHandler>();
+            builder.Services.AddSingleton(new RequestPolicy(TimeSpan.FromDays(1)));
             builder.Services.AddScoped<IContentStore>(sp=>sp.GetRequiredService<JamanDbContext>());
             builder.Services.AddScoped<ContentHandler>();
             builder.Services.AddScoped<IBlogStore>(sp=>sp.GetRequiredService<JamanDbContext>());

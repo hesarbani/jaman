@@ -230,11 +230,13 @@ function Breakdown({
 }
 
 export function PricePanel({
+  preview = false,
   costs,
   arrival,
   departure,
   guests,
 }: {
+  preview?: boolean;
   costs: ReturnType<typeof useCosts>;
   arrival: string;
   departure: string;
@@ -244,7 +246,7 @@ export function PricePanel({
   if (!costs.enabled) return null;
   return (
     <section className="coupon-box">
-      <form
+      {preview ? <p>مبلغ اقامت پیش از اعمال کد تخفیف</p> : <form
         onSubmit={(e) => {
           e.preventDefault();
           if (code.trim()) recalculate(code);
@@ -265,7 +267,7 @@ export function PricePanel({
         <button type="submit" disabled={!code.trim()}>
           اعمال کد
         </button>
-      </form>
+      </form>}
       {(code || applied) && (
         <button type="button" className="cost-remove" onClick={() => recalculate("")}>
           <X />

@@ -13,7 +13,8 @@ import PropertyPage from "./properties/PropertyPage";
 import { useEffect, useState } from "react";
 import { Session, icons, Modal, Empty, Reservations, Support, type Props } from "../../../Web/ui";
 import {PricePanel,RecordedCosts,useCosts} from "../../../Web/GuestCosts";
-import { fa, results, date, money, shift, nights, type Stay } from "../../../Shared/stays";
+import { fa, results, date, money, shift, nights, quote, type Stay, type Workspace } from "../../../Shared/stays";
+import { client } from "../../../Web/session";
 import "./guest.css";
 import Comparison from "./compare/Comparison";
 import {useComparison,Tray} from "./compare/selection";
@@ -73,6 +74,7 @@ const glyph = [
 ];
 const paths = ["/", "/search", "/account/favorites", "/account/bookings", "/support", "/account/disputes", "/account/messages","/compare","/account/reviews","/account/price-alerts","/account/loyalty","/trip-planner"] as const;
 function Guest({ data,read, run, logout, demo, unavailable, refresh, section, params, step }: Props & Route) {
+  const visitor = !data.me.id;
   const tab = paths.indexOf(section);
   const blocks=usePublished(tab===0?"home":tab===1?"search":tab===4&&!params.ticketId?"support":"",read)
   const heroes=blocks.filter(b=>b.kind==="hero")
@@ -99,7 +101,7 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
   const [arrival, arrive] = useState(receipt?.arrival || day("arrival") || (tab===11?shift(data.today,7):"")),
     [departure, leave] = useState(receipt?.departure || day("departure") || (tab===11?shift(arrival,3):"")),
     [guests, count] = useState(
-      receipt?.guests || Math.max(1, Math.min(100, Math.trunc(Number(query.get("guests")) || data.travel?.guests || 2))),
+      receipt?.guests || Math.max(1, Math.min(100, Math.trunc(Number(query.get("guests")) || data.travel?.guests || 1))),
     );
   const [calendar, show] = useState("");
   const [attempt,tryAgain] = useState(0);
@@ -222,11 +224,15 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
     warning={error||(blockedStay?"این بازه در دسترس نیست":guests>stay.capacity?"تعداد مسافر بیش از ظرفیت است":"")}
     ready={!!bill&&duration>0&&duration<=90&&!checking&&!blockedStay&&!error&&guests<=stay.capacity}
     total={bill?.totalIrr}
-    book={()=>{if(costs.proceed())location.assign(destination("/checkout/"+stay.id))}}
+    book={()=>{
+      if(!costs.proceed()) return;
+      const checkout = destination("/checkout/"+stay.id);
+      location.assign(visitor ? loginUrl(checkout) : checkout);
+    }}
     price={<>
-      <PricePanel costs={costs} arrival={arrival} departure={departure} guests={guests}/>
-      {costs.enabled&&<ClubCode read={read} apply={costs.recalculate} amount={bill?.grossIrr}/>}
-      <WatchPrice key={JSON.stringify([stay.id,stay.version,arrival,departure,guests,bill?.totalIrr,bill?.discountCode])} stay={stay} arrival={arrival} departure={departure} guests={guests} total={bill?.totalIrr} code={bill?.discountCode} read={read}/>
+      <PricePanel preview={visitor} costs={costs} arrival={arrival} departure={departure} guests={guests}/>
+      {!visitor&&costs.enabled&&<ClubCode read={read} apply={costs.recalculate} amount={bill?.grossIrr}/>}
+      {!visitor&&<WatchPrice key={JSON.stringify([stay.id,stay.version,arrival,departure,guests,bill?.totalIrr,bill?.discountCode])} stay={stay} arrival={arrival} departure={departure} guests={guests} total={bill?.totalIrr} code={bill?.discountCode} read={read}/>}
     </>}
     conditions={<GuestConditions read={read} stay={stay} arrival={arrival>=data.today?arrival:undefined} total={bill?.totalIrr}/>}
   />;
@@ -235,7 +241,7 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
       <div className={tab === 0 ? "hero" : "plain"}>
         {hero?.image&&<img className="sc-background" src={"data:image/jpeg;base64,"+hero.image} alt={hero.alt||""}/>}
         <nav>
-          <GuestMenu current={section} destination={destination} logout={logout} refresh={refresh}/>
+          <GuestMenu current={section} destination={destination} logout={visitor?undefined:logout} refresh={refresh}/>
           <div className="links">
             {["صفحه اصلی", "اقامتگاه‌ها", "علاقه‌مندی‌ها", "سفرهای من", "راهنما و پشتیبانی"].map((l, i) => (
               <button key={l} className={tab === i ? "current" : ""} onClick={() => go(i)}>
@@ -245,6 +251,7 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
             <button onClick={()=>location.assign("/blog")}>مجله سفر</button>
           </div>
           <div className="row">
+            {visitor ? <a className="primary" href={loginUrl(location.pathname+location.search)}>ورود یا ثبت‌نام</a> : <>
             <button aria-label="گفتگو با میزبان" title="گفتگو با میزبان" onClick={()=>go(6)}><icons.MessageSquare/></button>
             <button aria-label="اعلان‌ها" onClick={() => location.assign("/account/notifications")}>
               <icons.Bell />{!!data.unreadNotifications&&<span className="notice-count">{fa(data.unreadNotifications)}</span>}
@@ -257,7 +264,7 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
               <icons.User />
               {data.me.name}
               {process.env.NODE_ENV === "development" && demo ? " · آزمایشی" : ""}
-            </button>}
+            </button>}</>}
           </div>
         </nav>
         {hero?<HeroCopy items={heroes} index={slide<heroes.length?slide:0} select={selectSlide}/>:!tab && (
@@ -327,7 +334,7 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
             {tab===9?<icons.Bell/>:tab===6?<icons.MessageSquare/>:tab === 5 ? <icons.TriangleAlert /> : <icons.Star />}
             {
               [
-                "پیشنهادهای ویژه اقامتگاه",
+                "همه اقامتگاه‌ها",
                 "نتایج جست‌وجو",
                 "علاقه‌مندی‌ها",
                 "سفرهای من",
@@ -398,7 +405,7 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
                     </div>
                     <div className="row">
                       <b>
-                        {money(s.rateIrr)} <small>هر شب</small>
+                        {duration > 0 ? <>{money(quote(data,s,arrival,departure))} <small>برای {fa(duration)} شب</small></> : <>{money(s.rateIrr)} <small>هر شب</small></>}
                       </b>
                       <button
                         className="primary"
@@ -406,7 +413,7 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
                           location.assign(destination("/properties/" + s.id));
                         }}
                       >
-                        رزرو اقامتگاه
+                        مشاهده و رزرو
                       </button>
                     </div>
                   </div>
@@ -414,7 +421,7 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
               ))}
             </div>
           ) : (
-            <Empty />
+            !tab && !data.stays.length ? <p role="status">هنوز اقامتگاهی منتشر نشده است.</p> : <Empty />
           ))}
         {(tab===3||(tab===4&&!params.ticketId))&&<button onClick={()=>go(5)}>ثبت و پیگیری اختلاف با مالک</button>}
         {tab===5&&<DisputePanel data={data} read={read} run={run} details={params.view==="details"}/>}
@@ -549,5 +556,53 @@ function Guest({ data,read, run, logout, demo, unavailable, refresh, section, pa
 
 type Route = { section: (typeof paths)[number]; params: Record<string, string>; step: number };
 export default function Portal(route: Route) {
-  return <Session role="guest">{(p) => <Guest key={p.data.me.id} {...p} {...route} />}</Session>;
+  const browse = !route.step && !route.params.receipt && ["/","/search","/compare","/account/favorites"].includes(route.section);
+  return <Session role="guest" browse={browse ? <Visitor {...route}/> : undefined}>{(p) => <Guest key={p.data.me.id} {...p} {...route} />}</Session>;
+}
+
+function loginUrl(path:string) {
+  return "/auth/login?returnTo=" + encodeURIComponent(path);
+}
+const publicGet = client(process.env.NODE_ENV === "production" ? "/internal" :
+  (process.env.NEXT_PUBLIC_JAMAN_API ?? "http://localhost:4000"), "");
+const publicRead: Props["read"] = (path, body) => {
+  if (path === "bookings/quote") {
+    const {stayId, arrival, departure, guests} = body as {stayId:string; arrival:string; departure:string; guests:number};
+    return publicGet("catalog/estimate?" + new URLSearchParams({stayId,arrival,departure,guests:String(guests)}));
+  }
+  if (path.startsWith("content?")) return publicGet(path);
+  return publicGet("catalog/" + path.replace(/^guest\/conditions\?/, "conditions?"));
+};
+function Visitor(route:Route) {
+  const [data,setData] = useState<Workspace>();
+  const [failed,fail] = useState(false);
+  useEffect(()=>{
+    let active=true;
+    publicGet<Pick<Workspace,"today"|"stays"|"dailyRates"|"seasonRates"|"amenities">>("catalog").then(c=>{
+      if(!active)return;
+      if(!Array.isArray(c?.stays))throw Error();
+      let favorites:string[]=[];
+      try {
+        const ids = JSON.parse(sessionStorage.getItem("jaman.visitor.favorites") || "[]");
+        if(Array.isArray(ids)) favorites=c.stays.filter(s=>ids.includes(s.id)).map(s=>s.id);
+      } catch {}
+      setData({...c,me:{id:"",name:"",role:"guest"},people:[],bookings:[],tickets:[],favorites,notifications:[]});
+    }).catch(()=>{if(active)fail(true)});
+    return ()=>{active=false};
+  },[]);
+  if (failed) return <main className="guest"><section className="catalog stack" role="alert">
+    دریافت فهرست اقامتگاه‌ها ممکن نشد.<button onClick={()=>location.reload()}>تلاش دوباره</button></section></main>;
+  if(!data)return <main className="guest" role="status">در حال دریافت اقامتگاه‌ها…</main>;
+  return <Guest {...route} data={data} read={publicRead} demo={false}
+    unavailable={(arrival,departure,guests=1)=>publicRead<string[]>("unavailable?"+new URLSearchParams({arrival,departure,guests:String(guests)}))}
+    refresh={()=>location.reload()} logout={()=>location.assign("/")}
+    run={async path=>{
+      const saved = /^favorites\/([\da-f-]+)\?saved=(true|false)$/i.exec(path);
+      if (!saved) return false;
+      const favorites = data.favorites.filter(id=>id!==saved[1]);
+      if(saved[2]==="true") favorites.push(saved[1]);
+      setData({...data,favorites});
+      try {sessionStorage.setItem("jaman.visitor.favorites",JSON.stringify(favorites))} catch {}
+      return true;
+    }}/>;
 }
