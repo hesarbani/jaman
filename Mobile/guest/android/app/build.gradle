@@ -43,8 +43,8 @@ android {
         manifestPlaceholders += [appAuthRedirectScheme: "dev.jaman.guest"]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv("JAMAN_BUILD_NUMBER") ?: "1").toInteger()
-        versionName (System.getenv("JAMAN_VERSION") ?: "1.0")
+        versionCode = (System.getenv("JAMAN_BUILD_NUMBER") ?: "1").toInteger()
+        versionName = System.getenv("JAMAN_VERSION") ?: "1.0"
     }
     buildTypes {
         release {
