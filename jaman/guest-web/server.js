@@ -6,12 +6,13 @@ process.env.PORT = process.env.HTTP_PLATFORM_PORT ?? process.env.PORT ?? "3000";
 if (!/^\d{1,5}$/.test(process.env.PORT) || +process.env.PORT < 1 || +process.env.PORT > 65535)
   throw new Error("Invalid PORT for guest-web");
 
-process.chdir(__dirname);
-// The IIS release includes Next's generated server inside its monorepo tree.
-if (require("node:fs").existsSync("jaman/guest-web/server.js")) {
-  require("./jaman/guest-web/server.js");
-} else {
-  const cli = require.resolve("next/dist/bin/next");
-  process.argv = [process.execPath, cli, "start", "-H", process.env.HOSTNAME, "-p", process.env.PORT];
-  require(cli);
+const path = require("node:path");
+const fs = require("node:fs");
+const root = fs.existsSync(path.join(__dirname, "next.config.ts"))
+  ? path.resolve(__dirname, "../../artifacts/iis-web/guest-web")
+  : __dirname;
+for (const file of ["next-standalone.cjs", ".next/BUILD_ID", "node_modules/next/package.json"]) {
+  if (!fs.existsSync(path.join(root, file)))
+    throw new Error("Missing " + file + ". Run npm run build --workspace=guest-web and copy all of artifacts/iis-web/guest-web to an empty site folder.");
 }
+require(path.join(root, "next-standalone.cjs"));

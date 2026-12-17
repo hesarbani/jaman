@@ -29,8 +29,12 @@ for(const role of ["admin","host","guest"]){
   const launcher = read(role+"-web/server.js");
   assert(launcher.includes('process.env.HTTP_PLATFORM_PORT ?? process.env.PORT ?? "'+port+'"'));
   assert(launcher.includes('process.env.HOSTNAME = "127.0.0.1"'));
-  const web=role+"-web/jaman/"+role+"-web/";
-  assert.match(read(web+"server.js"),/production/);
+  const web=role+"-web/";
+  assert.doesNotMatch(launcher,/next\/dist\/bin\/next/);
+  assert(!fs.existsSync(path.join(dir,web,"jaman")));
+  assert.match(read(web+"next-standalone.cjs"),/production/);
+  assert(read(web+".next/BUILD_ID").trim());
+  assert.equal(JSON.parse(read(web+"node_modules/next/package.json")).name,"next");
   assert(files.some(f=>f.replaceAll("\\","/").startsWith(web+".next/static/")&&f.endsWith(".js")));
 }
 console.log("PASS package contents and public login checks");

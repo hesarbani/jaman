@@ -22,19 +22,27 @@ function packagePortal(role, destination = output, { build = true, env = process
   fs.mkdirSync(destination, { recursive: true });
   const target = path.join(destination, name);
   const staging = fs.mkdtempSync(path.join(destination, "." + name + "-"));
-  const app = path.join(staging, "jaman", name);
+  const app = path.join(standalone, "jaman", name);
   const copy = (from, to) => fs.cpSync(from, to, {
     recursive: true, dereference: true, filter: f => !/^\.env(?:\.|$)/i.test(path.basename(f)),
   });
-  copy(standalone, staging);
-  copy(path.join(next, "static"), path.join(app, ".next", "static"));
-  if (fs.existsSync(path.join(cwd, "public"))) copy(path.join(cwd, "public"), path.join(app, "public"));
+  // Keep the generated Next entry beside .next, with its own __dirname at the IIS root.
+  for (const entry of fs.readdirSync(standalone)) {
+    if (entry !== "jaman" && entry !== "package.json")
+      copy(path.join(standalone, entry), path.join(staging, entry));
+  }
+  copy(app, staging);
+  fs.renameSync(path.join(staging, "server.js"), path.join(staging, "next-standalone.cjs"));
+  copy(path.join(next, "static"), path.join(staging, ".next", "static"));
+  if (fs.existsSync(path.join(cwd, "public"))) copy(path.join(cwd, "public"), path.join(staging, "public"));
   for (const file of ["web.config", "server.js"])
     fs.copyFileSync(path.join(cwd, file), path.join(staging, file));
-  fs.accessSync(path.join(app, "server.js"));
+  for (const file of ["node_modules/next/package.json", ".next/BUILD_ID", "next-standalone.cjs"])
+    fs.accessSync(path.join(staging, file));
   if (fs.existsSync(target)) {
     if (destination !== output || fs.lstatSync(target).isSymbolicLink() ||
-        !fs.existsSync(path.join(target, "jaman", name, ".next", "BUILD_ID")))
+        !(fs.existsSync(path.join(target, "jaman", name, ".next", "BUILD_ID")) ||
+          (fs.existsSync(path.join(target, "next-standalone.cjs")) && fs.existsSync(path.join(target, ".next", "BUILD_ID")))))
       throw Error("Unexpected output directory: " + target);
     // Replace generated output as a whole so removed chunks never survive a rebuild.
     const previous = staging + "-previous";
