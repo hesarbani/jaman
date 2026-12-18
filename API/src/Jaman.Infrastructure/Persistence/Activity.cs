@@ -10,7 +10,7 @@ public sealed partial class JamanDbContext : IActivityStore
     public string? AuditRequest {get;set;}
     public Guid? AuditSession {get;set;}
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,CancellationToken cancellationToken=default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,CancellationToken cancellationToken=default)
     {
         foreach(var entry in ChangeTracker.Entries<AuditEntry>())
         {
@@ -23,7 +23,8 @@ public sealed partial class JamanDbContext : IActivityStore
             x.RequestId=AuditRequest;
             x.StatusCode??=x.Action=="session.logout"?204:200;
         }
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess,cancellationToken);
+        if (sms != null) await CaptureMessages(sms,cancellationToken);
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess,cancellationToken);
     }
 
     public async Task LogExport(AuditEntry item,CancellationToken ct)

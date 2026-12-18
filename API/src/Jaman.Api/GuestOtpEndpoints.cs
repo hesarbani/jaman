@@ -7,7 +7,7 @@ using Jaman.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
-public sealed class GuestSms(IConfiguration config, IHttpClientFactory clients, OtpOptions options) : IGuestSms
+public sealed class GuestSms(IConfiguration config, IHttpClientFactory clients, OtpOptions options, SmsService? service = null) : IGuestSms
 {
     internal static bool IsKavenegar(IConfiguration settings) =>
         string.Equals(settings["Otp:Provider"], "Kavenegar", StringComparison.OrdinalIgnoreCase);
@@ -17,22 +17,25 @@ public sealed class GuestSms(IConfiguration config, IHttpClientFactory clients, 
         if (settings["Otp:ApiKey"] is not { Length: > 0 } key ||
             !key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
             throw new InvalidOperationException("Configure Kavenegar Otp:ApiKey.");
-        if ((settings["Otp:Template"] ?? "VerificationSms") is not { Length: > 0 } template ||
+        if ((settings["Otp:Template"] ?? "jamanVerificationSms") is not { Length: > 0 } template ||
             template.Any(c => char.IsControl(c) || char.IsWhiteSpace(c)))
             throw new InvalidOperationException("Configure Kavenegar Otp:Template.");
-        return (key, template);
+        return (key, template == "VerificationSms" ? "jamanVerificationSms" : template);
     }
 
-    private async Task Lookup(string phone, string code, CancellationToken ct)
+    internal static async Task Lookup(IHttpClientFactory clients, string key, string template,
+        string phone, string code, CancellationToken ct, string? second=null, string? third=null)
     {
-        var (key, template) = ValidateLookup(config);
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        var fields = new Dictionary<string, string>
         {
             ["receptor"] = phone.StartsWith("+98", StringComparison.Ordinal) ? "0" + phone[3..] : phone,
             ["template"] = template,
             ["token"] = code,
             ["type"] = "sms"
-        });
+        };
+        if (second != null) fields["token2"] = second;
+        if (third != null) fields["token3"] = third;
+        using var form = new FormUrlEncodedContent(fields);
         using var client = clients.CreateClient("guest-sms");
         using var response = await client.PostAsync($"https://api.kavenegar.com/v1/{key}/verify/lookup.json", form, ct);
         response.EnsureSuccessStatusCode();
@@ -48,7 +51,9 @@ public sealed class GuestSms(IConfiguration config, IHttpClientFactory clients, 
         if (options.Demo) return;
         if (IsKavenegar(config))
         {
-            await Lookup(phone, code, ct);
+            var (lookupKey, template) = service == null || config.GetValue<bool>("Otp:LocalDelivery")
+                ? ValidateLookup(config) : await service.Login(ct);
+            await Lookup(clients, lookupKey, template, phone, code, ct);
             return;
         }
         if (!string.IsNullOrEmpty(config["Otp:Provider"])) throw new InvalidOperationException("Unknown Otp:Provider.");
@@ -68,19 +73,30 @@ public static class GuestOtpEndpoints
 {
     public static void AddGuestLogin(this WebApplicationBuilder builder,bool demo)
     {
+        var hashKey = builder.Configuration["Otp:HashKey"];
 #if DEBUG
         var test=builder.Environment.IsDevelopment() && (demo || builder.Configuration.GetValue<bool>("Otp:TestMode"));
+        if (demo && builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("Otp:LocalDelivery"))
+        {
+            if (!GuestSms.IsKavenegar(builder.Configuration) || builder.Configuration.GetValue<bool>("SqlDemo") ||
+                builder.Configuration.GetValue<bool>("Otp:TestMode") ||
+                EnrollmentHandler.Mobile(builder.Configuration["Otp:LocalRecipient"]) is not { } recipient)
+                throw new InvalidOperationException("Local delivery requires isolated development mode and a recipient.");
+            GuestSms.ValidateLookup(builder.Configuration);
+            builder.Services.AddSingleton(new LocalRecipient(recipient));
+            hashKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            test = false;
+        }
 #else
         const bool test=false;
 #endif
-        builder.Services.AddSingleton(new OtpOptions(test,test ? Convert.ToHexString(RandomNumberGenerator.GetBytes(32)) :
-            builder.Configuration["Otp:HashKey"]));
+        builder.Services.AddSingleton(new OtpOptions(test,test ? Convert.ToHexString(RandomNumberGenerator.GetBytes(32)) : hashKey));
         builder.Services.AddHttpClient("guest-sms",c=>{
             c.Timeout=TimeSpan.FromSeconds(7);
             c.MaxResponseContentBufferSize=8192;
         // VerifyLookup includes the provider key in the URL.
         }).RemoveAllLoggers().ConfigurePrimaryHttpMessageHandler(()=>new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false});
-        builder.Services.AddSingleton<IGuestSms,GuestSms>();
+        builder.Services.AddScoped<IGuestSms,GuestSms>();
         builder.Services.AddScoped<IGuestLoginStore>(sp=>sp.GetRequiredService<JamanDbContext>());
         builder.Services.AddScoped<GuestLogin>();
     }
@@ -97,10 +113,28 @@ public static class GuestOtpEndpoints
             {return Results.Json(new {message="درخواست هم‌زمان است. کمی بعد دوباره تلاش کنید."},statusCode:409);}
         });
         panels?.Map(group);
+#if DEBUG
+        group.AddEndpointFilter(async (ctx,next) =>
+        {
+            var http = ctx.HttpContext;
+            if (http.RequestServices.GetService<LocalRecipient>() is { } local)
+            {
+                var phone = ctx.Arguments[0] switch { SendCode s => s.Phone, VerifyCode v => v.Phone, _ => null };
+                if (http.Request.Headers.Origin.ToString() != "http://127.0.0.1:3400" ||
+                    http.Request.Host.Value != "127.0.0.1:4400" ||
+                    EnrollmentHandler.Mobile(phone) != local.Phone)
+                    return Results.Json(new {message="فقط شمارهٔ تعیین‌شده برای تست محلی مجاز است."},statusCode:403);
+            }
+            return await next(ctx);
+        });
+#endif
         group.MapPost("/request",(SendCode input,GuestLogin handler,CancellationToken ct)=>handler.Request(input,ct))
             .RequireRateLimiting("guest-sms");
         group.MapPost("/verify",(VerifyCode input,GuestLogin handler,CancellationToken ct)=>handler.Verify(input,ct));
     }
+#if DEBUG
+    private sealed record LocalRecipient(string Phone);
+#endif
 
     public static async Task<Actor?> Resolve(HttpContext http,JamanDbContext db, PanelLogin? panels)
     {

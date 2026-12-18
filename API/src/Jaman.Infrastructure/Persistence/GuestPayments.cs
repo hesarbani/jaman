@@ -87,6 +87,7 @@ public sealed partial class JamanDbContext : IGuestPaymentStore
         void Notify(string user,string body)=>Add(new Notifications{UserId=user,Kind="booking.payment",Title="پرداخت رزرو",
             Body=body+" · "+b.Title,CreatedUtc=entry.CreatedUtc});
         Notify(b.Guest,review?"وجه دریافت شد و در انتظار بررسی مالی است":"پرداخت تأیید شد");
+        if (sms != null) pendingPayments.Add((b, owner, review));
         if(!review)Notify(owner,"پرداخت مسافر تأیید شد");
     }
 }

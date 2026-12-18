@@ -14,7 +14,7 @@ sealed class LookupChecks : HttpMessageHandler, IHttpClientFactory
         if (request.RequestUri?.AbsoluteUri != "https://api.kavenegar.com/v1/test-only/verify/lookup.json" ||
             request.Method != HttpMethod.Post || request.Headers.Authorization != null ||
             fields["receptor"] != "09120000000" || fields["token"] != "001234" ||
-            fields["template"] != "VerificationSms" || fields["type"] != "sms")
+            fields["template"] != "jamanVerificationSms" || fields["type"] != "sms")
             throw new Exception("Invalid VerifyLookup request");
         calls++;
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) };

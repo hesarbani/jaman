@@ -1,0 +1,15 @@
+.panel{background:white;border:1px solid #dfe9ed;border-radius:16px;padding:20px;min-width:0;color:#15394a;line-height:1.9}
+.panel fieldset{border:0;background:#f3f8f7;border-radius:12px;padding:14px;margin:12px 0;min-width:0}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.panel input:not([type=checkbox]),.panel select,.panel button{font:inherit;border:1px solid #ccdcdf;background:white;color:inherit;padding:6px 10px;border-radius:8px;max-width:100%}
+.panel input[dir=ltr]{width:265px}
+.panel input[type=checkbox]{width:17px;height:17px;accent-color:#007961;vertical-align:middle}
+.panel button{background:#00715d;color:white;cursor:pointer}
+.panel button:disabled{opacity:.55;cursor:default}
+.scroll{overflow:auto;max-height:62vh;margin-top:12px}
+.scroll table{width:100%;border-collapse:collapse;min-width:740px}
+.scroll th{position:sticky;top:0;background:#e8f4f2}
+.scroll th,.scroll td{text-align:right;padding:12px;border-bottom:1px solid #e8eded}
+.scroll td div{white-space:pre-line}
+.scroll td small,.panel a{color:#00715d}
+.scroll td:last-child{white-space:nowrap}

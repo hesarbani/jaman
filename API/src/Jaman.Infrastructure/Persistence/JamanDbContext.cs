@@ -5,14 +5,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Jaman.Infrastructure.Persistence;
 
-public sealed partial class JamanDbContext(DbContextOptions<JamanDbContext> options)
+public sealed partial class JamanDbContext(DbContextOptions<JamanDbContext> options, SmsCapture? smsCapture = null)
     : DbContext(options), IDraftWriter, IDraftReader
 {
+    private readonly SmsCapture? sms = smsCapture;
     public DbSet<PropertyDraft> PropertyDrafts => Set<PropertyDraft>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
         ConfigurePlatform(model);
+        model.Entity<SmsSettings>(b => {
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Revision).IsConcurrencyToken();
+        });
+        model.Entity<SmsJob>(b => {
+            b.Property(x => x.Status).HasMaxLength(20).IsConcurrencyToken();
+            b.HasIndex(x => new { x.Status, x.DueUtc });
+        });
         model.Entity<TripItinerary>(b=>{
             b.ToTable("TripItineraries",t=>t.HasCheckConstraint("CK_TripItinerary",
                 "[Guests] BETWEEN 1 AND 100 AND [Arrival]<[Departure] AND [PriceIrr]>0"));

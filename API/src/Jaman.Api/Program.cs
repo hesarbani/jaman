@@ -27,6 +27,10 @@ if (!local && origins.Any(o => !Uri.TryCreate(o, UriKind.Absolute, out var uri) 
     uri.Scheme != "https" || uri.GetLeftPart(UriPartial.Authority) != o || uri.UserInfo.Length != 0))
     throw new InvalidOperationException("WebOrigins must be exact HTTPS origins.");
 var demo = builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalDemo");
+#if DEBUG
+if (demo && builder.Configuration.GetValue<bool>("Otp:LocalDelivery"))
+    origins = ["http://127.0.0.1:3400"];
+#endif
 if (builder.Environment.IsProduction() && (builder.Configuration.GetValue<bool>("JamanLocalPublic") ||
     InstallationChecks.Enabled(builder.Configuration)))
 {
@@ -111,6 +115,16 @@ builder.Services.AddSingleton<IIntegrationProbe,IntegrationProbe>();
 builder.Services.AddSingleton<SystemMetrics>();
 builder.Services.AddSingleton<IAiGateway,AiGateway>();
 builder.Services.AddDataProtection();
+builder.Services.AddScoped<SmsService>();
+if (!demo && GuestSms.IsKavenegar(builder.Configuration))
+{
+    builder.Services.AddSingleton(sp => {
+        var payouts = sp.GetRequiredService<PayoutPolicy>();
+        return new SmsCapture(minutes, access.Accounts.Where(a=>a.Role=="admin").Select(a=>a.Id).ToArray(),
+            builder.Configuration.GetValue<long?>("Sms:LargePayoutIrr"),payouts.Enabled?payouts.DelayDays:null);
+    });
+    builder.Services.AddHostedService<SmsWorker>();
+}
 builder.AddGuestLogin(demo);
 builder.Services.AddSingleton<IHostVault,HostVault>();
 builder.Services.AddHttpClient("bank-match", c =>

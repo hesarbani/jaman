@@ -440,6 +440,15 @@ public static class StayEndpoints
         });
         secured.MapPut("/admin/monitoring",(HttpContext h,MonitorAck c,MonitoringHandler s,CancellationToken ct)=>
             s.Acknowledge(Who(h),c,ct));
+        secured.MapGet("/admin/sms",(HttpContext h,CancellationToken ct)=>{
+            h.Response.Headers.CacheControl="no-store";
+            return h.RequestServices.GetRequiredService<SmsService>().Read(Who(h),ct);
+        });
+        secured.MapPut("/admin/sms",(HttpContext h,SmsUpdate change,CancellationToken ct)=>{
+            RecentAuthentication(h);
+            h.Response.Headers.CacheControl="no-store";
+            return h.RequestServices.GetRequiredService<SmsService>().Save(Who(h),change,ct);
+        });
         secured.MapGet("/admin/integrations",(HttpContext h,string? service,string? mode,IntegrationHandler s,CancellationToken ct)=>
             s.Read(Who(h),mode??"sandbox",service,ct));
         secured.MapPut("/admin/integrations",(HttpContext h,IntegrationCommand c,IntegrationHandler s,CancellationToken ct)=>{

@@ -15,6 +15,7 @@ import AiPanel from "./admin/ai/AiPanel";
 import BackupPanel from "./admin/backup/BackupPanel";
 import MonitoringPanel from "./admin/monitoring/MonitoringPanel";
 import {Activity,DatabaseBackup,BrainCircuit,ContactRound} from "lucide-react";
+import SmsPanel from "./admin/integrations/SmsPanel";
 import IntegrationsPanel from "./admin/integrations/IntegrationsPanel";
 import {Cable} from "lucide-react";
 import BroadcastPanel from "./admin/notifications/BroadcastPanel";
@@ -441,7 +442,7 @@ function Admin({ data, read, run, logout, demo, refresh, section, params, step, 
           {tab === 31 && <AiPanel data={data} read={read}/>}
           {tab === 30 && <BackupPanel data={data} read={read}/>}
           {tab === 29 && <MonitoringPanel data={data} read={read} run={run}/>}
-          {tab === 28 && <IntegrationsPanel data={data} read={read} run={run} details={params.view==="details"}/>}
+          {tab === 28 && (params.view==="sms" ? <SmsPanel data={data} read={read} demo={demo}/> : <><a className="back-users" href="/admin/integrations/sms">مدیریت پیامک کاوه‌نگار و الگوها</a><IntegrationsPanel data={data} read={read} run={run} details={params.view==="details"}/></>)}
           {tab === 27 && <BroadcastPanel data={data} read={read} run={run} details={params.view==="details"}/>}
           {tab === 26 && <ContentPanel data={data} read={read} run={run} details={params.view==="details"}/>}
           {tab === 25 && <DisputePanel data={data} read={read} run={run} details={params.view==="details"}/>}
