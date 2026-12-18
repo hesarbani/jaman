@@ -17,10 +17,10 @@ public sealed class GuestSms(IConfiguration config, IHttpClientFactory clients, 
         if (settings["Otp:ApiKey"] is not { Length: > 0 } key ||
             !key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
             throw new InvalidOperationException("Configure Kavenegar Otp:ApiKey.");
-        if ((settings["Otp:Template"] ?? "jamanVerificationSms") is not { Length: > 0 } template ||
+        if ((settings["Otp:Template"] ?? SmsTemplate.LoginCode) is not { Length: > 0 } template ||
             template.Any(c => char.IsControl(c) || char.IsWhiteSpace(c)))
             throw new InvalidOperationException("Configure Kavenegar Otp:Template.");
-        return (key, template == "VerificationSms" ? "jamanVerificationSms" : template);
+        return (key, SmsTemplate.LoginName(template));
     }
 
     internal static async Task Lookup(IHttpClientFactory clients, string key, string template,

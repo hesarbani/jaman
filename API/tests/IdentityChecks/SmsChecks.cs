@@ -34,6 +34,12 @@ sealed class SmsChecks:HttpMessageHandler,IHttpClientFactory
         var ct=CancellationToken.None;
         try {await service.Save(admin with { Permissions=["integrations.read","integrations.manage"] },edit,ct);throw new Exception("rotation allowed");}
         catch(RequestError){}
+        if(names["VerificationSms"]!="VerificationSms" || names.Any(n=>n.Key!="VerificationSms" && n.Value!="jaman"+n.Key))
+            throw new Exception("Unexpected default template");
+        names["BookingRequest"]="BookingRequest";
+        try {await service.Save(admin,edit,ct);throw new Exception("unprefixed booking template allowed");}
+        catch(RequestError){}
+        names["BookingRequest"]="jamanBookingRequest";
         names["VerificationSms"]="jamanBookingRequest";
         try {await service.Save(admin,edit,ct);throw new Exception("duplicate allowed");}
         catch(RequestError){}
@@ -43,6 +49,18 @@ sealed class SmsChecks:HttpMessageHandler,IHttpClientFactory
             await service.Login(ct)!=("new-key","jamanNewLogin"))throw new Exception("key protection");
         try {await service.Save(admin,edit,ct);throw new Exception("revision ignored");}
         catch(RequestError){}
+        names["VerificationSms"]="VerificationSms";
+        edit.Revision=1;
+        edit.Key=null;
+        await service.Save(admin,edit,ct);
+        if(await service.Login(ct)!=("new-key","VerificationSms"))throw new Exception("OTP name reset");
+        var saved=await db.Set<SmsSettings>().SingleAsync(ct);
+        names["VerificationSms"]="jamanVerificationSms";
+        saved.Names=JsonSerializer.Serialize(names);
+        await db.SaveChangesAsync(ct);
+        if(await service.Login(ct)!=("new-key","VerificationSms") ||
+            JsonSerializer.Serialize(await service.Read(admin,ct)).Contains("jamanVerificationSms"))
+            throw new Exception("Legacy SQL login template");
         var stay=new Stay{Owner="host",Title="stay",Kind="villa",City="city",Description="description",RateIrr=100,Capacity=3,Status="published"};
         db.Add(stay);
         db.AddRange(new Users{Id="host",Enabled=true,DisplayName="host",PhoneNormalized="+989120000000"},

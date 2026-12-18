@@ -2,8 +2,10 @@
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path $PSScriptRoot
 $rows = Get-Content (Join-Path $root 'API/src/Jaman.Api/SmsTemplates.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$names = @($rows | ForEach-Object { "jaman$($_.Code)" })
-if (($names | Sort-Object -Unique).Count -ne $rows.Count -or ($names -cnotmatch '^jaman[A-Za-z0-9]+$')) { throw 'Duplicate or invalid name' }
+$names = @($rows | ForEach-Object {
+    if ($_.Code -ceq 'VerificationSms') { $_.Code } else { "jaman$($_.Code)" }
+})
+if (($names | Sort-Object -Unique).Count -ne $rows.Count -or ($names -cnotmatch '^(VerificationSms|jaman[A-Za-z0-9]+)$')) { throw 'Duplicate or invalid name' }
 $output = Join-Path $root 'artifacts/Jaman-SMS.xlsx'
 $temp = Join-Path $root ('artifacts/'+[guid]::NewGuid().ToString()+'.xlsx')
 $book = [IO.Compression.ZipFile]::Open($temp,'Create')
@@ -37,7 +39,7 @@ try {
     foreach($r in $rows){
         $i++
         $state = if($r.Code -eq 'VerificationSms'){'ورود هر سه پنل'}elseif($r.Live){'قابل فعال‌سازی'}else{'آماده ثبت، بدون ارسال'}
-        $data += New-JamanRow $i @("jaman$($r.Code)",$r.Audience,$r.Text,$r.Tokens,$state) (($i%2)*2) ([Math]::Max(95,22*($r.Text.Split([char]10).Length+1)))
+        $data += New-JamanRow $i @($names[$i-2],$r.Audience,$r.Text,$r.Tokens,$state) (($i%2)*2) ([Math]::Max(95,22*($r.Text.Split([char]10).Length+1)))
     }
     Write-JamanPart 'xl/worksheets/sheet1.xml' "<worksheet xmlns='$ns'><sheetViews><sheetView rightToLeft='1' workbookViewId='0'><pane ySplit='1' topLeftCell='A2' activePane='bottomLeft' state='frozen'/></sheetView></sheetViews><cols><col min='1' max='1' width='36' customWidth='1'/><col min='2' max='2' width='15' customWidth='1'/><col min='3' max='3' width='66' customWidth='1'/><col min='4' max='4' width='35' customWidth='1'/><col min='5' max='5' width='26' customWidth='1'/></cols><sheetData>$data</sheetData><autoFilter ref='A1:E$i'/></worksheet>"
 } finally { $book.Dispose() }

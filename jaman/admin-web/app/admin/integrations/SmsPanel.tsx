@@ -8,6 +8,7 @@ type Settings={revision:number;operatorId:string|null;hasOverride:boolean;canSub
   provider:boolean;emergency:boolean;items:Item[];updatedBy:string;totals:{status:string;count:number}[]};
 const states:Record<string,string>={pending:"در صف",processing:"در حال ارسال",accepted:"پذیرفته‌شده توسط سرویس",failed:"ناموفق",skipped:"ارسال‌نشده"};
 const login="VerificationSms";
+const defaultName=(code:string)=>code===login ? login : "jaman"+code;
 
 export default function SmsPanel({data,read,demo}:Pick<Props,"data"|"read"|"demo">){
   const [settings,set]=useState<Settings>(),[key,setKey]=useState(""),[reset,resetKey]=useState(false);
@@ -30,8 +31,10 @@ export default function SmsPanel({data,read,demo}:Pick<Props,"data"|"read"|"demo
   async function save(){
     const names=Object.fromEntries(s.items.map(i=>[i.code,i.name]));
     const all=Object.values(names);
-    if(all.some(n=>!/^jaman[A-Za-z0-9]{1,75}$/.test(n))||new Set(all.map(n=>n.toLowerCase())).size!==all.length)
-      return tell("نام‌ها باید یکتا باشند و پس از jaman فقط حروف انگلیسی و عدد داشته باشند.");
+    if(s.items.some(i=>!(i.code===login && i.name===login) && !/^jaman[A-Za-z0-9]{1,75}$/.test(i.name))||
+       new Set(all.map(n=>n.toLowerCase())).size!==all.length)
+      return tell("نام‌ها باید یکتا باشند و پس از jaman فقط حروف انگلیسی و عدد داشته باشند. فقط الگوی ورود می‌تواند نام VerificationSms داشته باشد.");
+    if(names[login]==="jamanVerificationSms")return tell("برای کد ورود از نام تأییدشدهٔ VerificationSms استفاده کنید.");
     if(!window.confirm("الگوی ورود تأیید شده است؟ کلید یا نام اشتباه می‌تواند ورود هر سه پنل را متوقف کند."))return;
     saving(true);tell("");
     try{
@@ -75,7 +78,7 @@ export default function SmsPanel({data,read,demo}:Pick<Props,"data"|"read"|"demo
       <table><thead><tr><th>مخاطب</th><th>نام الگو</th><th>متن و متغیرها</th><th>ارسال</th></tr></thead>
       <tbody>{items.map(i=><tr key={i.code}><td>{i.audience}</td><td>
         <input aria-label={i.code} dir="ltr" maxLength={80} disabled={locked} value={i.name} onChange={e=>edit(i,{name:e.target.value})}/>
-        {i.name!=="jaman"+i.code&&<button disabled={locked} onClick={()=>edit(i,{name:"jaman"+i.code})}>نام پیش‌فرض</button>}
+        {i.name!==defaultName(i.code)&&<button disabled={locked} onClick={()=>edit(i,{name:defaultName(i.code)})}>نام پیش‌فرض</button>}
       </td><td><div>{i.text}</div><small>{i.tokens}</small></td>
       <td>{!i.live?"آماده ثبت":i.code===login?"الزامی":<label><input type="checkbox" checked={i.enabled} disabled={locked||(i.code==="LargePayout"&&!s.largePayout&&!i.enabled)} onChange={e=>edit(i,{enabled:e.target.checked})}/> {i.enabled?"فعال":"غیرفعال"}</label>}</td></tr>)}</tbody></table>
       {!items.length&&<p>الگویی پیدا نشد.</p>}

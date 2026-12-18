@@ -58,7 +58,7 @@ $backend = New-JamanProcessInfo $dotnet ('"'+$apiDir+'\bin\Debug\net10.0\Jaman.A
 $config = @{
     ASPNETCORE_ENVIRONMENT='Development'; DOTNET_ENVIRONMENT='Development'; ASPNETCORE_URLS=$api
     LocalDemo='true'; SqlDemo='false'; JamanPanelConfig='false'; ConnectionStrings__Jaman='unused'
-    Otp__Provider='Kavenegar'; Otp__Template='jamanVerificationSms'; Otp__TestMode='false'; Otp__LocalDelivery='true'
+    Otp__Provider='Kavenegar'; Otp__Template='VerificationSms'; Otp__TestMode='false'; Otp__LocalDelivery='true'
 }
 foreach ($name in $config.Keys) { $backend.EnvironmentVariables[$name] = $config[$name] }
 $webProcess = $apiProcess = $secret = $null

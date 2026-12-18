@@ -9,7 +9,13 @@ using System.Text.RegularExpressions;
 
 public sealed record SmsTemplate(string Code,string Audience,string Text,string Tokens,bool Live)
 {
-    public string Name => "jaman"+Code;
+    public const string LoginCode = "VerificationSms";
+    public string Name => Code == LoginCode ? LoginCode : "jaman" + Code;
+
+    // Earlier IIS deployments stored the prefixed default in settings.json or SQL.
+    public static string LoginName(string name) => name == "jamanVerificationSms" ? LoginCode : name;
+    public bool Accepts(string name) => (Code == LoginCode && name == LoginCode) ||
+        Regex.IsMatch(name, @"\Ajaman[A-Za-z0-9]{1,75}\z");
     public static readonly SmsTemplate[] All = Load();
     static SmsTemplate[] Load()
     {
@@ -30,9 +36,14 @@ public sealed class SmsUpdate
 
 public sealed class SmsService(JamanDbContext db,IDataProtectionProvider protection,IConfiguration config,IHttpClientFactory clients,PayoutPolicy? payouts=null)
 {
-    const string LoginCode="VerificationSms";
+    const string LoginCode=SmsTemplate.LoginCode;
     readonly IDataProtector protector=protection.CreateProtector("Jaman.Sms.Kavenegar.v1");
-    static Dictionary<string,string> Names(SmsSettings s)=>JsonSerializer.Deserialize<Dictionary<string,string>>(s.Names)!;
+    static Dictionary<string,string> Names(SmsSettings s)
+    {
+        var names = JsonSerializer.Deserialize<Dictionary<string,string>>(s.Names)!;
+        if (names.TryGetValue(LoginCode, out var login)) names[LoginCode] = SmsTemplate.LoginName(login);
+        return names;
+    }
     static string[] Enabled(SmsSettings s)=>JsonSerializer.Deserialize<string[]>(s.Enabled)!;
     string Key(SmsSettings s)=>s.ProtectedKey==null || config.GetValue<bool>("Sms:UseServerCredentials")
         ? GuestSms.ValidateLookup(config).Key : protector.Unprotect(s.ProtectedKey);
@@ -58,7 +69,7 @@ public sealed class SmsService(JamanDbContext db,IDataProtectionProvider protect
         var names=Names(s);
         var enabled=Enabled(s);
         var provider=GuestSms.IsKavenegar(config);
-        var serverTemplate=provider?GuestSms.ValidateLookup(config).Template:"jamanVerificationSms";
+        var serverTemplate=provider?GuestSms.ValidateLookup(config).Template:LoginCode;
         var totals=await db.Set<SmsJob>().GroupBy(j=>j.Status).Select(g=>new {status=g.Key,count=g.Count()}).ToListAsync(ct);
         return new {s.Revision,s.OperatorId,s.UpdatedUtc,s.UpdatedBy,provider,totals,
             emergency=config.GetValue<bool>("Sms:UseServerCredentials"),serverTemplate,
@@ -78,7 +89,7 @@ public sealed class SmsService(JamanDbContext db,IDataProtectionProvider protect
         var s=await db.Set<SmsSettings>().SingleOrDefaultAsync(ct)??new SmsSettings();
         if(s.Revision!=change.Revision)throw new RequestError("تنظیمات تغییر کرده است. صفحه را تازه کنید.",409);
         if(change.Names==null || change.Enabled==null || change.Names.Count!=SmsTemplate.All.Length ||
-           SmsTemplate.All.Any(t=>!change.Names.TryGetValue(t.Code,out var name)||name==null||!Regex.IsMatch(name,@"\Ajaman[A-Za-z0-9]{1,75}\z")) ||
+           SmsTemplate.All.Any(t=>!change.Names.TryGetValue(t.Code,out var name)||name==null||!t.Accepts(name)) ||
            change.Names.Values.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=change.Names.Count ||
            change.Enabled.Any(code=>code==LoginCode||!SmsTemplate.All.Any(t=>t.Live&&t.Code==code)))
             throw new RequestError("نام یا وضعیت الگو معتبر نیست",400);
@@ -99,6 +110,7 @@ public sealed class SmsService(JamanDbContext db,IDataProtectionProvider protect
         s.UpdatedBy=a.Id;
         s.UpdatedUtc=DateTime.UtcNow;
         s.OperatorId=change.OperatorId;
+        change.Names[LoginCode]=SmsTemplate.LoginName(change.Names[LoginCode]);
         s.Names=JsonSerializer.Serialize(change.Names);
         s.Enabled=JsonSerializer.Serialize(change.Enabled.Distinct());
         db.Add(new AuditEntry(Guid.NewGuid(),a.Id,change.Key!=null||change.ResetKey?"sms.rotate":"sms.settings",Guid.Empty,s.UpdatedUtc,""){Revision=s.Revision});

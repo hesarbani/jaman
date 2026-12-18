@@ -14,7 +14,7 @@ sealed class LookupChecks : HttpMessageHandler, IHttpClientFactory
         if (request.RequestUri?.AbsoluteUri != "https://api.kavenegar.com/v1/test-only/verify/lookup.json" ||
             request.Method != HttpMethod.Post || request.Headers.Authorization != null ||
             fields["receptor"] != "09120000000" || fields["token"] != "001234" ||
-            fields["template"] != "jamanVerificationSms" || fields["type"] != "sms")
+            fields["template"] != "VerificationSms" || fields["type"] != "sms")
             throw new Exception("Invalid VerifyLookup request");
         calls++;
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) };
@@ -30,6 +30,10 @@ sealed class LookupChecks : HttpMessageHandler, IHttpClientFactory
         var sms = new GuestSms(config, handler, new OtpOptions(false, null));
         Task Send() => sms.Send("+989120000000", "001234", Guid.NewGuid(), CancellationToken.None);
         await Send();
+        config["Otp:Template"] = "jamanVerificationSms";
+        await Send();
+        config["Otp:Template"] = "VerificationSms";
+        await Send();
         foreach (var response in new[] {
             """{"return":{"status":401},"entries":[{}]}""",
             """{"return":{"status":200},"entries":[]}"""
@@ -40,7 +44,7 @@ sealed class LookupChecks : HttpMessageHandler, IHttpClientFactory
             catch (InvalidOperationException) { continue; }
             throw new Exception("Accepted rejected SMS");
         }
-        if (handler.calls != 3) throw new Exception("Unexpected SMS request count");
+        if (handler.calls != 5) throw new Exception("Unexpected SMS request count");
         Console.WriteLine("PASS: Kavenegar VerifyLookup with stub transport");
     }
 }

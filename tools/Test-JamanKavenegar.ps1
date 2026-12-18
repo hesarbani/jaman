@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $phone = (Read-Host 'Your own mobile number (09xxxxxxxxx)').Trim()
 if ($phone -cnotmatch '^09[0-9]{9}$') { throw 'Enter 11 English digits starting with 09.' }
-if (-not $PSCmdlet.ShouldProcess($phone, 'Send one real SMS using jamanVerificationSms')) { return }
+if (-not $PSCmdlet.ShouldProcess($phone, 'Send one real SMS using VerificationSms')) { return }
 if ((Read-Host 'One real SMS may be charged. Type SEND to continue') -cne 'SEND') { return }
 
 $handler = [Net.Http.HttpClientHandler]::new()
@@ -28,7 +28,7 @@ try {
     $code = ($value % 1000000).ToString('D6',[Globalization.CultureInfo]::InvariantCulture)
     $fields = [Collections.Generic.Dictionary[string,string]]::new()
     $fields.Add('receptor',$phone)
-    $fields.Add('template','jamanVerificationSms')
+    $fields.Add('template','VerificationSms')
     $fields.Add('token',$code)
     $fields.Add('type','sms')
     $form = [Net.Http.FormUrlEncodedContent]::new($fields)
