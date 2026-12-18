@@ -38,6 +38,8 @@ if (builder.Environment.IsProduction() && (builder.Configuration.GetValue<bool>(
     await InstallationChecks.Run(builder, connection);
     return;
 }
+if (builder.Environment.IsProduction())
+    connection = ProductionSettings.ResolveDatabase(builder.Configuration, connection);
 var access = new Access(builder, demo);
 builder.Services.AddProblemDetails();
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 65536);

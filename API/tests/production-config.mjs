@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {resolve} from "node:path";
 import {tmpdir} from "node:os";
-import {mkdtempSync} from "node:fs";
+import {mkdtempSync,readFileSync} from "node:fs";
 
 const cwd=mkdtempSync(resolve(tmpdir(),"jaman-startup-"));
 const clean=Object.fromEntries(Object.entries(process.env).filter(([name])=>
@@ -60,4 +60,15 @@ for (const name of ["JamanDemo","JamanCheck_01"])
 for (const flag of ["FinanceDemo","RefundDemo","PayoutDemo","ReconciliationDemo","ReviewDemo","CampaignDemo","DisputeDemo","SqlDemo"])
   reject({[flag]:"true"},/Test providers/);
 reject({JamanLocalPublic:"true"},/IISLocalPublic requires/);
-console.log("PASS: 36 invalid deployment configurations refused");
+const preset = JSON.parse(readFileSync("src/Jaman.Api/appsettings.Production.json","utf8")).ConnectionStrings.Jaman;
+const local = "Server=lpc:localhost;Database=Jaman;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
+const check = {JamanLocalSql:"true",HostVerification__HashKey:""};
+// Stop at the next validation step, before opening a database.
+reject({...check, ConnectionStrings__Jaman:preset},/HostVerification:HashKey/);
+reject({...check, ConnectionStrings__Jaman:local},process.platform==="win32"?/HostVerification:HashKey/:/encrypted SQL Server/);
+reject({...check, JamanLocalSql:"false", ConnectionStrings__Jaman:local},/encrypted SQL Server/);
+for (const connection of [local+"Failover Partner=other;",local+"Server=tcp:localhost;",
+  local+"Database=Other;",local+"Integrated Security=False;",local+"Encrypt=False;",
+  local.replace("lpc:localhost","localhost"),local.replace("lpc:localhost","db.example.com")])
+  reject({...check, ConnectionStrings__Jaman:connection},/encrypted SQL Server/);
+console.log("PASS: production configuration, encrypted local preset and network isolation");
