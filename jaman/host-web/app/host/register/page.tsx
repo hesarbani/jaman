@@ -2,23 +2,38 @@
 import { useEffect, useState } from "react";
 import { House, ShieldCheck, FileCheck2, ArrowLeft, Phone } from "lucide-react";
 import { client } from "../../../../../Shared/stays";
+import PanelLogin from "../../../../../Web/PanelLogin";
 import "../verification/verification.css";
 
 export default function HostRegister() {
   const [demo, mode] = useState<boolean | undefined>(
       process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1" ? undefined : false,
     ),
+    [panel, setPanel] = useState(false),
+    [signup, setSignup] = useState(false),
     [busy, lock] = useState(false),
     [error, fail] = useState("");
   const dev = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1";
-  const call = client(process.env.NEXT_PUBLIC_JAMAN_API ?? "http://localhost:4000", "");
+  const call = client(process.env.NODE_ENV === "production" ? "/internal" : process.env.NEXT_PUBLIC_JAMAN_API ?? "http://localhost:4000", "");
   useEffect(() => {
-    if (dev)
-      void call<{ demo: boolean }>("mode")
-        .then((x) => mode(x.demo))
+    mode(undefined);
+    void call<{ demo: boolean; panelOtp?: boolean; publicOnly?:boolean }>("mode")
+        .then((x) => {
+          if (x.publicOnly) return fail("ثبت‌نام در حالت نمایش عمومی در دسترس نیست.");
+          mode(dev && x.demo);
+          setPanel(x.panelOtp === true);
+        })
         .catch(() => fail("اتصال به سرور برقرار نشد."));
   }, []);
   async function begin() {
+    if (panel) {
+      if (process.env.NODE_ENV === "production" && location.protocol !== "https:") {
+        location.replace("https://" + location.hostname + "/host/register");
+        return;
+      }
+      setSignup(true);
+      return;
+    }
     lock(true);
     fail("");
     try {
@@ -50,7 +65,7 @@ export default function HostRegister() {
             <p>همه اقامتگاه‌ها، تقویم رزرو و درآمدتان را از یک حساب مدیریت کنید.</p>
           </div>
         </div>
-        <form
+        {signup ? <PanelLogin role="host" signup back="/host/verification" /> : <form
           className="stack"
           onSubmit={(e) => {
             e.preventDefault();
@@ -89,7 +104,7 @@ export default function HostRegister() {
           <a className="link" href="/">
             حساب دارم · ورود به پنل مالک
           </a>
-        </form>
+        </form>}
       </div>
     </main>
   );

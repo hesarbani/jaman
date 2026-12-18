@@ -8,7 +8,7 @@ const api = production ? "/internal" : (process.env.NEXT_PUBLIC_JAMAN_API ?? "ht
 const digits = (value: string) => value.replace(/[۰-۹٠-٩]/g, c => String(c.charCodeAt(0) % 16)).replace(/[\s()-]/g,"");
 type Ticket = { challenge: string; expiresIn: number; retryAfter: number; started: number };
 
-export default function PanelLogin({ role, back }: { role: "admin" | "host"; back: string }) {
+export default function PanelLogin({ role, back, signup = false }: { role: "admin" | "host"; back: string; signup?: boolean }) {
   const [phone, setPhone] = useState("");
   const [ticket, setTicket] = useState<Ticket>();
   const [code, setCode] = useState("");
@@ -24,7 +24,7 @@ export default function PanelLogin({ role, back }: { role: "admin" | "host"; bac
   const age = ticket ? Math.floor((now - ticket.started) / 1000) : 0;
   const wait = ticket ? Math.max(0, ticket.retryAfter - age) : 0;
   const expired = !!ticket && age >= ticket.expiresIn;
-  const path = production ? "auth/otp/" : "auth/otp/" + role + "/";
+  const path = (production ? "auth/otp/" : "auth/otp/" + role + "/") + (signup ? "signup/" : "");
   const inputStyle = { width:"100%", border:"1px solid #b6d2c9", borderRadius:12, padding:"12px 16px", marginTop:6, font:"inherit" };
   async function send() {
     if (busy || wait) return;
@@ -58,29 +58,30 @@ export default function PanelLogin({ role, back }: { role: "admin" | "host"; bac
   return <form className={role === "host" ? "panel stack" : undefined} onSubmit={submit}
     style={{ display:"grid", gap:14, textAlign:"right" }} aria-busy={busy}>
     <div className="access-emblem"><ShieldCheck size={34} /></div>
-    <h1>{role === "admin" ? "ورود به پنل مدیریت" : "ورود به پنل مالک"}</h1>
+    <h1>{signup ? "ثبت‌نام مالک" : role === "admin" ? "ورود به پنل مدیریت" : "ورود به پنل مالک"}</h1>
     {!ticket ? <>
-      <p>شماره همراه ثبت‌شده برای این پنل را وارد کنید.</p>
+      <p>{signup ? "شماره همراه خود را برای تأیید مالکیت شماره وارد کنید." : "شماره همراه ثبت‌شده برای این پنل را وارد کنید."}</p>
       <label>شماره همراه
         <input style={inputStyle} type="tel" dir="ltr" autoComplete="tel" placeholder="09xxxxxxxxx"
           pattern="09[0-9]{9}" required maxLength={11} value={phone} disabled={busy}
           onChange={e => setPhone(digits(e.target.value))} />
       </label>
     </> : <>
-      <p>اگر شمارهٔ <bdi>{phone}</bdi> برای این پنل ثبت شده باشد، کد ورود را دریافت می‌کنید.</p>
+      {signup ? <p>کد پیامک‌شده به <bdi>{phone}</bdi> را وارد کنید و یک رمز حداقل ۱۲ نویسه‌ای بسازید. اگر قبلاً ثبت‌نام کرده‌اید از صفحهٔ ورود استفاده کنید.</p> :
+        <p>اگر شمارهٔ <bdi>{phone}</bdi> برای این پنل ثبت شده باشد، کد ورود را دریافت می‌کنید.</p>}
       <label>کد شش‌رقمی پیامک
         <input style={inputStyle} dir="ltr" inputMode="numeric" autoComplete="one-time-code" value={code}
           onChange={e => setCode(digits(e.target.value))} pattern="[0-9]{6}" maxLength={6} required />
       </label>
-      <label>رمز عبور پنل
-        <input style={inputStyle} type="password" dir="auto" autoComplete="current-password" value={password}
+      <label>{signup ? "انتخاب رمز عبور" : "رمز عبور پنل"}
+        <input style={inputStyle} type="password" dir="auto" minLength={12} autoComplete={signup ? "new-password" : "current-password"} value={password}
           onChange={e => setPassword(e.target.value)} required maxLength={128} />
       </label>
       {expired && <p role="status">زمان اعتبار کد تمام شد. کد جدید بگیرید.</p>}
     </>}
     {error && <p role="alert" style={{color:"#ae270e"}}>{error}</p>}
     <button className={role === "admin" ? "access-submit" : "primary"} disabled={busy || expired}>
-      {busy ? "لطفاً صبر کنید…" : ticket ? "تأیید و ورود" : "دریافت کد ورود"}
+      {busy ? "لطفاً صبر کنید…" : ticket ? signup ? "ثبت‌نام و ادامهٔ احراز هویت" : "تأیید و ورود" : "دریافت کد ورود"}
     </button>
     {ticket && <div style={{display:"flex",justifyContent:"space-between"}}>
       <button type="button" disabled={busy || wait > 0} onClick={send}>
@@ -88,5 +89,6 @@ export default function PanelLogin({ role, back }: { role: "admin" | "host"; bac
       </button>
       <button type="button" disabled={busy} onClick={() => {setTicket(undefined);setError("");setPassword("");setCode("");}}>ویرایش شماره</button>
     </div>}
+    {role === "host" && <a href={signup ? "/" : "/host/register"}>{signup ? "ورود به حساب مالک" : "ثبت‌نام به‌عنوان مالک جدید"}</a>}
   </form>;
 }

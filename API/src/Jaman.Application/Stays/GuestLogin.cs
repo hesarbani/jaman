@@ -13,6 +13,8 @@ public record OtpOptions(bool Demo, string? Secret);
 public sealed record PanelProof(string Id, string Role, string Subject, Func<bool> VerifyPassword)
 {
     public const string Issuer = "urn:jaman:panel:sms";
+    public const string Registration = "host-signup";
+    public string? NewHostHash { get; init; }
 }
 public interface IGuestSms
 {
@@ -60,10 +62,11 @@ public sealed class GuestLogin(IGuestLoginStore store, IGuestSms sms, OtpOptions
     {
         var phone = Phone(input.Phone);
         if ((panel == null) != (binding == null)) throw new InvalidOperationException();
+        var challengeBinding = panel?.NewHostHash == null ? binding : PanelProof.Registration;
         var token = (panel == null ? Prefix : $"j{panel.Role}_{panel.Id}.") + Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var now = time.GetUtcNow().UtcDateTime;
         if (input.Code is not {Length:6} code || !code.All(char.IsAsciiDigit) ||
-            !await store.Redeem(phone,Hash(binding == null ? phone : binding + ":" + phone),input.Challenge,Hash($"{input.Challenge:N}:{code}"),
+            !await store.Redeem(phone,Hash(challengeBinding == null ? phone : challengeBinding + ":" + phone),input.Challenge,Hash($"{input.Challenge:N}:{code}"),
                 TokenHash(binding + token),now,ct,panel))
             throw new RequestError("کد معتبر نیست یا زمان آن تمام شده است. در صورت تداوم مشکل با پشتیبانی تماس بگیرید.",400);
         return new { token, expiresUtc = now.Add(SessionLifetime) };

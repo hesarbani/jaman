@@ -87,15 +87,16 @@ export function portalApi(role: Role) {
     if (session && request.method !== "POST") return empty(405);
     const signup = session && role==="host" && request.nextUrl.searchParams.get("register")==="host";
     const route = session ? signup ? "auth/host-register" : "workspace" : path.slice("/internal/api/v1/".length);
+    const hostSignup = role === "host" && /^\/internal\/api\/v1\/auth\/otp\/signup\/(request|verify)$/.test(path);
     if (
-      !session && !catalog && !(role==="guest" && route==="stay-calendar" && request.method==="GET" && path==="/internal/api/v1/stay-calendar") &&
+      !session && !hostSignup && !catalog && !(role==="guest" && route==="stay-calendar" && request.method==="GET" && path==="/internal/api/v1/stay-calendar") &&
       (!path.startsWith("/internal/api/v1/") ||
         !/^(mode|workspace|auth\/check|auth\/otp\/(request|verify)|appeals|chats(\/[\da-f-]{36}(\/read)?)?|guest\/(profile|verification|conditions|costs|price-alerts|loyalty|trip-planner|settings)|host\/competitors|host\/checkin|host\/team(\/work)?|host\/wallet|host\/payouts(\/(cancel|[\da-f-]{36}))?|admin\/financial-reports(\/export)?|admin\/reconciliation(\/(preview|export|[\da-f-]{36}))?|admin\/(refunds|payouts)(\/(export|[\da-f-]{36}))?|admin\/commissions(\/(preview|export))?|admin\/wallets(\/(requests|change|export|[\da-f-]{36}))?|admin\/payments(\/(review|export|[\da-f-]{36}))?|admin\/activity(\/export)?|admin\/fraud(\/[\da-f-]{36})?|admin\/sessions(\/revoke)?|reviews|host\/pricing(\/(preview|suggest|confirm))?|host\/calendar|host\/bank-accounts|host\/house-rules|host\/listings|listing-photo|host\/ownership|admin\/ownership|host\/profile|host\/verification|admin\/verification|admin\/ai|admin\/backup|admin\/monitoring|admin\/integrations|notifications|admin\/notifications|content|admin\/content|admin\/blog|disputes|admin\/disputes|admin\/campaigns|host\/campaigns|bookings\/quote|bookings\/[\da-f-]{36}\/payments(\/verify)?|admin\/reviews|admin\/amenities|admin\/locations|admin\/roles|admin\/accounts|admin\/users\/[a-zA-Z0-9_-]{1,80}(\/(history|status))?|admin\/hosts(\/[a-zA-Z0-9_-]{1,80}\/(history|status))?|unavailable|favorites\/[\da-f-]{36}|(tickets|stays|bookings)(\/[\da-f-]{36}(\/(review|rate))?)?)$/.test(
           route,
         ))
     )
       return empty(404);
-    const otp = route === "auth/otp/request" || route === "auth/otp/verify";
+    const otp = hostSignup || route === "auth/otp/request" || route === "auth/otp/verify";
     if (otp && (request.method !== "POST" || request.nextUrl.search)) return empty(404);
     if ((route === "guest/profile" || route === "guest/verification") && (role !== "guest" || !["GET","PUT"].includes(request.method))) return empty(404);
     if (route === "auth/check" && request.method !== "GET") return empty(404);
@@ -194,7 +195,7 @@ export function portalApi(role: Role) {
       });
       if (otp && upstream.ok) {
         const result = await upstream.json();
-        if (route === "auth/otp/request") {
+        if (route.endsWith("/request")) {
           if (result.demoCode) return empty(503);
           const { challenge, expiresIn, retryAfter } = result;
           return NextResponse.json({ challenge, expiresIn, retryAfter }, { headers });

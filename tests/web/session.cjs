@@ -316,6 +316,17 @@ const call = (path, method = "GET", extra = {}, body) =>
     assert(session.headers.get("set-cookie").includes("__Host-jaman-"+role+"="+token));
     assert.equal(await session.text(),"");
   }
+  for (const role of ["host","admin","guest"]) {
+    const handler = exportsObject.portalApi(role);
+    global.fetch = async url => {
+      assert(url.endsWith("/auth/otp/host/signup/request"));
+      return Response.json({challenge:"signup",expiresIn:120,retryAfter:60});
+    };
+    const result = await handler(new NextRequest(origin+"/internal/api/v1/auth/otp/signup/request", {
+      method:"POST", headers:{origin,"sec-fetch-site":"same-origin","content-length":"2"}, body:"{}"
+    }));
+    assert.equal(result.status,role === "host" ? 200 : 404);
+  }
   console.log("PASS portal session, cookie flags, origin, role, restricted paths, idempotency, logout");
 })().catch((err) => {
   console.error(err);

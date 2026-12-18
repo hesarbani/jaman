@@ -8,6 +8,7 @@ public sealed partial class JamanDbContext
     static void ConfigureEnrollment(ModelBuilder model)
     {
         model.Entity<HostEnrollment>(b=>{
+            b.Property(x=>x.PanelPasswordHash).HasMaxLength(64).IsUnicode(false);
             b.ToTable("HostEnrollments",t=>t.HasCheckConstraint("CK_HostEnrollment","[Revision]>=0"));
             b.HasKey(x=>x.UserId);
             b.HasOne<HostProfiles>().WithOne().HasForeignKey<HostEnrollment>(x=>x.UserId).OnDelete(DeleteBehavior.Restrict);

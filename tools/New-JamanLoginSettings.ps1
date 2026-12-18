@@ -42,7 +42,7 @@ $admin = $accounts[0].Id
 $settings = @{
     Accounts=$accounts
     PanelLogin=@{ Enabled=$true; Users=$users }
-    Management=@{ SuperAdmins=@($admin) }
+    Management=@{ SuperAdmins=@($admin); HostModerators=@($admin); AccountModerators=@($admin); AdminModerators=@($admin) }
     HostVerification=@{ HashKey=[Convert]::ToBase64String((New-JamanRandomBytes 32)) }
     Otp=@{ Provider='Kavenegar'; Template='VerificationSms'; ApiKey=$key; HashKey=[Convert]::ToBase64String((New-JamanRandomBytes 32)) }
 }

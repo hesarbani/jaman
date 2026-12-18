@@ -107,7 +107,7 @@ public static class GuestOtpEndpoints
         var auth=http.Request.Headers.Authorization.ToString();
         if (!auth.StartsWith("Bearer ",StringComparison.Ordinal)) return null;
         var token = auth[7..];
-        var panel = panels?.Session(token);
+        var panel = panels == null ? null : await panels.Session(token,db,http.RequestAborted);
         if (panel == null && (!token.StartsWith(GuestLogin.Prefix,StringComparison.Ordinal) ||
             token.Length != GuestLogin.Prefix.Length+64)) return null;
         var hash=panel?.Hash ?? GuestLogin.TokenHash(token);
@@ -116,13 +116,13 @@ public static class GuestOtpEndpoints
             join u in db.Set<Users>() on s.UserId equals u.Id
             where s.TokenHash==hash && s.RevokedUtc==null && s.ExpiresUtc>now &&
                 (u.TokensInvalidThroughUtc==null || s.StartedUtc>u.TokensInvalidThroughUtc)
-            select new { Session=s,u.DisplayName }).SingleOrDefaultAsync(http.RequestAborted);
+            select new { Session=s,u.DisplayName,u.CreatedUtc }).SingleOrDefaultAsync(http.RequestAborted);
         if(row==null)return null;
         http.Items["otpSession"]=row.Session;
         if (panel is { } session)
         {
             if (session.Account.Id != row.Session.UserId || row.Session.StartedUtc is not DateTime start) return null;
-            http.User = panels!.Principal(session.Account.Id,start);
+            http.User = PanelLogin.Principal(session.Phone,start, row.CreatedUtc == start);
             return new Actor(row.Session.UserId,row.DisplayName,session.Account.Role);
         }
         return new Actor(row.Session.UserId,row.DisplayName,"guest");

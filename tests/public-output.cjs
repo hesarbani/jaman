@@ -15,6 +15,17 @@ for(const f of files) {
 assert.match(read("database.sql"),/__EFMigrationsHistory/);
 assert.doesNotMatch(read("database.sql"),/JamanDemo|LocalDB|JamanCheck_|owner-demo-/i);
 assert.match(read("api/web.config"),/Jaman.Api.dll/);
+assert.match(read("api/web.config"),/name="JamanPanelConfig" value="true"/);
+assert.doesNotMatch(read("api/web.config"),/JamanLocalPublic/);
+const settings = JSON.parse(read("api/appsettings.Production.json"));
+assert.equal(settings.Finance.PayoutDelayDays,7);
+assert.equal(settings.Finance.PayoutApprovalEnabled,true);
+assert.equal(settings.Finance.RefundApprovalEnabled,true);
+assert.equal(settings.Finance.CommissionEnabled,true);
+assert.equal(settings.Campaigns.Enabled,true);
+assert.equal(settings.Loyalty.Enabled,true);
+assert(!settings.Otp && !settings.PanelLogin && !settings.Accounts && !settings.Payments.MerchantId);
+assert.match(read("database.sql"),/PanelPasswordHash/);
 const binary=fs.readFileSync(path.join(dir,"api/Jaman.Api.dll"));
 for(const name of ["کارشناس آزمایشی","سارا محمدی","IR850000000000000000001001","owner-demo-","jaman-demo-v3.db","/dev/drafts"]){
   assert(!binary.includes(Buffer.from(name,"utf16le")),name);

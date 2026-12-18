@@ -48,6 +48,8 @@ for (const os of ["ios", "android"]) {
 console.log("PASS mobile deployment, per-role settings, invalid endpoints, native build checks");
 
 const { portals } = require("../../tools/web-release.cjs");
+assert.deepEqual(portals({}).map(x => x.role), ["admin","host","guest"]);
+assert.throws(() => portals({JAMAN_WEB_ADMIN_CLIENT_ID:"partial"}));
 const portalsInput = {
   JAMAN_API_ORIGIN: input.JAMAN_API_ORIGIN,
   NEXT_PUBLIC_OIDC_AUTHORITY: input.JAMAN_MOBILE_ISSUER,

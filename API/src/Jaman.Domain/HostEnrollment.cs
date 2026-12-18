@@ -7,6 +7,8 @@ public sealed class HostEnrollment
     public int Revision {get;set;}
     public DateTime CreatedUtc {get;set;}
     public string? VerifiedNationalHash {get;set;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? PanelPasswordHash {get;set;}
 }
 
 public sealed class HostEvidence

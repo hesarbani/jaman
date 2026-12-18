@@ -12,10 +12,15 @@ function portals(env = process.env) {
     endpoint("JAMAN_API_ORIGIN", url.origin, true);
   } else if (api !== defaults.api) endpoint("JAMAN_API_ORIGIN", api, true);
   if (secure !== undefined && secure !== defaults.api) endpoint("JAMAN_SECURE_API_ORIGIN", secure, true);
-  const issuer = endpoint("NEXT_PUBLIC_OIDC_AUTHORITY", env.NEXT_PUBLIC_OIDC_AUTHORITY, false);
+  const oidc = !!env.NEXT_PUBLIC_OIDC_AUTHORITY || Object.keys(env).some(k => /^JAMAN_WEB_(ADMIN|HOST|GUEST)_(CLIENT_ID|SCOPES)$/.test(k));
+  const issuer = oidc ? endpoint("NEXT_PUBLIC_OIDC_AUTHORITY", env.NEXT_PUBLIC_OIDC_AUTHORITY, false) : undefined;
   const apps = ["admin", "host", "guest"].map((role) => {
     const prefix = "JAMAN_WEB_" + role.toUpperCase();
     const origin = endpoint(prefix + "_ORIGIN", env[prefix + "_ORIGIN"] ?? defaults[role], true);
+    if (!oidc) return {role, values: {
+      JAMAN_API_ORIGIN: api, ...(secure && {JAMAN_SECURE_API_ORIGIN: secure}),
+      JAMAN_PORTAL_ORIGIN: origin,
+    }};
     const client = env[prefix + "_CLIENT_ID"];
     const scope = env[prefix + "_SCOPES"]?.trim();
     if (!client || !/^[a-zA-Z0-9._:@-]{1,256}$/.test(client)) throw Error("Invalid " + prefix + "_CLIENT_ID");
@@ -32,7 +37,7 @@ function portals(env = process.env) {
       },
     };
   });
-  for (const key of ["JAMAN_PORTAL_ORIGIN", "NEXT_PUBLIC_OIDC_CLIENT_ID"])
+  for (const key of oidc ? ["JAMAN_PORTAL_ORIGIN", "NEXT_PUBLIC_OIDC_CLIENT_ID"] : ["JAMAN_PORTAL_ORIGIN"])
     if (new Set(apps.map((app) => app.values[key])).size !== apps.length)
       throw Error("Expected distinct " + key);
   return apps;

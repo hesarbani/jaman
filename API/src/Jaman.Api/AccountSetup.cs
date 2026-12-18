@@ -452,6 +452,9 @@ internal static class AccountSetup
                     ActorId TEXT REFERENCES Users(Id), Action TEXT NOT NULL, Reason TEXT NOT NULL, PublicReason TEXT,
                     AtUtc TEXT NOT NULL, UNIQUE(CaseId,Revision));
                 """);
+            var hostFields = await db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM pragma_table_info('HostEnrollments')").ToArrayAsync();
+            if (!hostFields.Contains("PanelPasswordHash"))
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE HostEnrollments ADD COLUMN PanelPasswordHash TEXT NULL");
             var auditFields = await db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM pragma_table_info('AuditEntry')").ToArrayAsync();
             foreach (var column in new[] {"ActorRole","ActorName","Target","RequestId","Revision","StatusCode","SessionId"})
             {

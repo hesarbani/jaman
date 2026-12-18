@@ -8,9 +8,11 @@ var builder = WebApplication.CreateBuilder(args);
 if (builder.Configuration.GetValue<bool>("JamanPanelConfig"))
 {
     if (!OperatingSystem.IsWindows() || builder.Configuration.GetValue<bool>("JamanLocalPublic"))
-        throw new InvalidOperationException("JamanPanelConfig requires the Windows IISFull profile.");
+        throw new InvalidOperationException("JamanPanelConfig requires Windows without JamanLocalPublic.");
     var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "JamanLogin", "settings.json");
     builder.Configuration.AddJsonFile(file, optional:false, reloadOnChange:false);
+    if (!builder.Configuration.GetValue<bool>("PanelLogin:Enabled"))
+        throw new InvalidOperationException("Enable PanelLogin in the server login settings.");
 }
 var connection = builder.Configuration.GetConnectionString("Jaman");
 if (string.IsNullOrWhiteSpace(connection))
@@ -70,11 +72,22 @@ if(builder.Configuration["Booking:CheckInTehran"] is {Length:>0} value)
 }
 builder.Services.AddSingleton(new RequestPolicy(TimeSpan.FromMinutes(minutes),checkIn));
 builder.Services.AddHostedService<ExpirationWorker>();
-builder.Services.AddSingleton(new HostModerators(demo ? ["admin","operator"] :
-    builder.Configuration.GetSection("Management:HostModerators").Get<string[]>() ?? []));
+string[] Moderators(string key)
+{
+    var section = builder.Configuration.GetSection("Management:" + key);
+    if (section.Exists() || builder.Configuration.GetSection("Management").GetChildren()
+        .Any(s=>s.Key.EndsWith("Moderators",StringComparison.OrdinalIgnoreCase)))
+        return section.Get<string[]>() ?? [];
+    // The initial panel installer stored just one explicitly provisioned super administrator.
+    var roots = builder.Configuration.GetSection("Management:SuperAdmins").Get<string[]>() ?? [];
+    return access.Panels != null && roots.Length == 1 &&
+        access.Accounts.Count(a => a.Role == "admin") == 1 &&
+        access.Accounts.Any(a => a.Id == roots[0] && a.Role == "admin") ? roots : [];
+}
+builder.Services.AddSingleton(new HostModerators(demo ? ["admin","operator"] : Moderators("HostModerators")));
 builder.Services.AddSingleton(new AccountModerators(
-    demo ? ["admin","operator"] : builder.Configuration.GetSection("Management:AccountModerators").Get<string[]>() ?? [],
-    demo ? ["admin"] : builder.Configuration.GetSection("Management:AdminModerators").Get<string[]>() ?? []));
+    demo ? ["admin","operator"] : Moderators("AccountModerators"),
+    demo ? ["admin"] : Moderators("AdminModerators")));
 builder.Services.AddSingleton(sp => new RolePolicy(
     demo ? ["admin"] : builder.Configuration.GetSection("Management:SuperAdmins").Get<string[]>() ?? [],
     access.Accounts.Where(a=>a.Role=="admin").Select(a=>a.Id).ToArray(),
@@ -185,6 +198,7 @@ if (origins.Length > 0) app.UseCors(o => o.WithOrigins(origins).WithMethods("GET
     .WithHeaders("Authorization", "Content-Type", "Idempotency-Key", "X-Jaman-Device", "X-Jaman-Demo", "X-Jaman-App"));
 access.Use(app);
 var api = app.MapGroup("/api/v1");
+app.MapGet("/", () => Results.Ok(new { status = "full", version = typeof(Access).Assembly.GetName().Version!.ToString(3) }));
 api.MapStayEndpoints(access, demo);
 api.MapGuestLogin(access.Panels);
 api.MapGet("/health/live", () => Results.Ok(new { status = "live" }));

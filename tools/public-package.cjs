@@ -13,9 +13,13 @@ function run(cmd,args,cwd=root,extra={}) {
 }
 const api=join(dest,"api");
 const sql=join(dest,"database.sql");
-run("dotnet",["publish","API/src/Jaman.Api","-c","Release","--no-restore","-p:PublishProfile=IISFull","-p:DebugType=None","-p:DebugSymbols=false","-o",api]);
+run("dotnet",["publish","API/src/Jaman.Api","-c","Release","--no-restore","-p:PublishProfile=IIS","-p:DebugType=None","-p:DebugSymbols=false","-o",api]);
 run("dotnet",["ef","migrations","script","--idempotent","--no-build","--project","src/Jaman.Infrastructure","--startup-project","src/Jaman.Api","--output",sql],join(root,"API"),{ASPNETCORE_ENVIRONMENT:"Development",DOTNET_ENVIRONMENT:"Development"});
 fs.copyFileSync(join(root,"Documentation","PUBLIC.md"),join(dest,"README.md"));
+fs.copyFileSync(join(root,"Documentation","PANEL-LOGIN.md"),join(dest,"PANEL-LOGIN.md"));
+fs.copyFileSync(join(root,"tools","New-JamanLoginSettings.ps1"),join(dest,"New-JamanLoginSettings.ps1"));
+for (const name of ["Jaman-Upgrade-v1.0.8.sql","Jaman-Runtime-v1.0.8.sql"])
+  fs.copyFileSync(join(output,name),join(dest,name));
 const { packagePortal } = require("./iis-web.cjs");
 for (const role of ["admin", "host", "guest"]) {
   packagePortal(role, dest, {build: !process.argv.includes("--built-web"), env});

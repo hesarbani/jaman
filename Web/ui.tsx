@@ -392,7 +392,7 @@ export function Session({ role, children, browse }: { role: Role; children: (p: 
               </>
             ) : (
               <>
-                <button className="primary">ورود</button>
+                {!(role === "guest" && panelOtp) && <button className="primary">ورود</button>}
                 <button type="button" onClick={start}>
                   اتصال مجدد
                 </button>

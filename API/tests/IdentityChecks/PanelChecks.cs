@@ -64,6 +64,8 @@ sealed class PanelChecks : IGuestSms
         app.MapGet("/me",async (HttpContext http,JamanDbContext store) =>
         {
             var actor = await GuestOtpEndpoints.Resolve(http,store,access.Panels);
+            if (HostIdentity.Phone(http)=="+989121234567")
+                return actor?.Role + (http.User.HasClaim("amr","mfa") ? "-mfa" : "-initial");
             return http.User.HasClaim("amr","mfa") && http.User.HasClaim(c=>c.Type=="auth_time") &&
                 HostIdentity.Phone(http)=="+989120000000" ? actor?.Role : "";
         });
@@ -90,6 +92,27 @@ sealed class PanelChecks : IGuestSms
             await db.Set<Sessions>().ExecuteUpdateAsync(s=>s.SetProperty(r=>r.RevokedUtc,DateTime.UtcNow));
             if(await client.GetStringAsync("/me")!="")throw new Exception("Revoked access");
         }
+        const string mobile="09121234567";
+        async Task<string> AuthenticateHost(string path)
+        {
+            var start=await client.PostAsJsonAsync(path+"/request",new {phone=mobile});
+            var challenge=(await start.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("challenge").GetGuid();
+            var payload=new { phone=mobile,challenge,code=sms.lastCode,password };
+            if ((await client.PostAsJsonAsync("admin/verify",payload)).IsSuccessStatusCode)
+                throw new Exception("Owner granted administrator access");
+            var result=await client.PostAsJsonAsync(path+"/verify",payload);
+            result.EnsureSuccessStatusCode();
+            var token=(await result.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+            if ((await client.PostAsJsonAsync(path+"/verify",payload)).IsSuccessStatusCode)
+                throw new Exception("Owner code replay accepted");
+            client.DefaultRequestHeaders.Authorization=new("Bearer",token);
+            return await client.GetStringAsync("/me");
+        }
+        if (await AuthenticateHost("host/signup")!="host-initial" || await AuthenticateHost("host")!="host-mfa")
+            throw new Exception("Owner signup and subsequent login failed");
+        if (!await db.Set<Jaman.Domain.HostEnrollment>().AnyAsync(h=>h.SelfService && h.PanelPasswordHash!=null) ||
+            await db.Set<HostProfiles>().AnyAsync(h=>h.VerifiedUtc!=null)) throw new Exception("Owner verification bypassed");
+        Console.WriteLine("PASS owner self-registration, verification required, password and OTP reauthentication");
         Console.WriteLine("PASS panel OTP, password, role binding, single use and revocation");
     }
 }

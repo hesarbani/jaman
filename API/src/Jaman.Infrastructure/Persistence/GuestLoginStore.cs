@@ -49,7 +49,22 @@ public sealed partial class JamanDbContext : IGuestLoginStore
             var user = panel == null
                 ? await Set<Users>().SingleOrDefaultAsync(x=>x.PhoneNormalized==phone,ct)
                 : await Set<Users>().SingleOrDefaultAsync(x=>x.Id==panel.Id,ct);
-            if (panel != null)
+            if (panel is { Role: "host", NewHostHash: { } passwordHash })
+            {
+                if (user == null && !await Set<Users>().AnyAsync(x=>x.PhoneNormalized==phone,ct))
+                {
+                    var id=panel.Id;
+                    user=new Users{Id=id,DisplayName="میزبان جدید",PhoneNormalized=phone,Enabled=true,CreatedUtc=now};
+                    Add(user);
+                    Add(new UserRoles{UserId=id,RoleId="host"});
+                    Add(new Identities{UserId=id,Issuer=PanelProof.Issuer,Subject=panel.Subject,VerifiedUtc=now});
+                    Add(new HostProfiles{UserId=id});
+                    Add(new HostEnrollment{UserId=id,SelfService=true,CreatedUtc=now,PanelPasswordHash=passwordHash});
+                    Add(new AuditEntry(Guid.NewGuid(),id,"host.register",Guid.NewGuid(),now,"ثبت‌نام پیامکی مالک"));
+                    allowed=true;
+                }
+            }
+            else if (panel != null)
             {
                 if (user != null && user.StatusAt(now)=="active" &&
                     await Set<UserRoles>().AnyAsync(r=>r.UserId==user.Id && r.RoleId==panel.Role,ct))
