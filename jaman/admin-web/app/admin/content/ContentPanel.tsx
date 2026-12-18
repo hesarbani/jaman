@@ -28,7 +28,10 @@ const kinds: Labels = {
   article: "مطلب و صفحه",
   faq: "پرسش متداول",
 };
-const slots: Labels = { home: "صفحه اصلی", search: "نتایج جست‌وجو", support: "راهنما و پشتیبانی" };
+const slots: Labels = { home: "صفحه اصلی", search: "نتایج جست‌وجو", support: "راهنما و پشتیبانی",
+  footerIntro: "فوتر · معرفی جامان", footerCity: "فوتر · مقصدهای سفر", footerTravel: "فوتر · رزرو اقامتگاه",
+  footerHelp: "فوتر · خدمات مسافران", footerAbout: "فوتر · با جامان", footerContact: "فوتر · تماس",
+  footerSocial: "فوتر · شبکه اجتماعی", footerApp: "فوتر · دانلود اپلیکیشن" };
 const actions: Labels = {
   draft: "ذخیره پیش‌نویس",
   publish: "تأیید انتشار",
@@ -421,7 +424,11 @@ function Editor({
     set((old) => ({ ...old, ...patch }));
   };
   const max = value.kind === "article" ? 6000 : value.kind === "faq" ? 1500 : 240;
-  const needsBody = ["article", "faq"].includes(value.kind);
+  const footer = value.slot.startsWith("footer");
+  const intro = value.slot === "footerIntro";
+  const external = ["footerApp","footerSocial"].includes(value.slot);
+  const contact = value.slot === "footerContact";
+  const needsBody = intro || ["article", "faq"].includes(value.kind);
   return (
     <div className="cms-grid">
       <form
@@ -436,7 +443,7 @@ function Editor({
           <label>
             نوع محتوا
             <select
-              name="kind"
+              name="kind" disabled={footer}
               value={value.kind}
               onChange={(e) =>
                 update({ kind: e.target.value, slot: e.target.value === "hero" ? "home" : value.slot })
@@ -449,15 +456,20 @@ function Editor({
             جایگاه نمایش
             <select
               name="slot"
-              disabled={value.kind === "hero"}
               value={value.slot}
-              onChange={(e) => update({ slot: e.target.value })}
+              onChange={(e) => {
+                const slot=e.target.value;
+                if(slot.startsWith("footer"))update({slot,kind:"notice",image:null,alt:null,label:null,
+                  body:slot==="footerIntro"?value.body:"",link:null});
+                else update({slot,kind:value.kind==="hero"&&slot!=="home"?"notice":value.kind,link:footer?null:value.link});
+              }}
             >
               {options(slots)}
             </select>
           </label>
           <label className="cms-full">
-            {value.kind === "faq" ? "پرسش" : "عنوان"}
+            {footer && <small style={{display:"block"}}>{intro?"اولین معرفی منتشرشده به ترتیب نمایش در فوتر قرار می‌گیرد.":"برای هر پیوند یک ردیف بسازید. پس از انتشار، پیوندهای این گروه جایگزین پیش‌فرض می‌شوند."}</small>}
+            {footer&&!intro?"متن پیوند":value.kind === "faq" ? "پرسش" : "عنوان"}
             <input
               name="title"
               required
@@ -467,7 +479,7 @@ function Editor({
               onChange={(e) => update({ title: e.target.value })}
             />
           </label>
-          <label className="cms-full">
+          {(!footer||intro)&&<label className="cms-full">
             {value.kind === "faq" ? "پاسخ" : "متن"} · {fa(value.body.length)} از {fa(max)}
             <textarea
               name="body"
@@ -478,8 +490,8 @@ function Editor({
               value={value.body}
               onChange={(e) => update({ body: e.target.value })}
             />
-          </label>
-          {writable && (
+          </label>}
+          {writable && !footer && (
             <label className="cms-full">
               تصویر {value.kind === "banner" ? "الزامی" : "اختیاری"} · JPG یا PNG تا ۱۰ مگابایت
               <input
@@ -542,7 +554,7 @@ function Editor({
               onChange={(e) => update({ position: Number(e.target.value) })}
             />
           </label>
-          <label>
+          {!footer&&<label>
             متن دکمه
             <input
               name="label"
@@ -551,27 +563,27 @@ function Editor({
               value={value.label || ""}
               onChange={(e) => update({ label: e.target.value })}
             />
-          </label>
-          <label>
-            مقصد داخلی
+          </label>}
+          {!intro&&<label>
+            {external?"نشانی رسمی HTTPS":contact?"تلفن یا ایمیل":"مقصد داخلی"}
             <input
               name="link"
               dir="ltr"
-              list="cms-links"
-              required={!!value.label}
+              list={external||contact?undefined:"cms-links"}
+              required={footer||!!value.label}
               maxLength={200}
-              placeholder="/search"
+              placeholder={external?"https://…":contact?"tel:+98… / mailto:…":value.slot==="footerCity"?"/search?q=رامسر":"/search"}
               value={value.link || ""}
               onChange={(e) => update({ link: e.target.value })}
             />
-          </label>
+          </label>}
           <datalist id="cms-links">
-            {["/", "/search", "/support", "/account/bookings", "/account/favorites"].map((l) => (
+            {["/", "/search", "/support", "/account/bookings", "/account/favorites", ...(footer?["/blog","/compare","/trip-planner","/account/messages","/account/loyalty","/account/price-alerts"]:[])].map((l) => (
               <option key={l} value={l} />
             ))}
           </datalist>
           <small className="cms-full">
-            نشانی داخلی را از فهرست انتخاب کنید یا مسیر یک اقامتگاه یا مطلب را بدون دامنه وارد کنید.
+            {intro?"متن معرفی را در حداکثر ۲۴۰ نویسه وارد کنید.":external?"فقط نشانی رسمی جامان را وارد کنید.":contact?"نشانی را با tel: یا mailto: شروع کنید.":footer?"مسیر داخلی مانند ‎/blog یا ‎/search?q=رامسر را وارد کنید.":"نشانی داخلی را از فهرست انتخاب کنید یا مسیر یک اقامتگاه یا مطلب را بدون دامنه وارد کنید."}
           </small>
           <label>
             شروع نمایش
@@ -615,11 +627,11 @@ function Editor({
           {slots[value.slot]} · {kinds[value.kind]} · ترتیب {fa(value.position)}
         </p>
         <div style={{ maxWidth: mobile ? 340 : "100%", margin: "auto" }}>
-          <BlockView
+          {footer?<div style={{background:"#eef7f4",padding:18,borderRadius:14,overflowWrap:"anywhere"}}><b>{value.title}</b><p dir={intro?"rtl":"ltr"}>{intro?value.body:value.link}</p></div>:<BlockView
             item={{ ...value, title: value.title || "عنوان محتوا" }}
             preview
             full={value.kind === "article"}
-          />
+          />}
         </div>
         <p>
           <small>پیش‌نمایش با تغییر فرم به‌روز می‌شود. انتشار فقط روی نسخه ذخیره‌شده انجام می‌شود.</small>

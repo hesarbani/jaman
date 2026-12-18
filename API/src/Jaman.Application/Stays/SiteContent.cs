@@ -8,7 +8,7 @@ public record ContentChange(Guid Id,int Revision,string Action,string Reason,Con
 public record ContentSummary(Guid Id,int Revision,string Kind,string Slot,string Title,int Position,string Action,
     DateTime AtUtc,string ActorId,string Reason,DateTime? StartUtc,DateTime? EndUtc);
 public record ContentPage(ContentSummary[] Rows,ContentVersion? Selected,Dictionary<Guid,int> Live,DateTime Now);
-public record SiteBlock(Guid Id,string Kind,string Title,string Body,int Position,string? Label,string? Link,string? Alt,byte[]? Image);
+public record SiteBlock(Guid Id,string Kind,string Title,string Body,int Position,string? Label,string? Link,string? Alt,byte[]? Image,string? Slot=null);
 public interface IContentStore
 {
     Task<ContentPage> ContentPage(Guid? id,int? version,DateTime now,CancellationToken ct);
@@ -19,7 +19,19 @@ public interface IContentStore
 
 public class ContentHandler(IContentStore store,TimeProvider clock)
 {
-    static bool Slot(string? slot)=>slot is "home" or "search" or "support";
+    static bool Footer(string? slot)=>slot is "footerIntro" or "footerTravel" or "footerHelp" or "footerAbout" or "footerCity" or "footerSocial" or "footerApp" or "footerContact";
+    static bool Slot(string? slot)=>slot is "home" or "search" or "support" || Footer(slot);
+    static bool FooterLink(string slot,string link)
+    {
+        if(link.Length>200 || link.Any(c=>char.IsWhiteSpace(c)||char.IsControl(c)||c=='\\'))return false;
+        if(slot=="footerContact")
+            return System.Text.RegularExpressions.Regex.IsMatch(link,@"^(tel:\+?[0-9]{5,15}|mailto:[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})$");
+        if(slot is "footerSocial" or "footerApp")
+            return link.StartsWith("https://",StringComparison.Ordinal) && Uri.TryCreate(link,UriKind.Absolute,out var uri)
+                && uri.UserInfo.Length==0 && uri.HostNameType==UriHostNameType.Dns && uri.Host.Contains('.');
+        return Link(link) || link is "/blog" or "/compare" or "/trip-planner" or "/account/messages" or "/account/loyalty" or "/account/price-alerts" ||
+            System.Text.RegularExpressions.Regex.IsMatch(link,@"^/(search\?(q=[^&#?]+|category=[0-7])|(pages|blog)/[\p{L}\p{N}_%-]+)$");
+    }
     static void Require(Actor a,string permission)
     {
         if(!a.Can(permission))throw new RequestError("دسترسی ندارید",403);
@@ -31,7 +43,7 @@ public class ContentHandler(IContentStore store,TimeProvider clock)
     }
     public Task<SiteBlock[]> Public(string? slot,Guid? id,CancellationToken ct)
     {
-        if(id==null?!Slot(slot):slot!=null)throw new RequestError("جایگاه معتبر نیست");
+        if(id==null?slot!="footer"&&!Slot(slot):slot!=null)throw new RequestError("جایگاه معتبر نیست");
         return store.Published(slot,id,clock.GetUtcNow().UtcDateTime,ct);
     }
     static string? Clean(string? v)=>string.IsNullOrWhiteSpace(v)?null:v.Trim();
@@ -60,7 +72,13 @@ public class ContentHandler(IContentStore store,TimeProvider clock)
             if(title==null||title.Length is <3 or >120||body.Length>(v.Kind=="article"?6000:v.Kind=="faq"?1500:240)||
                 v.Kind is "article" or "faq"&&body.Length<3)
                 throw new RequestError("عنوان یا متن متناسب با نوع محتوا وارد کنید");
-            if((link==null)!=(label==null)||label?.Length>40||link!=null&&!Link(link))
+            if(Footer(v.Slot))
+            {
+                if(v.Kind!="notice" || v.Image!=null || label!=null ||
+                   (v.Slot=="footerIntro" ? body.Length<3 || link!=null : body.Length!=0 || link==null || !FooterLink(v.Slot,link)))
+                    throw new RequestError("محتوای فوتر یا نشانی مقصد معتبر نیست");
+            }
+            else if((link==null)!=(label==null)||label?.Length>40||link!=null&&!Link(link))
                 throw new RequestError("متن دکمه و نشانی داخلی معتبر وارد کنید");
             if(v.Kind=="banner"&&v.Image==null||v.Image!=null&&(!DisputeHandler.ValidImage(v.Image)||alt==null||alt.Length>160))
                 throw new RequestError("تصویر JPEG تا ۳۶ کیلوبایت همراه با متن جایگزین لازم است");

@@ -650,7 +650,7 @@ namespace Jaman.Infrastructure.Migrations
 
                     b.ToTable("ContentVersions", null, t =>
                         {
-                            t.HasCheckConstraint("CK_ContentVersions", "[Revision]>0 AND [Position] BETWEEN 0 AND 999 AND [Kind] IN ('hero','banner','notice','article','faq') AND [Slot] IN ('home','search','support') AND [Action] IN ('draft','publish','archive','restore') AND ([EndUtc] IS NULL OR [StartUtc] IS NULL OR [EndUtc]>[StartUtc])");
+                            t.HasCheckConstraint("CK_ContentVersions", "[Revision]>0 AND [Position] BETWEEN 0 AND 999 AND [Kind] IN ('hero','banner','notice','article','faq') AND [Slot] IN ('home','search','support','footerIntro','footerTravel','footerHelp','footerAbout','footerCity','footerSocial','footerApp','footerContact') AND [Action] IN ('draft','publish','archive','restore') AND ([EndUtc] IS NULL OR [StartUtc] IS NULL OR [EndUtc]>[StartUtc])");
                         });
                 });
 

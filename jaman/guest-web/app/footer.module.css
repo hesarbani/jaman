@@ -1,0 +1,59 @@
+.footer {
+  --teal:#00694f;
+  background:#eef7f4;
+  color:#183934;
+  font-size:14px;
+  line-height:1.9;
+  border-top:1px solid #e2eee9;
+}
+.wrap {width:min(1190px,90%);margin:auto}
+.footer a {color:inherit;text-decoration:none;transition:background .16s,color .16s}
+.footer a:focus-visible,.bottom button:focus-visible {outline:3px solid #d28513;outline-offset:3px}
+.footer h2,.footer h3 {font-weight:900;color:#103d35}
+.footer h3 {font-size:16px;line-height:1.75}
+.intro {background:#fff}
+.intro .wrap {padding:40px 0 34px;background:url("./foothills.svg") no-repeat left 0 top 28px / min(31%,380px) auto}
+.copy {width:65%;min-height:110px;overflow-wrap:anywhere}
+.copy h2 {font-size:clamp(17px,1.4vw,21px);margin-bottom:8px}
+.copy p,.brand p {color:#465f5c}
+.explore {margin-top:24px}
+.chips,.chips a,.footer .support,.footer .contact,.apps,.bottom,.bottom button,.footer .logo {display:flex;align-items:center;gap:9px}
+.chips {flex-wrap:wrap;margin-top:12px}
+.chips a {font-size:13px;border-radius:22px;border:1px solid #dcece6;padding:6px 16px;background:#f6faf8;font-weight:700;overflow-wrap:anywhere}
+.chips a:hover,.footer .support:hover {color:white;background:var(--teal)}
+.grid {display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:30px;padding:42px 0 32px}
+.grid h3 {margin-bottom:12px}
+.item {display:block;width:fit-content;padding:5px 0;overflow-wrap:anywhere}
+.item:hover,.footer .contact:hover {color:var(--teal);text-decoration:underline;text-underline-offset:5px}
+.footer .logo {font-size:26px;font-weight:900;color:var(--teal);width:fit-content;line-height:1.4}
+.brand p {margin:14px 0 12px;max-width:255px}
+.footer .support {width:fit-content;border-radius:11px;color:var(--teal);font-weight:700;border:1px solid #bddbd1;padding:8px 14px}
+.footer .contact {margin-top:10px;width:fit-content;overflow-wrap:anywhere}
+.apps {padding:16px 22px;background:#064c41;color:white;border-radius:17px;flex-wrap:wrap;justify-content:space-between;margin-bottom:26px}
+.apps .chips {margin:0;color:#153a34}
+.apps h3,.apps h3 svg {color:white}
+.bottom {border-top:1px solid #cfe4dc;padding:18px 0;justify-content:space-between;color:#435f59;font-size:13px}
+.bottom button {font:inherit;font-weight:700;color:var(--teal);background:none;border:none;cursor:pointer;white-space:nowrap;min-height:42px;padding:0}
+@media(max-width:850px){
+  .grid {grid-template-columns:1fr 1fr;gap:28px 20px}
+  .intro .wrap {background-size:35% auto;background-position:left center}
+  .copy {width:100%;min-height:0}
+  .explore {width:61%}
+  .intro .wrap {background-position:left bottom 52px}
+}
+@media(max-width:600px){
+  .intro .wrap {padding:26px 0 120px;background-position:bottom center;background-size:310px auto}
+  .explore {width:auto;margin-top:20px}
+  .chips {gap:7px}
+  .chips a {padding:6px 11px;font-size:12px}
+  .grid {padding:28px 0 24px;gap:24px 12px;font-size:13px}
+  .grid h3,.explore h3 {font-size:15px}
+  .grid h3 {margin-bottom:7px}
+  .brand p {font-size:12px;margin:9px 0}
+  .footer .logo {font-size:22px}
+  .footer .support {font-size:12px;padding:7px;gap:4px}
+  .support svg:last-child {display:none}
+  .bottom {font-size:12px;gap:18px;padding:12px 0}
+  .footer[data-property=true] {padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+  .apps {padding:16px}
+}

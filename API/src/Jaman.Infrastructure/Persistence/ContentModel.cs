@@ -10,7 +10,7 @@ public sealed partial class JamanDbContext
     {
         model.Entity<ContentVersion>(b=>{
             b.ToTable("ContentVersions",t=>t.HasCheckConstraint("CK_ContentVersions",
-                "[Revision]>0 AND [Position] BETWEEN 0 AND 999 AND [Kind] IN ('hero','banner','notice','article','faq') AND [Slot] IN ('home','search','support') AND [Action] IN ('draft','publish','archive','restore') AND ([EndUtc] IS NULL OR [StartUtc] IS NULL OR [EndUtc]>[StartUtc])"));
+                "[Revision]>0 AND [Position] BETWEEN 0 AND 999 AND [Kind] IN ('hero','banner','notice','article','faq') AND [Slot] IN ('home','search','support','footerIntro','footerTravel','footerHelp','footerAbout','footerCity','footerSocial','footerApp','footerContact') AND [Action] IN ('draft','publish','archive','restore') AND ([EndUtc] IS NULL OR [StartUtc] IS NULL OR [EndUtc]>[StartUtc])"));
             b.HasKey(x=>new{x.ContentId,x.Revision});
             b.HasOne<Users>().WithMany().HasForeignKey(x=>x.ActorId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x=>new{x.Slot,x.Action,x.StartUtc,x.Position});

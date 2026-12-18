@@ -6,7 +6,7 @@
   overflow-wrap: anywhere;
 }
 .journal nav,
-.journal footer,
+.journal .jb-pages,
 .jb-links {
   display: flex;
   align-items: center;
@@ -19,7 +19,7 @@
   font-weight: 900;
   margin-left: auto;
 }
-.journal footer {
+.journal .jb-pages {
   border-top: 1px solid #dfece7;
   padding: 24px 0;
 }

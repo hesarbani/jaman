@@ -120,8 +120,7 @@ function Frame({ children, rows }: { children: ReactNode; rows: Summary[] }) {
         <a href="/support">پشتیبانی</a>
       </nav>
       {children}
-      <footer>
-        <b>جامان</b>
+      {rows.some(x=>x.kind==="page") && <div className="jb-pages" role="navigation" aria-label="صفحات جامان">
         {rows
           .filter((x) => x.kind === "page")
           .map((r) => (
@@ -129,7 +128,7 @@ function Frame({ children, rows }: { children: ReactNode; rows: Summary[] }) {
               {r.title}
             </a>
           ))}
-      </footer>
+      </div>}
     </main>
   );
 }

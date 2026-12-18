@@ -18,7 +18,7 @@ run("dotnet",["ef","migrations","script","--idempotent","--no-build","--project"
 fs.copyFileSync(join(root,"Documentation","PUBLIC.md"),join(dest,"README.md"));
 fs.copyFileSync(join(root,"Documentation","PANEL-LOGIN.md"),join(dest,"PANEL-LOGIN.md"));
 fs.copyFileSync(join(root,"tools","New-JamanLoginSettings.ps1"),join(dest,"New-JamanLoginSettings.ps1"));
-for (const name of ["Jaman-Upgrade-v1.0.8.sql","Jaman-Runtime-v1.0.8.sql","Jaman-Upgrade-v1.0.9.sql","Jaman-SMS.xlsx"])
+for (const name of ["Jaman-Upgrade-v1.0.8.sql","Jaman-Runtime-v1.0.8.sql","Jaman-Upgrade-v1.0.9.sql","Jaman-Upgrade-v1.0.10.sql","Jaman-SMS.xlsx"])
   fs.copyFileSync(join(output,name),join(dest,name));
 const { packagePortal } = require("./iis-web.cjs");
 for (const role of ["admin", "host", "guest"]) {

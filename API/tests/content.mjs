@@ -46,5 +46,21 @@ await isolated(async ({ call, url }) => {
     [200, 409],
   );
   assert.equal((await call("admin", path + "?id=" + id)).rows.length, 9);
+  const footer = {kind:"notice",slot:"footerSocial",title:"Social",body:"",position:1,link:"https://instagram.com/jaman"};
+  for(const link of ["javascript:alert(1)","//outside.invalid","http://example.org","https://user@example.com","/support"])
+    await save("draft",9,{value:{...footer,link}},400);
+  await save("draft",9,{value:footer});
+  assert.equal((await live("slot=footer")).length,0);
+  await save("publish",10);
+  const links=await live("slot=footer");
+  assert.equal(links.length,1);
+  assert.equal(links[0].slot,footer.slot);
+  assert.equal(links[0].link,footer.link);
+  await save("archive",11);
+  assert.equal((await live("slot=footer")).length,0);
+  await save("draft",12,{value:{...footer,slot:"footerCity",link:"/search?q=رامسر"}});
+  await save("publish",13);
+  assert.equal((await live("slot=footer"))[0].link,"/search?q=رامسر");
+  console.log("PASS footer publishing, destination links, external URL restrictions and archive");
   console.log("PASS content access, validation, public scope, scheduling, archive, rollback, concurrency");
 });

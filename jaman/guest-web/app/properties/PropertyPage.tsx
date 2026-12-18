@@ -537,31 +537,6 @@ export default function PropertyPage(p: Options) {
           <a href={search(s.city)}>{s.city}</a> ‹ {s.title}
         </nav>
       </div>
-      <footer>
-        <div className="pd-wrap">
-          <div>
-            <h3>رزرو اقامتگاه</h3>
-            <a href="/search">جستجوی اقامتگاه</a>
-            <a href="#dates">انتخاب تاریخ</a>
-            <a href="#rules">شرایط لغو رزرو</a>
-          </div>
-          <div>
-            <h3>خدمات مشتریان</h3>
-            <a href="/support">پشتیبانی</a>
-            <a href="/account/bookings">پیگیری رزرو</a>
-            <a href="/account/messages">پیام‌ها</a>
-          </div>
-          <div>
-            <h3>با جامان</h3>
-            <a href="/blog">مجله سفر</a>
-            <a href="/trip-planner">برنامه‌ریز سفر</a>
-            <a href="/account/loyalty">باشگاه مسافران</a>
-          </div>
-          <a href="/" className="pd-logo">
-            جامان<small>اجاره ویلا و اقامتگاه در سراسر ایران</small>
-          </a>
-        </div>
-      </footer>
       <div className="pd-bottom">
         <a href="#guests">
           {money(p.total ?? s.rateIrr)}

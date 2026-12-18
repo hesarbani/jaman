@@ -548,20 +548,6 @@
   padding: 27px 0;
   font-size: 13px;
 }
-.pd footer {
-  background: #f6f6f6;
-  border-top: 1px solid #ddd;
-}
-.pd footer > div {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 44px 0;
-  gap: 22px;
-}
-.pd footer a {
-  display: block;
-  margin-top: 9px;
-}
 .pd .gg-mosaic {
   position: relative;
   display: grid;
@@ -865,9 +851,6 @@
   }
   .pd .rv-public .rv-box {
     grid-template-columns: 1fr;
-  }
-  .pd footer > div {
-    grid-template-columns: 1fr 1fr;
   }
   .pd-rail .pd-other {
     flex-basis: 62%;

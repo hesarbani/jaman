@@ -37,11 +37,12 @@ public sealed partial class JamanDbContext:IContentStore
     public Task<SiteBlock[]> Published(string? slot,Guid? id,DateTime now,CancellationToken ct)
     {
         var q=Live(now);
-        q=id.HasValue?q.Where(x=>x.Kind=="article"&&x.ContentId==id):q.Where(x=>x.Slot==slot);
+        q=id.HasValue?q.Where(x=>x.Kind=="article"&&x.ContentId==id):
+            slot=="footer"?q.Where(x=>x.Slot.StartsWith("footer")):q.Where(x=>x.Slot==slot);
         return q.OrderBy(x=>x.Position).ThenByDescending(x=>x.AtUtc).ThenBy(x=>x.ContentId)
             .Select(x=>new SiteBlock(x.ContentId,x.Kind,x.Title,
                 slot!=null&&x.Kind=="article"&&x.Body.Length>200?x.Body.Substring(0,200):x.Body,
-                x.Position,x.Label,x.Link,x.Alt,x.Image)).ToArrayAsync(ct);
+                x.Position,x.Label,x.Link,x.Alt,x.Image,x.Slot)).ToArrayAsync(ct);
     }
     public async Task AppendVersion(ContentVersion version,CancellationToken ct)
     {
