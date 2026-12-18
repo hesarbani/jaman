@@ -219,7 +219,9 @@ export function portalApi(role: Role) {
       }
       return new NextResponse(upstream.body, {
         status: upstream.status,
-        headers: { ...headers, "Content-Type": "application/json" },
+        headers: { ...headers, "Content-Type": "application/json",
+          ...(otp && upstream.status === 429 && upstream.headers.has("retry-after")
+            ? { "Retry-After": upstream.headers.get("retry-after")! } : {}) },
       });
     } catch {
       return empty(502);

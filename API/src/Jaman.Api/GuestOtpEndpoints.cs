@@ -107,7 +107,15 @@ public static class GuestOtpEndpoints
         group.AddEndpointFilter(async (ctx,next)=>{
             ctx.HttpContext.Response.Headers.CacheControl="no-store";
             try { return await next(ctx); }
-            catch(RequestError e){return Results.Json(new {message=e.Message},statusCode:e.Code);}
+            catch (RequestError e)
+            {
+                if (e.RetryAfterSeconds is int seconds)
+                {
+                    ctx.HttpContext.Response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    return Results.Json(new { message=e.Message, retryAfter=seconds }, statusCode:e.Code);
+                }
+                return Results.Json(new {message=e.Message},statusCode:e.Code);
+            }
             catch(Exception e) when (e.GetBaseException() is SqlException { Number:1205 or 2601 or 2627 } ||
                 e.GetBaseException() is Microsoft.Data.Sqlite.SqliteException {SqliteErrorCode:5 or 19})
             {return Results.Json(new {message="درخواست هم‌زمان است. کمی بعد دوباره تلاش کنید."},statusCode:409);}

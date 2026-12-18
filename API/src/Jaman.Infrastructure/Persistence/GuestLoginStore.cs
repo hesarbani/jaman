@@ -17,8 +17,17 @@ public sealed partial class JamanDbContext : IGuestLoginStore
         await using var tx = await Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
         var row = await Set<GuestOtp>().SingleOrDefaultAsync(x=>x.PhoneKey==otp.PhoneKey,ct);
         if (row == null) { row=otp; Add(row); }
-        else if (row.SentUtc > now.AddSeconds(-60) || row.WindowUtc > now.AddHours(-1) && row.Sends >= 5)
-            throw new RequestError("تعداد درخواست زیاد است. کمی بعد امتحان کنید.",429);
+        else
+        {
+            var next = row.SentUtc.AddSeconds(60);
+            if (row.Sends >= 5 && row.WindowUtc.AddHours(1) > next)
+                next = row.WindowUtc.AddHours(1);
+            if (next > now)
+                throw new RequestError("مهلت درخواست کد جدید هنوز نرسیده است.", 429)
+                {
+                    RetryAfterSeconds = (int)Math.Ceiling((next - now).TotalSeconds)
+                };
+        }
         if (row.WindowUtc <= now.AddHours(-1)) { row.WindowUtc=now; row.Sends=0; }
         row.Sends++;
         row.SentUtc=now;

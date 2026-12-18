@@ -16,13 +16,15 @@ export default function PanelLogin({ role, back, signup = false }: { role: "admi
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [now, tick] = useState(Date.now);
+  const [limit, setLimit] = useState<{phone:string; until:number}>();
+  const remaining = limit && limit.phone === phone ? Math.max(0, Math.ceil((limit.until - now) / 1000)) : 0;
   useEffect(() => {
-    if (!ticket) return;
+    if (!ticket && !remaining) return;
     const timer = setInterval(() => tick(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [ticket]);
+  }, [ticket, remaining > 0]);
   const age = ticket ? Math.floor((now - ticket.started) / 1000) : 0;
-  const wait = ticket ? Math.max(0, ticket.retryAfter - age) : 0;
+  const wait = Math.max(remaining, ticket ? ticket.retryAfter - age : 0);
   const expired = !!ticket && age >= ticket.expiresIn;
   const path = (production ? "auth/otp/" : "auth/otp/" + role + "/") + (signup ? "signup/" : "");
   const inputStyle = { width:"100%", border:"1px solid #b6d2c9", borderRadius:12, padding:"12px 16px", marginTop:6, font:"inherit" };
@@ -37,7 +39,14 @@ export default function PanelLogin({ role, back, signup = false }: { role: "admi
       const started = Date.now();
       tick(started);
       setTicket({ ...result, started });
-    } catch (e) { setError((e as Error).message); }
+    } catch (e) {
+      const seconds = (e as {retryAfter?:number}).retryAfter;
+      if (seconds) {
+        const start = Date.now();
+        tick(start);
+        setLimit({phone, until:start + seconds * 1000});
+      } else setError((e as Error).message);
+    }
     finally { setBusy(false); }
   }
   async function submit(event: FormEvent) {
@@ -80,8 +89,8 @@ export default function PanelLogin({ role, back, signup = false }: { role: "admi
       {expired && <p role="status">زمان اعتبار کد تمام شد. کد جدید بگیرید.</p>}
     </>}
     {error && <p role="alert" style={{color:"#ae270e"}}>{error}</p>}
-    <button className={role === "admin" ? "access-submit" : "primary"} disabled={busy || expired}>
-      {busy ? "لطفاً صبر کنید…" : ticket ? signup ? "ثبت‌نام و ادامهٔ احراز هویت" : "تأیید و ورود" : "دریافت کد ورود"}
+    <button className={role === "admin" ? "access-submit" : "primary"} disabled={busy || expired || (!ticket && wait > 0)}>
+      {busy ? "لطفاً صبر کنید…" : ticket ? signup ? "ثبت‌نام و ادامهٔ احراز هویت" : "تأیید و ورود" : wait ? "درخواست کد تا " + wait.toLocaleString("fa-IR") + " ثانیه دیگر" : "دریافت کد ورود"}
     </button>
     {ticket && <div style={{display:"flex",justifyContent:"space-between"}}>
       <button type="button" disabled={busy || wait > 0} onClick={send}>

@@ -7,7 +7,8 @@ await isolated(async ({ call, url }) => {
   await request("00123", 400);
   const first = await request(phone);
   assert.match(first.demoCode, /^\d{6}$/);
-  await request("+989121111111", 429);
+  const limited = await request("+989121111111", 429);
+  assert.ok(limited.retryAfter > 0 && limited.retryAfter <= 60);
   const payload = { phone, challenge: first.challenge, code: first.demoCode };
   const verify = (v, code) => call("", "auth/otp/verify", { ...payload, ...v }, code);
   await verify({ phone: "09122222222" }, 400);

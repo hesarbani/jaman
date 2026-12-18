@@ -184,7 +184,12 @@ export function client(url: string, key: string, labels: Record<string, string> 
         throw new SessionExpired(value.message);
       if (response.status === 401)
         throw new SessionExpired("ورود معتبر نیست یا زمان نشست به پایان رسیده است.");
-      if (response.status === 429) throw new Error("تعداد درخواست‌ها زیاد است. یک دقیقه دیگر تلاش کنید.");
+      if (response.status === 429) {
+        const retryAfter = Number(value?.retryAfter ?? response.headers.get("retry-after"));
+        throw Object.assign(new Error("تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید."), {
+          retryAfter: Number.isSafeInteger(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
+        });
+      }
       if (!response.ok) throw new Error(value?.message || "درخواست انجام نشد. اطلاعات را بررسی کنید.");
       return value as T;
     } catch (e) {

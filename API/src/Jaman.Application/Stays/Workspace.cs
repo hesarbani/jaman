@@ -19,6 +19,7 @@ public record RateCommand(Guid Version, DateOnly Start, DateOnly? End, long? Rat
 public class RequestError(string message, int code = 400) : Exception(message)
 {
     public int Code => code;
+    public int? RetryAfterSeconds { get; init; }
 }
 
 public interface IStayStore
