@@ -70,7 +70,7 @@ public static class StayEndpoints
             http.Response.Headers.CacheControl = "no-store";
             var actor = access.Resolve(http)??await HostIdentity.Resolve(http,access,demo,http.RequestServices.GetRequiredService<IEnrollmentStore>());
             var db = http.RequestServices.GetRequiredService<JamanDbContext>();
-            actor ??= await GuestOtpEndpoints.Resolve(http,db);
+            actor ??= await GuestOtpEndpoints.Resolve(http,db,access.Panels);
             if (actor == null) return Results.Unauthorized();
             var requestId=Guid.NewGuid().ToString("N");
             http.Response.Headers["X-Request-Id"]=requestId;
@@ -93,7 +93,7 @@ public static class StayEndpoints
             var account = accounts.SingleOrDefault(x => x.Id == actor.Id);
             if (account?.Subject != null)
             {
-                var issuer = http.RequestServices.GetRequiredService<IConfiguration>()["Identity:Authority"];
+                var issuer = access.Panels == null ? http.RequestServices.GetRequiredService<IConfiguration>()["Identity:Authority"] : PanelProof.Issuer;
                 var identities = await db.Set<Identities>().Where(x => x.UserId == actor.Id)
                     .ToListAsync(http.RequestAborted);
                 if (!identities.Any(x => x.Subject == account.Subject && x.Issuer == issuer)) return Results.StatusCode(403);
@@ -457,7 +457,7 @@ public static class StayEndpoints
         });
         secured.MapPut("/admin/content",(HttpContext h,ContentChange c,ContentHandler s,CancellationToken ct)=>
             s.Change(Who(h),c,ct));
-        api.MapGet("/mode", () => new { demo });
+        api.MapGet("/mode", () => access.Panels == null ? (object)new { demo } : new { demo, panelOtp = true });
         secured.MapGet("/workspace", async (HttpContext http, WorkspaceHandler query, CancellationToken ct) =>
         {
             var actor = Who(http);

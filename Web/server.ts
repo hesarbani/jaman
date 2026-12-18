@@ -96,7 +96,7 @@ export function portalApi(role: Role) {
     )
       return empty(404);
     const otp = route === "auth/otp/request" || route === "auth/otp/verify";
-    if (otp && (role !== "guest" || request.method !== "POST" || request.nextUrl.search)) return empty(404);
+    if (otp && (request.method !== "POST" || request.nextUrl.search)) return empty(404);
     if ((route === "guest/profile" || route === "guest/verification") && (role !== "guest" || !["GET","PUT"].includes(request.method))) return empty(404);
     if (route === "auth/check" && request.method !== "GET") return empty(404);
     if((route==="host/calendar"||route==="host/pricing"||route==="host/pricing/preview"||route==="host/pricing/suggest"||route==="host/pricing/confirm")&&(role!=="host"||request.method!=="PUT"))return empty(404);
@@ -183,7 +183,8 @@ export function portalApi(role: Role) {
       h.set("Content-Type", "application/json");
     }
     try {
-      const upstream = await fetch(api + "/api/v1/" + route + (session?"":request.nextUrl.search), {
+      const target = otp && role !== "guest" ? route.replace("auth/otp/", "auth/otp/" + role + "/") : route;
+      const upstream = await fetch(api + "/api/v1/" + target + (session?"":request.nextUrl.search), {
         method,
         headers: h,
         body: signup || method === "GET" ? undefined : await request.arrayBuffer(),
@@ -198,7 +199,9 @@ export function portalApi(role: Role) {
           const { challenge, expiresIn, retryAfter } = result;
           return NextResponse.json({ challenge, expiresIn, retryAfter }, { headers });
         }
-        if (typeof result.token !== "string" || !/^jguest_[A-F0-9]{64}$/.test(result.token)) return empty(502);
+        const valid = role === "guest" ? /^jguest_[A-F0-9]{64}$/ :
+          role === "admin" ? /^jadmin_[A-Za-z0-9_-]{1,80}\.[A-F0-9]{64}$/ : /^jhost_[A-Za-z0-9_-]{1,80}\.[A-F0-9]{64}$/;
+        if (typeof result.token !== "string" || !valid.test(result.token)) return empty(502);
         const maxAge = Math.min(43200, Math.floor((Date.parse(result.expiresUtc) - Date.now()) / 1000));
         if (!Number.isFinite(maxAge) || maxAge <= 0) return empty(502);
         const response = empty(204);

@@ -64,6 +64,7 @@ builder.Services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSch
     o.Configuration.SigningKeys.Add(key);
 });
 SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_winsqlite3());
+await PanelChecks.Run();
 await using var dbConnection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:");
 await dbConnection.OpenAsync();
 if(args.Contains("--localdb"))

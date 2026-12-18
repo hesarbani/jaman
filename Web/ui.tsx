@@ -3,6 +3,7 @@ import { useEffect, useState, useRef, type ReactNode } from "react";
 import {useBookingFilters} from "./ListFilters";
 import {RecordedCosts} from "./GuestCosts";
 import GuestConditions from "./GuestConditions";
+import PanelLogin from "./PanelLogin";
 import {
   Bell,
   ChevronLeft,
@@ -129,6 +130,7 @@ export function Session({ role, children, browse }: { role: Role; children: (p: 
   const [key, setKey] = useState(""),
     [visitor, setVisitor] = useState(false),
     [publicOnly, setPublicOnly] = useState(false),
+    [panelOtp, setPanelOtp] = useState(false),
     [demo, setDemo] = useState(false),
     [busy, setBusy] = useState(false);
   const [data, setData] = useState<Workspace>(),
@@ -182,7 +184,7 @@ export function Session({ role, children, browse }: { role: Role; children: (p: 
         expire((user.expires_at ?? Math.floor(Date.now() / 1000) + 900) * 1000);
         return;
       }
-      const mode = await client(url, "")<{ demo: boolean; publicOnly?: boolean }>("mode");
+      const mode = await client(url, "")<{ demo: boolean; publicOnly?: boolean; panelOtp?: boolean }>("mode");
       if (typeof mode.demo !== "boolean" || (mode.demo && !fixtures)) throw Error("سرویس ورود در دسترس نیست.");
       if (role === "guest" && browse && (mode.publicOnly || (production && location.protocol !== "https:"))) {
         setVisitor(true);
@@ -195,6 +197,11 @@ export function Session({ role, children, browse }: { role: Role; children: (p: 
       }
       if (production && location.protocol !== "https:") throw Error("برای ورود به اتصال امن HTTPS نیاز است.");
       setDemo(fixtures && mode.demo);
+      setPanelOtp(mode.panelOtp === true);
+      if (!production && role !== "guest" && mode.panelOtp && sessionStorage.getItem(role + "-otp-token")) {
+        await load(sessionStorage.getItem(role + "-otp-token")!);
+        return;
+      }
       if (production) {
         try {
           await load("");
@@ -216,7 +223,7 @@ export function Session({ role, children, browse }: { role: Role; children: (p: 
       else if (role === "guest" && browse) setVisitor(true);
     } catch (e) {
       if (e instanceof SessionExpired && !production) {
-        if (role === "guest") sessionStorage.removeItem("guest-otp-token");
+        sessionStorage.removeItem(role + "-otp-token");
         if (fixtures) sessionStorage.setItem("demo-" + role, "out");
         resetDemoSession();
       }
@@ -289,7 +296,7 @@ export function Session({ role, children, browse }: { role: Role; children: (p: 
   }, [data, key]);
   function logout() {
     if (role === "guest" && browse) setVisitor(true);
-    if (role === "guest") sessionStorage.removeItem("guest-otp-token");
+    sessionStorage.removeItem(role + "-otp-token");
     if (!production && key) {
       void client(url, key)("auth/logout", {}).catch(() => setError("خروج از سرور کامل نشد."));
       resetDemoSession();
@@ -349,6 +356,8 @@ export function Session({ role, children, browse }: { role: Role; children: (p: 
           refresh: () => void sync(key),
           demo,
         })
+      ) : role === "host" && panelOtp ? (
+        <main className="login"><PanelLogin role="host" back={location.pathname + location.search} /></main>
       ) : role === "admin" ? (
         <main className="login" role="status">
           در حال بررسی دسترسی…

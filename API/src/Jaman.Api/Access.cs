@@ -13,6 +13,7 @@ public sealed class Access
     readonly string audience;
     readonly string adminAudience;
     public Account[] Accounts { get; }
+    public PanelLogin? Panels { get; }
 
     public Access(WebApplicationBuilder builder, bool local)
     {
@@ -32,15 +33,23 @@ public sealed class Access
         ] :
 #endif
         config.GetSection("Accounts").Get<Account[]>() ?? [];
+        if (config.GetValue<bool>("PanelLogin:Enabled"))
+        {
+            if (identity || demo || config.GetValue<bool>("LocalDemo") ||
+                !GuestSms.IsKavenegar(config) || Accounts.Any(a => a.Subject != null || a.KeyHash != null))
+                throw new InvalidOperationException("PanelLogin requires Kavenegar and separate local accounts.");
+            Panels = new PanelLogin(config, Accounts);
+            Accounts = Accounts.Select(a => a with { Subject = Panels.Subject(a.Id) }).ToArray();
+        }
         if (Accounts.Any(a => string.IsNullOrWhiteSpace(a.Id) || a.Id.Length > 80 ||
             a.Id.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-' && c != '_') || string.IsNullOrWhiteSpace(a.Name) ||
             a.Role is not ("admin" or "host" or "guest")) ||
             Accounts.DistinctBy(a => a.Id, StringComparer.OrdinalIgnoreCase).Count() != Accounts.Length)
             throw new InvalidOperationException("Invalid or duplicate account configuration.");
-        if (!development && (config.GetValue<bool>("LocalDemo") || !identity || Accounts.Length == 0))
+        if (!development && (config.GetValue<bool>("LocalDemo") || (!identity && Panels == null) || Accounts.Length == 0))
         {
             string[] required = ["Identity:Authority", "Identity:Audience", "Identity:AdminAudience",
-                GuestSms.IsKavenegar(config) ? "Otp:Template" : "Otp:Endpoint",
+                GuestSms.IsKavenegar(config) ? "Otp:Provider" : "Otp:Endpoint",
                 "Otp:ApiKey", "Otp:HashKey", "HostVerification:HashKey", "Booking:ResponseMinutes"];
             var missing = required.Where(key => string.IsNullOrWhiteSpace(config[key]))
                 .Select(key => key.Replace(":", "__")).ToList();

@@ -17,7 +17,7 @@ public sealed class GuestSms(IConfiguration config, IHttpClientFactory clients, 
         if (settings["Otp:ApiKey"] is not { Length: > 0 } key ||
             !key.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
             throw new InvalidOperationException("Configure Kavenegar Otp:ApiKey.");
-        if (settings["Otp:Template"] is not { Length: > 0 } template ||
+        if ((settings["Otp:Template"] ?? "VerificationSms") is not { Length: > 0 } template ||
             template.Any(c => char.IsControl(c) || char.IsWhiteSpace(c)))
             throw new InvalidOperationException("Configure Kavenegar Otp:Template.");
         return (key, template);
@@ -85,7 +85,7 @@ public static class GuestOtpEndpoints
         builder.Services.AddScoped<GuestLogin>();
     }
 
-    public static void MapGuestLogin(this RouteGroupBuilder api)
+    public static void MapGuestLogin(this RouteGroupBuilder api, PanelLogin? panels)
     {
         var group=api.MapGroup("/auth/otp");
         group.AddEndpointFilter(async (ctx,next)=>{
@@ -96,17 +96,21 @@ public static class GuestOtpEndpoints
                 e.GetBaseException() is Microsoft.Data.Sqlite.SqliteException {SqliteErrorCode:5 or 19})
             {return Results.Json(new {message="درخواست هم‌زمان است. کمی بعد دوباره تلاش کنید."},statusCode:409);}
         });
+        panels?.Map(group);
         group.MapPost("/request",(SendCode input,GuestLogin handler,CancellationToken ct)=>handler.Request(input,ct))
             .RequireRateLimiting("guest-sms");
         group.MapPost("/verify",(VerifyCode input,GuestLogin handler,CancellationToken ct)=>handler.Verify(input,ct));
     }
 
-    public static async Task<Actor?> Resolve(HttpContext http,JamanDbContext db)
+    public static async Task<Actor?> Resolve(HttpContext http,JamanDbContext db, PanelLogin? panels)
     {
         var auth=http.Request.Headers.Authorization.ToString();
-        if (!auth.StartsWith("Bearer "+GuestLogin.Prefix,StringComparison.Ordinal) ||
-            auth.Length!=7+GuestLogin.Prefix.Length+64) return null;
-        var hash=GuestLogin.TokenHash(auth[7..]);
+        if (!auth.StartsWith("Bearer ",StringComparison.Ordinal)) return null;
+        var token = auth[7..];
+        var panel = panels?.Session(token);
+        if (panel == null && (!token.StartsWith(GuestLogin.Prefix,StringComparison.Ordinal) ||
+            token.Length != GuestLogin.Prefix.Length+64)) return null;
+        var hash=panel?.Hash ?? GuestLogin.TokenHash(token);
         var now=DateTime.UtcNow;
         var row=await (from s in db.Set<Sessions>().AsNoTracking()
             join u in db.Set<Users>() on s.UserId equals u.Id
@@ -114,7 +118,13 @@ public static class GuestOtpEndpoints
                 (u.TokensInvalidThroughUtc==null || s.StartedUtc>u.TokensInvalidThroughUtc)
             select new { Session=s,u.DisplayName }).SingleOrDefaultAsync(http.RequestAborted);
         if(row==null)return null;
-        http.Items["guestSession"]=row.Session;
+        http.Items["otpSession"]=row.Session;
+        if (panel is { } session)
+        {
+            if (session.Account.Id != row.Session.UserId || row.Session.StartedUtc is not DateTime start) return null;
+            http.User = panels!.Principal(session.Account.Id,start);
+            return new Actor(row.Session.UserId,row.DisplayName,session.Account.Role);
+        }
         return new Actor(row.Session.UserId,row.DisplayName,"guest");
     }
 }

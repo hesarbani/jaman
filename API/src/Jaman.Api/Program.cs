@@ -5,6 +5,13 @@ using Jaman.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+if (builder.Configuration.GetValue<bool>("JamanPanelConfig"))
+{
+    if (!OperatingSystem.IsWindows() || builder.Configuration.GetValue<bool>("JamanLocalPublic"))
+        throw new InvalidOperationException("JamanPanelConfig requires the Windows IISFull profile.");
+    var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "JamanLogin", "settings.json");
+    builder.Configuration.AddJsonFile(file, optional:false, reloadOnChange:false);
+}
 var connection = builder.Configuration.GetConnectionString("Jaman");
 if (string.IsNullOrWhiteSpace(connection))
     throw new InvalidOperationException("Set ConnectionStrings__Jaman.");
@@ -124,7 +131,8 @@ var app = builder.Build();
 if (app.Environment.IsProduction() && builder.Configuration.GetValue<bool>("Payments:Enabled")
     && !app.Services.GetRequiredService<IGuestGateway>().Enabled)
     throw new InvalidOperationException("Configure Payments:Provider, MerchantId and an approved GuestOrigin.");
-await AccountSetup.Initialize(app.Services, access.Accounts, demo, builder.Configuration["Identity:Authority"]);
+await AccountSetup.Initialize(app.Services, access.Accounts, demo,
+    access.Panels == null ? builder.Configuration["Identity:Authority"] : PanelProof.Issuer);
 #if DEBUG
 if (demo)
 {
@@ -178,7 +186,7 @@ if (origins.Length > 0) app.UseCors(o => o.WithOrigins(origins).WithMethods("GET
 access.Use(app);
 var api = app.MapGroup("/api/v1");
 api.MapStayEndpoints(access, demo);
-api.MapGuestLogin();
+api.MapGuestLogin(access.Panels);
 api.MapGet("/health/live", () => Results.Ok(new { status = "live" }));
 api.MapGet("/health/ready", async (JamanDbContext db, CancellationToken token) =>
 {

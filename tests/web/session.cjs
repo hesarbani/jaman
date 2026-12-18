@@ -89,7 +89,7 @@ const call = (path, method = "GET", extra = {}, body) =>
   global.fetch = async (url, options) => {
     hits++;
     assert(url.startsWith(api + "/api/v1/"));
-    assert.equal(options.headers.get("authorization"), "Bearer mock-token");
+    assert.equal(options.headers.get("authorization"), url === api + "/api/v1/content" ? null : "Bearer mock-token");
     if (url.endsWith("/auth/logout") && options.method === "POST") {
       loggedOut = true;
       return new Response(null, { status: 204 });
@@ -299,6 +299,23 @@ const call = (path, method = "GET", extra = {}, body) =>
   assert.equal((await otp("verify")).status,502);
   global.fetch=async()=>Response.json({demoCode:"000000"});
   assert.equal((await otp("request")).status,503);
+  for (const role of ["host","admin"]) {
+    const handler = exportsObject.portalApi(role);
+    const verify = () => handler(new NextRequest(origin+"/internal/api/v1/auth/otp/verify", {
+      method:"POST", headers:{origin,"sec-fetch-site":"same-origin","content-length":"2"}, body:"{}"
+    }));
+    let token = guestToken;
+    global.fetch = async url => {
+      assert(url.endsWith("/auth/otp/"+role+"/verify"));
+      return Response.json({token,expiresUtc:new Date(Date.now()+3600000).toISOString()});
+    };
+    assert.equal((await verify()).status,502);
+    token = "j"+role+"_account."+"C".repeat(64);
+    const session = await verify();
+    assert.equal(session.status,204);
+    assert(session.headers.get("set-cookie").includes("__Host-jaman-"+role+"="+token));
+    assert.equal(await session.text(),"");
+  }
   console.log("PASS portal session, cookie flags, origin, role, restricted paths, idempotency, logout");
 })().catch((err) => {
   console.error(err);

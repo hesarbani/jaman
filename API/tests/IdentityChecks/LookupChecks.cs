@@ -14,7 +14,7 @@ sealed class LookupChecks : HttpMessageHandler, IHttpClientFactory
         if (request.RequestUri?.AbsoluteUri != "https://api.kavenegar.com/v1/test-only/verify/lookup.json" ||
             request.Method != HttpMethod.Post || request.Headers.Authorization != null ||
             fields["receptor"] != "09120000000" || fields["token"] != "001234" ||
-            fields["template"] != "login" || fields["type"] != "sms")
+            fields["template"] != "VerificationSms" || fields["type"] != "sms")
             throw new Exception("Invalid VerifyLookup request");
         calls++;
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) };
@@ -25,7 +25,7 @@ sealed class LookupChecks : HttpMessageHandler, IHttpClientFactory
         using var handler = new LookupChecks();
         var config = new ConfigurationManager
         {
-            ["Otp:Provider"] = "Kavenegar", ["Otp:ApiKey"] = "test-only", ["Otp:Template"] = "login"
+            ["Otp:Provider"] = "Kavenegar", ["Otp:ApiKey"] = "test-only"
         };
         var sms = new GuestSms(config, handler, new OtpOptions(false, null));
         Task Send() => sms.Send("+989120000000", "001234", Guid.NewGuid(), CancellationToken.None);

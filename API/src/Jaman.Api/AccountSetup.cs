@@ -499,6 +499,9 @@ internal static class AccountSetup
         foreach (var a in accounts)
         {
             var user = await db.Set<Users>().FindAsync(a.Id);
+            if (user != null && issuer == Jaman.Application.Stays.PanelProof.Issuer &&
+                !await db.Set<Identities>().AnyAsync(i=>i.UserId==a.Id && i.Issuer==issuer && i.Subject==a.Subject))
+                throw new InvalidOperationException("Existing panel identity does not match the configured account.");
             if (user == null)
                 db.Add(new Users { Id = a.Id, DisplayName = a.Name, Enabled = true, CreatedUtc = now });
             else if (user.Id != a.Id) throw new InvalidOperationException("Account identifier casing conflict.");

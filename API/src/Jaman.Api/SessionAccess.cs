@@ -16,7 +16,9 @@ internal static class SessionAccess
         var token=request.Headers.Authorization.ToString();
         var end=now.AddHours(12);
         string fingerprint;
-        if(signed)
+        if (http.Items.ContainsKey("otpSession"))
+            fingerprint = ""; // The existing session is validated below.
+        else if(signed)
         {
             if(!long.TryParse(http.User.FindFirst("exp")?.Value,out var seconds) ||
                seconds<=DateTimeOffset.UtcNow.ToUnixTimeSeconds() || seconds>253402300799) return null;
@@ -44,7 +46,7 @@ internal static class SessionAccess
         var client=app is "Android" or "iOS"?"Jaman":
             ua.Contains("Edg")?"Edge":ua.Contains("Firefox")||ua.Contains("FxiOS")?"Firefox":
             ua.Contains("Chrome")||ua.Contains("CriOS")?"Chrome":ua.Contains("Safari")?"Safari":"Other";
-        if (http.Items["guestSession"] is Sessions sms)
+        if (http.Items["otpSession"] is Sessions sms)
         {
             if (sms.UserId!=actor.Id || sms.ExpiresUtc<=now || sms.StartedUtc<=cutoff) return null;
             if (sms.Platform==null || sms.LastSeenUtc<now.AddMinutes(-1))

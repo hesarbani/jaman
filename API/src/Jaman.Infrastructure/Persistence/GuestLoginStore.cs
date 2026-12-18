@@ -33,20 +33,33 @@ public sealed partial class JamanDbContext : IGuestLoginStore
         await Set<GuestOtp>().Where(x=>x.PhoneKey==key && x.Challenge==challenge)
             .ExecuteUpdateAsync(s=>s.SetProperty(x=>x.Consumed,true).SetProperty(x=>x.Proof,""),ct);
 
-    public async Task<bool> Redeem(string phone,string key,Guid challenge,string proof,string tokenHash,DateTime now,CancellationToken ct)
+    public async Task<bool> Redeem(string phone,string key,Guid challenge,string proof,string tokenHash,DateTime now,CancellationToken ct,PanelProof? panel = null)
     {
         await using var tx = await Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
         var row=await Set<GuestOtp>().SingleOrDefaultAsync(x=>x.PhoneKey==key,ct);
         if (row==null || row.Consumed || row.Challenge!=challenge || row.Failures>=5 ||
             row.SentUtc<=now.AddMinutes(-2) || row.SentUtc>now) return false;
         var match=CryptographicOperations.FixedTimeEquals(Convert.FromHexString(proof),Convert.FromHexString(row.Proof));
+        if (match && panel != null) match = panel.VerifyPassword();
         if (!match) row.Failures++;
         if (match || row.Failures>=5) { row.Consumed=true; row.Proof=""; }
         var allowed=false;
         if (match)
         {
-            var user=await Set<Users>().SingleOrDefaultAsync(x=>x.PhoneNormalized==phone,ct);
-            if (user==null)
+            var user = panel == null
+                ? await Set<Users>().SingleOrDefaultAsync(x=>x.PhoneNormalized==phone,ct)
+                : await Set<Users>().SingleOrDefaultAsync(x=>x.Id==panel.Id,ct);
+            if (panel != null)
+            {
+                if (user != null && user.StatusAt(now)=="active" &&
+                    await Set<UserRoles>().AnyAsync(r=>r.UserId==user.Id && r.RoleId==panel.Role,ct))
+                {
+                    var identity = await Set<Identities>().SingleOrDefaultAsync(i=>i.UserId==user.Id &&
+                        i.Issuer==PanelProof.Issuer && i.Subject==panel.Subject,ct);
+                    if (identity != null) { identity.VerifiedUtc=now; allowed=true; }
+                }
+            }
+            else if (user==null)
             {
                 var id="guest_"+Guid.NewGuid().ToString("N");
                 user=new Users { Id=id,DisplayName="مسافر جامان",PhoneNormalized=phone,Enabled=true,CreatedUtc=now };
@@ -63,11 +76,12 @@ public sealed partial class JamanDbContext : IGuestLoginStore
                     await Set<Identities>().AnyAsync(x=>x.UserId==user.Id && x.Issuer==SmsIssuer && x.Subject==user.Id && x.VerifiedUtc!=null,ct) &&
                     await Set<UserRoles>().AnyAsync(r=>r.UserId==user.Id && r.RoleId=="guest",ct);
             }
-            if (allowed)
+            if (allowed && user != null)
             {
                 var session=new Sessions {UserId=user.Id,TokenHash=tokenHash,StartedUtc=now,LastSeenUtc=now,ExpiresUtc=now.Add(GuestLogin.SessionLifetime)};
                 Add(session);
-                Add(new AuditEntry(Guid.NewGuid(),user.Id,"guest.login",session.Id,now,"ورود پیامکی مسافر"));
+                Add(new AuditEntry(Guid.NewGuid(),user.Id,(panel?.Role ?? "guest")+".login",session.Id,now,
+                    panel == null ? "ورود پیامکی مسافر" : "ورود با رمز و کد پیامکی"));
             }
         }
         await SaveChangesAsync(ct);

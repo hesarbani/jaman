@@ -10,7 +10,7 @@ internal static class InstallationChecks
     internal static bool Enabled(IConfiguration config) =>
         config.GetValue<bool>("AllowUnconfiguredHealthChecks") &&
         !config.GetValue<bool>("LocalDemo") &&
-        !new[] { "Identity", "Accounts", "Otp", "HostVerification" }
+        !new[] { "Identity", "Accounts", "Otp", "HostVerification", "PanelLogin" }
             .Any(name => config.GetSection(name).Exists());
 
     internal static async Task Run(WebApplicationBuilder builder, string connection)

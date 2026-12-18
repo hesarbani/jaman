@@ -1,0 +1,92 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { ShieldCheck } from "lucide-react";
+import { client } from "./session";
+
+const production = process.env.NODE_ENV === "production";
+const api = production ? "/internal" : (process.env.NEXT_PUBLIC_JAMAN_API ?? "http://localhost:4000");
+const digits = (value: string) => value.replace(/[۰-۹٠-٩]/g, c => String(c.charCodeAt(0) % 16)).replace(/[\s()-]/g,"");
+type Ticket = { challenge: string; expiresIn: number; retryAfter: number; started: number };
+
+export default function PanelLogin({ role, back }: { role: "admin" | "host"; back: string }) {
+  const [phone, setPhone] = useState("");
+  const [ticket, setTicket] = useState<Ticket>();
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    if (!ticket) return;
+    const timer = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [ticket]);
+  const age = ticket ? Math.floor((now - ticket.started) / 1000) : 0;
+  const wait = ticket ? Math.max(0, ticket.retryAfter - age) : 0;
+  const expired = !!ticket && age >= ticket.expiresIn;
+  const path = production ? "auth/otp/" : "auth/otp/" + role + "/";
+  const inputStyle = { width:"100%", border:"1px solid #b6d2c9", borderRadius:12, padding:"12px 16px", marginTop:6, font:"inherit" };
+  async function send() {
+    if (busy || wait) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await client(api, "")<Ticket>(path + "request", { phone });
+      setCode("");
+      setPassword("");
+      const started = Date.now();
+      tick(started);
+      setTicket({ ...result, started });
+    } catch (e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  }
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!ticket) return send();
+    if (busy || expired) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await client(api, "")<{token:string}>(path + "verify", {phone, challenge:ticket.challenge, code, password});
+      if (!production) sessionStorage.setItem(role + "-otp-token", result.token);
+      location.replace(back);
+    } catch {
+      setError("ورود انجام نشد. رمز عبور، کد پیامک و زمان اعتبار آن را بررسی کنید.");
+      setBusy(false);
+    }
+  }
+  return <form className={role === "host" ? "panel stack" : undefined} onSubmit={submit}
+    style={{ display:"grid", gap:14, textAlign:"right" }} aria-busy={busy}>
+    <div className="access-emblem"><ShieldCheck size={34} /></div>
+    <h1>{role === "admin" ? "ورود به پنل مدیریت" : "ورود به پنل مالک"}</h1>
+    {!ticket ? <>
+      <p>شماره همراه ثبت‌شده برای این پنل را وارد کنید.</p>
+      <label>شماره همراه
+        <input style={inputStyle} type="tel" dir="ltr" autoComplete="tel" placeholder="09xxxxxxxxx"
+          pattern="09[0-9]{9}" required maxLength={11} value={phone} disabled={busy}
+          onChange={e => setPhone(digits(e.target.value))} />
+      </label>
+    </> : <>
+      <p>اگر شمارهٔ <bdi>{phone}</bdi> برای این پنل ثبت شده باشد، کد ورود را دریافت می‌کنید.</p>
+      <label>کد شش‌رقمی پیامک
+        <input style={inputStyle} dir="ltr" inputMode="numeric" autoComplete="one-time-code" value={code}
+          onChange={e => setCode(digits(e.target.value))} pattern="[0-9]{6}" maxLength={6} required />
+      </label>
+      <label>رمز عبور پنل
+        <input style={inputStyle} type="password" dir="auto" autoComplete="current-password" value={password}
+          onChange={e => setPassword(e.target.value)} required maxLength={128} />
+      </label>
+      {expired && <p role="status">زمان اعتبار کد تمام شد. کد جدید بگیرید.</p>}
+    </>}
+    {error && <p role="alert" style={{color:"#ae270e"}}>{error}</p>}
+    <button className={role === "admin" ? "access-submit" : "primary"} disabled={busy || expired}>
+      {busy ? "لطفاً صبر کنید…" : ticket ? "تأیید و ورود" : "دریافت کد ورود"}
+    </button>
+    {ticket && <div style={{display:"flex",justifyContent:"space-between"}}>
+      <button type="button" disabled={busy || wait > 0} onClick={send}>
+        {wait ? "ارسال مجدد تا " + wait.toLocaleString("fa-IR") + " ثانیه" : "ارسال مجدد"}
+      </button>
+      <button type="button" disabled={busy} onClick={() => {setTicket(undefined);setError("");setPassword("");setCode("");}}>ویرایش شماره</button>
+    </div>}
+  </form>;
+}

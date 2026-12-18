@@ -12,6 +12,7 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import { client,resetDemoSession } from "../../../../../Web/session";
+import PanelLogin from "../../../../../Web/PanelLogin";
 
 const production = process.env.NODE_ENV === "production";
 const fixtures = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_JAMAN_FIXTURES === "1";
@@ -30,7 +31,7 @@ function destination() {
     : "/";
 }
 export default function Login() {
-  const [mode, setMode] = useState<"loading" | "offline" | "demo" | "identity" | "public">("loading");
+  const [mode, setMode] = useState<"loading" | "offline" | "demo" | "identity" | "public" | "otp">("loading");
   const [username, setUsername] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,7 +54,7 @@ export default function Login() {
     }
     async function check() {
       try {
-        const result = await client(api, "")<{ demo: boolean; publicOnly?: boolean }>("mode");
+        const result = await client(api, "")<{ demo: boolean; publicOnly?: boolean; panelOtp?: boolean }>("mode");
         if (!active) return;
         if (result.publicOnly === true) {
           setMode("public");
@@ -65,7 +66,7 @@ export default function Login() {
           return;
         }
         if (typeof result.demo !== "boolean" || (!fixtures && result.demo)) throw Error();
-        setMode(result.demo ? "demo" : "identity");
+        setMode(result.demo ? "demo" : result.panelOtp ? "otp" : "identity");
         if (fixtures && result.demo) setUsername("admin");
       } catch {
         if (active) setMode("offline");
@@ -153,7 +154,7 @@ export default function Login() {
           </button>
         </header>
         <div className="access-body">
-          {mode === "public" ? (
+          {mode === "otp" ? <PanelLogin role="admin" back={destination()} /> : mode === "public" ? (
             <section role="status">
               <div className="access-emblem"><ShieldCheck /></div>
               <h1>ورود به پنل مدیریت</h1>
