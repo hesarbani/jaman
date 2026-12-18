@@ -39,7 +39,9 @@ function Get-JamanNewEvents($Events, $Boundary, $Root, $SiteId) {
 
 function Compare-JamanPackage($Root, $Version) {
     if ($Version -notmatch '^\d+\.\d+\.\d+$') { return 'UNKNOWN_VERSION' }
-    $file = Join-Path (Split-Path $PSScriptRoot) "artifacts\Jaman-API-IIS-v$Version.zip"
+    # The final release preserves the originally deployed assembly and its build number.
+    $package = if ($Version -eq '1.0.13') { '1.0.0-final' } else { $Version }
+    $file = Join-Path (Split-Path $PSScriptRoot) "artifacts\Jaman-API-IIS-v$package.zip"
     if (!(Test-Path -LiteralPath $file)) { return 'ZIP_NOT_FOUND' }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::OpenRead($file)

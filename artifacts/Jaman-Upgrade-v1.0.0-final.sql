@@ -1,4 +1,4 @@
--- Jaman 1.0.11 cumulative upgrade for existing 1.0.7 through 1.0.10 databases.
+-- Jaman 1.0.0 final. Cumulative upgrade from BlogPublishing through FooterContent.
 -- Run in SSMS as dbo after backup. Uses the existing dedicated API principal.
 USE [Jaman];
 GO

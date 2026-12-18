@@ -1,4 +1,4 @@
--- Run after Jaman-Upgrade-v1.0.8.sql, only for the existing API App Pool user.
+-- Jaman 1.0.0 final. Run after the cumulative upgrade, only for the existing API App Pool user.
 USE [Jaman];
 GO
 SET XACT_ABORT ON;
