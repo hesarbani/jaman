@@ -11,6 +11,9 @@ function Get-JamanFailure([string]$Message) {
     if ($Message -match 'Login failed for user|Error Number:\s*18456\b') { $codes += 'SQL_LOGIN' }
     if ($Message -match 'Cannot open database|Error Number:\s*4060\b') { $codes += 'SQL_DATABASE' }
     if ($Message -match 'Invalid (object|column) name|Error Number:\s*(207|208)\b') { $codes += 'SQL_SCHEMA' }
+    if ($Message -match "Invalid (object|column) name\s+'([A-Za-z_][A-Za-z0-9_]{0,127}(?:\.[A-Za-z_][A-Za-z0-9_]{0,127})?)'") {
+        $codes += ('SQL_' + $Matches[1].ToUpperInvariant() + '=' + $Matches[2])
+    }
     if ($Message -match 'Error Number:\s*(-?\d+)') { $codes += ('SQL_NUMBER=' + $Matches[1]) }
     if ($Message -match 'server ''lpc:localhost''|Shared Memory Provider') { $codes += 'SHARED_MEMORY' }
     if ($Message -match 'on server ''localhost''') { $codes += 'PLAIN_LOCALHOST' }
@@ -59,11 +62,11 @@ if ($SelfTest) {
         [pscustomobject]@{RecordId=1;Message="C:\inetpub\api.jaman.ir\ SSL Provider 0x80090325"}
         [pscustomobject]@{RecordId=2;Message="C:\inetpub\api.jaman.ir.other\ error"}
         [pscustomobject]@{RecordId=3;Message="Application '/LM/W3SVC/37/ROOT' permission was denied. Error Number:229, password=private"}
-        [pscustomobject]@{RecordId=4;Message="C:\inetpub\api.jaman.ir\ on server 'lpc:localhost'. Invalid object name"}
+        [pscustomobject]@{RecordId=4;Message="C:\inetpub\api.jaman.ir\ on server 'lpc:localhost'. Invalid object name 'dbo.SmsSettings'"}
     )
     $found = @(Get-JamanNewEvents $events 1 'C:\inetpub\api.jaman.ir' 37)
     if ($found.Count -ne 2 -or (Get-JamanFailure $found[0].Message) -ne 'SQL_GRANT SQL_NUMBER=229' -or
-        (Get-JamanFailure $found[1].Message) -ne 'SQL_SCHEMA SHARED_MEMORY' -or
+        (Get-JamanFailure $found[1].Message) -ne 'SQL_SCHEMA SQL_OBJECT=dbo.SmsSettings SHARED_MEMORY' -or
         (Get-JamanFailure $events[0].Message) -ne 'SQL_CERTIFICATE') { throw 'Self-test failed' }
     Write-Output 'PASS stale events, site isolation, SQL classification and secret filtering'
     return
