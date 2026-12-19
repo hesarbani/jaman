@@ -22,18 +22,26 @@ const mock = {
   useWindowDimensions: () => ({ width: 390, height: 844 }),
 };
 const components = new Proxy(mock, { get: (x, k) => (k === "__esModule" ? true : x[k] || k) });
+const deployment = { api: "https://api.jaman.ir:1725", client: "fixture" };
 const old = Module._load;
 Module._load = function (id, ...args) {
   if (id === "react") return React;
   if (id === "react-native" || id === "react-native-svg" || id === "lucide-react-native") return components;
   if (id === "./identity" && args[0]?.filename.endsWith("kit.tsx"))
-    return {deployment:{api:"",client:""},signIn:async role=>({accessToken:role,accessTokenExpirationDate:new Date(Date.now()+300000).toISOString()})};
+    return {
+      deployment,
+      signIn: async (role) => ({
+        accessToken: role,
+        accessTokenExpirationDate: new Date(Date.now() + 300000).toISOString(),
+      }),
+    };
   if (id === "react-native-app-auth") return {};
   return old.call(this, id, ...args);
 };
 for (const ext of [".tsx", ".ts"])
   require.extensions[ext] = (m, file) => {
     const js = ts.transpileModule(fs.readFileSync(file, "utf8"), {
+      fileName: file,
       compilerOptions: {
         jsx: ts.JsxEmit.React,
         module: ts.ModuleKind.CommonJS,
@@ -89,7 +97,70 @@ async function run(role, os) {
     });
     await flush();
   };
-  await click(app.root.findAllByType(Button).find((b) => b.props.title === "ورود به پنل"));
+  const signIn = () => click(app.root.findAllByType(Button).find((b) => b.props.title === "ورود به پنل"));
+  if (role === "guest") {
+    await flush();
+    const anon = app.root.findByType(Frame).props;
+    assert.equal(anon.title, "جامان");
+    assert.equal(anon.data.me.id, "");
+    assert(!app.root.findAllByType("TextInput").some((n) => n.props.placeholder === "شماره همراه"));
+    const action = (title) => app.root.findAllByType(Button).find((b) => b.props.title === title);
+    await click(action("رزرو مستقیم"));
+    for (const date of ["ورود", "خروج"]) {
+      await click(
+        app.root
+          .findAllByType("Pressable")
+          .find((n) => n.findAllByType("Text").some((t) => t.children.join("") === "تاریخ " + date)),
+      );
+      await click(
+        app.root.findAllByType("Pressable").find((n) => n.props.style?.width === "22%" && !n.props.disabled),
+      );
+    }
+    const before = app.root.findByType(Frame).props;
+    assert.equal(before.title, "جزئیات اقامتگاه");
+    assert(!action("ورود و ادامه رزرو").props.disabled);
+    await click(action("ورود و ادامه رزرو"));
+    assert(action("دریافت کد پیامکی"));
+    await click(action("بازگشت به اقامتگاه‌ها"));
+    assert(!action("ورود و ادامه رزرو").props.disabled);
+    await click(action("ورود و ادامه رزرو"));
+    const api = global.fetch;
+    const calls = [];
+    global.fetch = async (url, options) => {
+      const path = new URL(url).pathname;
+      if (!path.startsWith("/api/v1/auth/otp/")) return api(url, options);
+      calls.push(path);
+      assert.equal(options.method, "POST");
+      assert(!options.headers.Authorization);
+      if (path === "/api/v1/auth/otp/request") {
+        assert.deepEqual(JSON.parse(options.body), { phone: "09120000000" });
+        return Response.json({ challenge: "guest-challenge", retryAfter: 60, expiresIn: 120 });
+      }
+      assert.equal(path, "/api/v1/auth/otp/verify");
+      assert.deepEqual(JSON.parse(options.body), {
+        phone: "09120000000",
+        code: "012345",
+        challenge: "guest-challenge",
+      });
+      return Response.json({ token: "guest", expiresUtc: new Date(Date.now() + 300000).toISOString() });
+    };
+    try {
+      for (const [field, value, button] of [
+        ["شماره همراه", "۰۹۱۲۰۰۰۰۰۰۰", "دریافت کد پیامکی"],
+        ["کد پیامکی", "۰۱۲۳۴۵", "تأیید و ورود"],
+      ]) {
+        const input = app.root.findAllByType("TextInput").find((n) => n.props.placeholder === field);
+        await act(async () => input.props.onChangeText(value));
+        assert(!action(button).props.disabled);
+        await click(action(button));
+      }
+    } finally {
+      global.fetch = api;
+    }
+    assert.deepEqual(calls, ["/api/v1/auth/otp/request", "/api/v1/auth/otp/verify"]);
+    assert.equal(app.root.findByType(Frame).props.title, "تأیید و ثبت درخواست");
+    assert(!action("ثبت درخواست رزرو").props.disabled);
+  } else await signIn();
   assert.deepEqual(fail, []);
   const frame = () => app.root.findByType(Frame).props;
   assert.equal(frame().data.me.role, role);
@@ -99,9 +170,17 @@ async function run(role, os) {
     assert(frame().title);
     assert.deepEqual(fail, [], role + " " + i + " " + JSON.stringify(fail));
   }
-  for (let i = 0; i <= (role === "admin" ? 32 : role === "host" ? 21 : 20); i++) {
+  for (let i = 0; i <= (role === "admin" ? 33 : role === "host" ? 21 : 20); i++) {
     if (role === "guest" && [5, 6, 7].includes(i)) continue;
     await go(i);
+    if (i === 33 && role === "admin") {
+      assert.equal(frame().title, "الگوهای پیامک");
+      const login = app.root
+        .findAllByType("TextInput")
+        .find((n) => n.props.accessibilityLabel === "VerificationSms");
+      assert.equal(login.props.value, "VerificationSms");
+      assert.equal(login.props.editable, false);
+    }
     if (i === 1 && role === "admin") {
       const person = app.root.findAllByType("Pressable").find((n) => n.findAllByType("UserRound").length);
       assert(person);
@@ -156,8 +235,91 @@ async function run(role, os) {
   await act(async () => app.unmount());
   console.log("PASS", role, os);
 }
+async function panelOtp(role, os, signup) {
+  mock.Platform.OS = os;
+  const original = global.fetch;
+  const { Session, Button } = require("../../Mobile/common/kit");
+  const prefix = "auth/otp/" + role + "/" + (signup ? "signup/" : "");
+  const log = [];
+  const now = Date.now;
+  let app,
+    session,
+    sends = 0;
+  try {
+    global.fetch = async (url, options) => {
+      const endpoint = new URL(url);
+      assert.equal(endpoint.origin, deployment.api);
+      assert(!("X-Jaman-Demo" in options.headers));
+      const path = endpoint.pathname.slice(8);
+      log.push(path);
+      assert.equal(options.headers["X-Jaman-App"], os === "ios" ? "iOS" : "Android");
+      if (path === "mode") return Response.json({ demo: false, panelOtp: true });
+      if (path === prefix + "request") {
+        assert.deepEqual(JSON.parse(options.body), { phone: "09120000000" });
+        if (++sends === 1) return Response.json({ retryAfter: 65 }, { status: 429 });
+        return Response.json({ challenge: "fixture", retryAfter: 60, expiresIn: 120 });
+      }
+      if (path === prefix + "verify") {
+        assert.deepEqual(JSON.parse(options.body), {
+          phone: "09120000000",
+          challenge: "fixture",
+          code: "012345",
+          password: "test-only-credential",
+        });
+        return Response.json({ token: "fixture", expiresUtc: new Date(Date.now() + 300000).toISOString() });
+      }
+      assert.equal(path, "workspace");
+      assert.equal(options.headers.Authorization, "Bearer fixture");
+      return Response.json({ me: { role } });
+    };
+    await act(async () => {
+      app = create(
+        React.createElement(Session, { role }, (value) => {
+          session = value;
+          return null;
+        }),
+      );
+    });
+    const action = (title) => app.root.findAllByType(Button).find((n) => n.props.title === title);
+    const input = async (name, value) =>
+      act(async () =>
+        app.root
+          .findAllByType("TextInput")
+          .find((n) => n.props.placeholder === name)
+          .props.onChangeText(value),
+      );
+    if (signup) await act(async () => action("ثبت‌نام مالک جدید").props.onPress());
+    await input("شماره همراه", "۰۹۱۲۰۰۰۰۰۰۰");
+    const press = action("دریافت کد پیامکی").props.onPress;
+    await act(async () => {
+      await Promise.all([press(), press()]);
+    });
+    assert.equal(sends, 1);
+    assert(
+      app.root.findAllByType(Button).some((n) => n.props.title.includes("ثانیه دیگر") && n.props.disabled),
+    );
+    Date.now = () => now() + 66000;
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 1050));
+    });
+    await act(async () => action("دریافت کد پیامکی").props.onPress());
+    await input("کد پیامکی", "۰۱۲۳۴۵");
+    const confirm = signup ? "تأیید و ثبت‌نام" : "تأیید و ورود";
+    assert(action(confirm).props.disabled);
+    await input(signup ? "انتخاب رمز عبور" : "رمز عبور پنل", "test-only-credential");
+    await act(async () => action(confirm).props.onPress());
+    assert.equal(session.data.me.role, role);
+    assert.equal(log.at(-1), "workspace");
+    assert.deepEqual(fail, []);
+    console.log("PASS OTP, cooldown and role", role, os, signup ? "signup" : "login");
+  } finally {
+    Date.now = now;
+    global.fetch = original;
+    if (app) await act(async () => app.unmount());
+  }
+}
 async function sessionLifecycle() {
-  const { Session } = require("../../Mobile/common/kit");
+  const { Session, Button } = require("../../Mobile/common/kit");
   const original = global.fetch;
   let wake,
     session,
@@ -169,12 +331,14 @@ async function sessionLifecycle() {
     return { remove() {} };
   };
   global.fetch = async (url, options) => {
+    assert.equal(new URL(url).origin, deployment.api);
+    assert(!("X-Jaman-Demo" in options.headers));
     const respond = (data) => Response.json(data);
     switch (new URL(url).pathname.slice(8)) {
       case "mode":
         return respond({ demo: false });
       case "auth/otp/request":
-        return respond({ challenge: "fixture" });
+        return respond({ challenge: "fixture", retryAfter: 60, expiresIn: 120 });
       case "auth/otp/verify":
         return respond({ token: "fixture", expiresUtc: new Date(Date.now() + 60000).toISOString() });
       case "workspace":
@@ -258,6 +422,14 @@ async function sessionLifecycle() {
       await screens();
     });
   } else await screens();
+  deployment.client = "";
+  global.__DEV__ = false;
+  delete require.cache[require.resolve("../../Mobile/common/kit")];
+  for (const os of ["android", "ios"]) {
+    await panelOtp("admin", os, false);
+    await panelOtp("host", os, false);
+    await panelOtp("host", os, true);
+  }
   await sessionLifecycle();
 })().catch((err) => {
   console.error(err, fail);

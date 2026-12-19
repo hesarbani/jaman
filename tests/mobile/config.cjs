@@ -28,6 +28,15 @@ for (const bad of [
   assert.throws(() => settings("admin", { ...input, JAMAN_API_ORIGIN: bad }));
 assert.throws(() => settings("admin", { ...input, JAMAN_MOBILE_ADMIN_SCOPES: "profile" }));
 assert.throws(() => settings("admin", { ...input, JAMAN_MOBILE_ISSUER: "https://api.example.edu/#x" }));
+for (const role of ["admin", "host", "guest"]) {
+  assert.deepEqual(settings(role, {}), {
+    api: "https://api.jaman.ir:1725",
+    issuer: "",
+    client: "",
+    scopes: [],
+  });
+  assert.throws(() => settings(role, { JAMAN_MOBILE_ADMIN_CLIENT_ID: "partial" }));
+}
 delete process.env.JAMAN_API_ORIGIN;
 for (const os of ["ios", "android"]) {
   const cmd = [
@@ -41,15 +50,21 @@ for (const os of ["ios", "android"]) {
     "--bundle-output",
     "native/main.jsbundle",
   ];
+  assert.equal(require(forBundle("admin", cmd)).api, "https://api.jaman.ir:1725");
+  process.env.JAMAN_API_ORIGIN = "http://192.168.100.100:1725";
   assert.throws(() => forBundle("admin", cmd), /JAMAN_API_ORIGIN/);
   process.env.JAMAN_BUNDLE_CHECK = "1";
   assert.throws(() => forBundle("admin", cmd), /JAMAN_API_ORIGIN/);
+  delete process.env.JAMAN_API_ORIGIN;
 }
 console.log("PASS mobile deployment, per-role settings, invalid endpoints, native build checks");
 
 const { portals } = require("../../tools/web-release.cjs");
-assert.deepEqual(portals({}).map(x => x.role), ["admin","host","guest"]);
-assert.throws(() => portals({JAMAN_WEB_ADMIN_CLIENT_ID:"partial"}));
+assert.deepEqual(
+  portals({}).map((x) => x.role),
+  ["admin", "host", "guest"],
+);
+assert.throws(() => portals({ JAMAN_WEB_ADMIN_CLIENT_ID: "partial" }));
 const portalsInput = {
   JAMAN_API_ORIGIN: input.JAMAN_API_ORIGIN,
   NEXT_PUBLIC_OIDC_AUTHORITY: input.JAMAN_MOBILE_ISSUER,

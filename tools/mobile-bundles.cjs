@@ -40,7 +40,7 @@ for (const role of ["admin", "host", "guest"]) {
       const file = fs.readFileSync(path.join(out, role + "-" + os + ".bundle"), "utf8");
       const config = require("../Mobile/public-config.cjs").settings(role);
       for (const field of ["api", "issuer", "client"])
-        if (!file.includes(config[field])) throw Error("Missing " + field + " in " + role + " " + os);
+        if (config[field] && !file.includes(config[field])) throw Error("Missing " + field + " in " + role + " " + os);
     }
     if (result.status !== 0) process.exit(result.status ?? 1);
   }

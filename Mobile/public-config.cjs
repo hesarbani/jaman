@@ -30,7 +30,10 @@ function endpoint(name, value, originOnly) {
 }
 function settings(role, env = process.env) {
   if (!["admin", "host", "guest"].includes(role)) throw Error("Unknown mobile role");
-  const api = endpoint("JAMAN_API_ORIGIN", env.JAMAN_API_ORIGIN, true);
+  const api = endpoint("JAMAN_API_ORIGIN", env.JAMAN_API_ORIGIN ?? "https://api.jaman.ir:1725", true);
+  // Jaman's shared OTP API does not require public OIDC clients.
+  if (!Object.keys(env).some(k => /^JAMAN_MOBILE_(ISSUER|(ADMIN|HOST|GUEST)_(CLIENT_ID|SCOPES))$/.test(k)))
+    return { api, issuer: "", client: "", scopes: [] };
   const issuer = endpoint("JAMAN_MOBILE_ISSUER", env.JAMAN_MOBILE_ISSUER, false);
   const prefix = "JAMAN_MOBILE_" + role.toUpperCase();
   const client = env[prefix + "_CLIENT_ID"];
@@ -67,7 +70,7 @@ function forBundle(projectRoot, args = process.argv) {
 module.exports = { endpoint, settings, forBundle };
 if (require.main === module) {
   const apps = ["admin", "host", "guest"].map((role) => settings(role));
-  if (new Set(apps.map((app) => app.client)).size !== 3)
+  if (apps.some(app => app.client) && new Set(apps.map((app) => app.client)).size !== 3)
     throw Error("Use a separate public client ID for each app");
   console.log("Mobile public configuration validated for three apps");
 }

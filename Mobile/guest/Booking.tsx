@@ -37,7 +37,25 @@ export function Quote({ screen, stay, arrival, departure, guests, disabled, next
     guests,
     discountCode: discountCode || null,
   };
-  const { value: b, feedback, retry } = useRemote<Bill>(screen, valid ? "bookings/quote" : "", input);
+  const visitor = !!screen.authenticate;
+  const estimate =
+    "estimate?stayId=" +
+    encodeURIComponent(stay.id) +
+    "&arrival=" +
+    arrival +
+    "&departure=" +
+    departure +
+    "&guests=" +
+    guests;
+  const {
+    value: b,
+    feedback,
+    retry,
+  } = useRemote<Bill>(
+    screen,
+    valid ? (visitor ? estimate : "bookings/quote") : "",
+    visitor ? undefined : input,
+  );
   const trip = { ...input, expectedIrr: b?.totalIrr, expectedGrossIrr: b?.grossIrr };
   const changed = code.trim() !== discountCode;
   return (
@@ -47,34 +65,40 @@ export function Quote({ screen, stay, arrival, departure, guests, disabled, next
         <Text style={css.text}>تاریخ ورود و خروج را برای یک تا ۹۰ شب و تعداد مهمان مجاز انتخاب کنید.</Text>
       ) : (
         <>
-          <Field
-            placeholder="کد تخفیف"
-            autoCapitalize="characters"
-            value={code}
-            onChangeText={(v) => type(digits(v).toUpperCase())}
-            maxLength={60}
-          />
-          <View style={css.row}>
-            <Button
-              title="اعمال کد"
-              disabled={!code.trim()}
-              light
-              onPress={() => {
-                apply(code.trim());
-                watch(false);
-                retry();
-              }}
-            />
-            <Button
-              title="حذف کد"
-              light
-              onPress={() => {
-                type("");
-                apply("");
-                watch(false);
-              }}
-            />
-          </View>
+          {visitor ? (
+            <Text style={css.text}>پس از ورود می‌توانید کد تخفیف را اعمال کنید و مبلغ نهایی را ببینید.</Text>
+          ) : (
+            <>
+              <Field
+                placeholder="کد تخفیف"
+                autoCapitalize="characters"
+                value={code}
+                onChangeText={(v) => type(digits(v).toUpperCase())}
+                maxLength={60}
+              />
+              <View style={css.row}>
+                <Button
+                  title="اعمال کد"
+                  disabled={!code.trim()}
+                  light
+                  onPress={() => {
+                    apply(code.trim());
+                    watch(false);
+                    retry();
+                  }}
+                />
+                <Button
+                  title="حذف کد"
+                  light
+                  onPress={() => {
+                    type("");
+                    apply("");
+                    watch(false);
+                  }}
+                />
+              </View>
+            </>
+          )}
           {feedback}
           {b && (
             <>
@@ -87,11 +111,15 @@ export function Quote({ screen, stay, arrival, departure, guests, disabled, next
                     {date(c.night)} · {money(c.rateIrr)}
                   </Text>
                 ))}
-              <Text style={css.text}>
-                تخفیف {money(b.discountIrr)} · کارمزد {money(b.guestFeeIrr)} · مالیات {money(b.taxIrr)}
+              {!visitor && (
+                <Text style={css.text}>
+                  تخفیف {money(b.discountIrr)} · کارمزد {money(b.guestFeeIrr)} · مالیات {money(b.taxIrr)}
+                </Text>
+              )}
+              <Text style={css.title}>
+                {visitor ? "برآورد هزینه" : "مبلغ نهایی"} {money(b.totalIrr)}
               </Text>
-              <Text style={css.title}>مبلغ نهایی {money(b.totalIrr)}</Text>
-              {!checkout && (
+              {!visitor && !checkout && (
                 <Button
                   title={saved ? "هشدار فعال شد" : "هشدار کاهش قیمت"}
                   light
@@ -108,7 +136,7 @@ export function Quote({ screen, stay, arrival, departure, guests, disabled, next
         </>
       )}
       <Button
-        title={checkout ? "ثبت درخواست رزرو" : "ادامه رزرو"}
+        title={visitor ? "ورود و ادامه رزرو" : checkout ? "ثبت درخواست رزرو" : "ادامه رزرو"}
         disabled={!valid || !b || disabled || changed}
         onPress={async () => {
           if (!checkout) return next();
@@ -136,7 +164,8 @@ export function PropertyInfo({ screen, stay, arrival }: { screen: Screen; stay: 
           {stay.kind} · {stay.province} {stay.city} {stay.district}
         </Text>
         <Text style={css.text}>
-          میزبان {screen.data.people.find((p) => p.id === stay.owner)?.name} ·{" "}
+          {!screen.authenticate &&
+            "میزبان " + (screen.data.people.find((p) => p.id === stay.owner)?.name || "اقامتگاه") + " · "}
           {stay.reviewCount ? fa(stay.rating || 0) + " از ۵ · " + fa(stay.reviewCount) + " نظر" : "بدون نظر"}
         </Text>
         {!!d?.baseCapacity && (
@@ -198,7 +227,9 @@ export function PropertyInfo({ screen, stay, arrival }: { screen: Screen; stay: 
           conditions.value && <Text style={css.text}>شرایط لغو را پیش از رزرو از پشتیبانی بپرسید.</Text>
         )}
       </View>
-      <Button light title={show ? "بستن نظرات" : "نظرات مسافران"} onPress={() => expand(!show)} />
+      {!screen.authenticate && (
+        <Button light title={show ? "بستن نظرات" : "نظرات مسافران"} onPress={() => expand(!show)} />
+      )}
       {show && (
         <Records
           screen={screen}

@@ -47,10 +47,11 @@ function Guest(screen: Screen) {
   const [tab, set] = useState(0),
     [q, search] = useState(""),
     [category, choose] = useState(0);
-  const [item, select] = useState<Stay>(),
+  const [picked, select] = useState<Stay>(),
     [arrival, arrive] = useState(""),
     [departure, leave] = useState(""),
     [guests, count] = useState(data.travel?.guests || 2);
+  const item = picked && data.stays.find((s) => s.id === picked.id);
   const [sort, order] = useState(0),
     [amenities, filter] = useState<string[]>([]),
     [more, expand] = useState(false),
@@ -74,6 +75,13 @@ function Guest(screen: Screen) {
     );
   }
   function go(i: number) {
+    if (screen.authenticate && (i === 3 || i === 4 || i >= 6)) {
+      screen.authenticate(() => navigate(i));
+      return;
+    }
+    navigate(i);
+  }
+  function navigate(i: number) {
     set(i);
     pick("");
     if (i <= 4) select(undefined);
@@ -275,7 +283,13 @@ function Guest(screen: Screen) {
                   >
                     <I.UserRound size={19} color={green} />
                   </Pressable>
-                  <Text style={{ color: "white" }}>{screen.demo ? "آزمایشی" : ""}</Text>
+                  {screen.authenticate ? (
+                    <Pressable accessibilityRole="button" onPress={() => go(4)} hitSlop={10}>
+                      <Text style={{ color: "white", fontWeight: "bold" }}>ورود یا ثبت‌نام</Text>
+                    </Pressable>
+                  ) : (
+                    <Text style={{ color: "white" }}>{screen.demo ? "آزمایشی" : ""}</Text>
+                  )}
                   <Pressable
                     style={{ backgroundColor: "white", padding: 7, borderRadius: 20 }}
                     onPress={() => go(2)}
@@ -437,6 +451,13 @@ function Guest(screen: Screen) {
               <Text style={css.text}>{error}</Text>
             ) : (
               <View style={css.grid}>
+                {!list.length && (
+                  <Text style={css.text}>
+                    {tab === 2
+                      ? "اقامتگاهی به علاقه‌مندی‌ها اضافه نکرده‌اید."
+                      : "اقامتگاهی با این شرایط پیدا نشد."}
+                  </Text>
+                )}
                 {list.slice(0, shown).map((s) => (
                   <View
                     key={s.id}
@@ -541,6 +562,12 @@ function Guest(screen: Screen) {
               }}
             />
           )}
+          {!item && tab >= 5 && tab <= 7 && (
+            <View style={css.card}>
+              <Text style={css.text}>این اقامتگاه دیگر در فهرست موجود نیست.</Text>
+              <Button title="بازگشت به جست‌وجو" onPress={() => go(1)} />
+            </View>
+          )}
           {item && tab >= 5 && tab <= 7 && (
             <>
               {tab === 7 && (
@@ -588,7 +615,7 @@ function Guest(screen: Screen) {
                     stay={item}
                     disabled={checking || !!error || !!unavailable}
                     checkout={tab === 6}
-                    next={() => set(6)}
+                    next={() => go(6)}
                     done={() => set(7)}
                   />
                 </>
@@ -601,5 +628,9 @@ function Guest(screen: Screen) {
   );
 }
 export default function App() {
-  return <Session role="guest">{(p) => <Guest {...p} />}</Session>;
+  return (
+    <Session role="guest" browseGuest>
+      {(p) => <Guest {...p} />}
+    </Session>
+  );
 }

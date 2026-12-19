@@ -6,6 +6,7 @@ import {
   BackHandler,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   RefreshControl,
@@ -48,7 +49,6 @@ import Svg, { Defs, Stop, LinearGradient, Polygon, Polyline, Circle, Line } from
 import {
   client,
   clearPending,
-  digits,
   SessionExpired,
   fa,
   roles,
@@ -254,10 +254,13 @@ export type Screen = {
   logout: () => void;
   reload: () => void;
   demo: boolean;
+  authenticate?: (resume?: () => void) => void;
   request: ReturnType<typeof client>;
   availability: (a: string, b: string, guests: number) => Promise<string[]>;
 };
 import { deployment, signIn } from "./identity";
+import { browse, catalogClient } from "./catalog";
+import { useOtp } from "./useOtp";
 const initialUrl = __DEV__
   ? Platform.OS === "android"
     ? "http://10.0.2.2:4000"
@@ -270,16 +273,25 @@ const label = () =>
     return (c === "x" ? n : (n & 3) | 8).toString(16);
   });
 const applicationDevice = label();
-export function Session({ role, children }: { role: Role; children: (p: Screen) => ReactNode }) {
+export function Session({
+  role,
+  children,
+  browseGuest = false,
+}: {
+  role: Role;
+  children: (p: Screen) => ReactNode;
+  browseGuest?: boolean;
+}) {
   const url = initialUrl,
     [key, setKey] = useState(""),
     [data, update] = useState<Workspace>(),
     [busy, wait] = useState(false),
     [demo, local] = useState(false);
-  const [phone, number] = useState(""),
-    [code, pin] = useState(""),
-    [challenge, challengeId] = useState(""),
-    [hint, setHint] = useState("");
+  const [publicData, setPublicData] = useState<Workspace>();
+  const [attempt, reloadCatalog] = useState(0);
+  const [failed, fail] = useState(false);
+  const [resume, setResume] = useState<{ done?: () => void }>();
+  const visitor = browseGuest && role === "guest" && !data;
   const epoch = React.useRef(0);
   const [expires, expire] = useState(0);
   const [instance, rotate] = useState(label);
@@ -289,6 +301,7 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
     ...(__DEV__ ? { "X-Jaman-Demo": instance } : {}),
   };
   const submitting = React.useRef(false);
+  const loginPending = React.useRef(false);
   const active = epoch.current;
   function logout() {
     if (active !== epoch.current) return;
@@ -301,10 +314,9 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
         tags,
       )("auth/logout", {}).catch(() => Alert.alert("جامان", "خروج از سرور کامل نشد."));
     epoch.current++;
-    number("");
-    pin("");
-    challengeId("");
-    setHint("");
+    setPublicData(undefined);
+    setResume(undefined);
+    reloadCatalog((n) => n + 1);
     rotate(label());
     clearPending();
     update(undefined);
@@ -341,47 +353,50 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
     }
   };
   async function checkServer() {
-    const mode = await client(url, "")<{ demo: boolean }>("mode");
-    if (typeof mode?.demo !== "boolean" || (mode.demo && !__DEV__))
-      throw Error("سرور برای این نسخه معتبر نیست");
-    local(mode.demo);
-  }
-  async function otp() {
-    if (busy) return;
     if (
       !/^https:\/\//.test(url) &&
       !(__DEV__ && /^http:\/\/(10\.0\.2\.2|localhost|127\.0\.0\.1):\d+$/.test(url))
     )
-      return Alert.alert("جامان", "آدرس سرور معتبر نیست");
-    wait(true);
-    try {
-      await checkServer();
-      const call = client(url, "", tags);
-      if (!challenge) {
-        const result = await call<{ challenge: string; demoCode?: string }>("auth/otp/request", { phone });
-        if (result.demoCode) throw Error("سرویس پیامک در دسترس نیست");
-        challengeId(result.challenge);
-        setHint("کد پیامکی را وارد کنید");
-      } else {
-        const result = await call<{ token: string; expiresUtc: string }>("auth/otp/verify", {
-          phone,
-          challenge,
-          code,
-        });
-        challengeId("");
-        pin("");
-        setHint("");
-        // Older local demo instances predate the expiry field.
-        const deadline =
-          __DEV__ && !result.expiresUtc ? Date.now() + 12 * 3600000 : Date.parse(result.expiresUtc);
-        if (!result.token || !Number.isFinite(deadline) || deadline <= Date.now())
-          throw Error("زمان نشست معتبر نیست");
-        if (await send(undefined, undefined, undefined, result.token)) expire(deadline);
-      }
-    } catch (e) {
-      Alert.alert("ورود مسافر", (e as Error).message);
-    } finally {
-      wait(false);
+      throw Error("نشانی سرویس ورود باید امن باشد.");
+    const mode = await client(
+      url,
+      "",
+      tags,
+    )<{ demo: boolean; panelOtp?: boolean; publicOnly?: boolean }>("mode");
+    if (typeof mode?.demo !== "boolean" || (mode.demo && !__DEV__))
+      throw Error("سرور برای این نسخه معتبر نیست");
+    if (mode.publicOnly) throw Error("ورود هنوز روی سرور فعال نشده است.");
+    local(mode.demo);
+    return mode;
+  }
+  useEffect(() => {
+    if (!visitor) return;
+    let live = true;
+    fail(false);
+    browse(client(url, "", tags))
+      .then((next) => {
+        if (live)
+          setPublicData((prev) => ({
+            ...next,
+            favorites: prev?.favorites.filter((id) => next.stays.some((s) => s.id === id)) || [],
+          }));
+      })
+      .catch(() => {
+        if (live) fail(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [visitor, attempt, url]);
+  function authenticate(done?: () => void) {
+    setResume({ done });
+  }
+  async function accept(token: string, deadline: number) {
+    if (await send(undefined, undefined, undefined, token)) {
+      expire(deadline);
+      setPublicData(undefined);
+      setResume(undefined);
+      resume?.done?.();
     }
   }
   async function login(register = false) {
@@ -399,8 +414,10 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
         )<{ me: { role: string } }>("auth/host-register", {});
         if (account.me.role !== "host") throw Error("ثبت‌نام نامعتبر است");
       }
-      if (await send(undefined, undefined, undefined, response.accessToken))
-        expire(Date.parse(response.accessTokenExpirationDate) || Date.now() + 900000);
+      await accept(
+        response.accessToken,
+        Date.parse(response.accessTokenExpirationDate) || Date.now() + 900000,
+      );
     } catch {
       Alert.alert(
         "جامان",
@@ -424,7 +441,7 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
       )
         throw Error("آدرس HTTPS سرور را وارد کنید");
       const request = client(url.replace(/\/$/, ""), token, tags);
-      if (!data) await checkServer();
+      if (!data && !token) await checkServer();
       if (expires && Date.now() >= expires) throw new SessionExpired("نشست پایان یافته است");
       if (path) {
         await request(path, body, method);
@@ -454,6 +471,23 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
       }
     }
   }
+  const source = data || (visitor ? publicData : undefined);
+  const read = visitor ? catalogClient(client(url, "", tags)) : request;
+  const form =
+    data || (visitor && !resume) ? null : (
+      <LoginForm
+        role={role}
+        call={client(url, "", tags)}
+        check={async () => {
+          const mode = await checkServer();
+          if (role !== "guest" && !mode.panelOtp) throw Error("ورود پیامکی پنل روی سرور فعال نیست.");
+        }}
+        pending={loginPending}
+        accept={accept}
+        login={login}
+        cancel={visitor ? () => setResume(undefined) : undefined}
+      />
+    );
   return (
     <SafeAreaView
       style={{
@@ -467,83 +501,64 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
         style={{ flex: 1, direction: "ltr" }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {data ? (
-          children({
-            data,
-            run: send,
-            logout,
-            reload: () => void send(),
-            demo,
-            request,
-            availability: (a, b, g) =>
-              request<string[]>("unavailable?arrival=" + a + "&departure=" + b + "&guests=" + g),
-          })
+        {source ? (
+          <React.Fragment key={active}>
+            {children({
+              data: source,
+              run: visitor
+                ? async (path) => {
+                    const favorite = /^favorites\/([\da-f-]+)\?saved=(true|false)$/i.exec(path);
+                    if (!favorite) return false;
+                    setPublicData((prev) => {
+                      if (!prev) return prev;
+                      const favorites = prev.favorites.filter((id) => id !== favorite[1]);
+                      if (favorite[2] === "true") favorites.push(favorite[1]);
+                      return { ...prev, favorites };
+                    });
+                    return true;
+                  }
+                : send,
+              logout,
+              authenticate: visitor ? authenticate : undefined,
+              reload: visitor ? () => reloadCatalog((n) => n + 1) : () => void send(),
+              demo,
+              request: read,
+              availability: (a, b, g) =>
+                read<string[]>("unavailable?arrival=" + a + "&departure=" + b + "&guests=" + g),
+            })}
+          </React.Fragment>
+        ) : visitor ? (
+          <View style={[css.section, css.stack, { justifyContent: "center" }]}>
+            {failed ? (
+              <>
+                <Text style={css.title}>دریافت فهرست اقامتگاه‌ها ممکن نشد.</Text>
+                <Button title="تلاش دوباره" onPress={() => reloadCatalog((n) => n + 1)} />
+                <Button light title="ورود به حساب" onPress={() => authenticate()} />
+              </>
+            ) : (
+              <ActivityIndicator size="large" color={green} />
+            )}
+          </View>
         ) : (
-          <ScrollView contentContainerStyle={{ flexGrow: 1, backgroundColor: "#004b3f" }}>
-            <Picture i={-1} height={95} />
-            <View style={{ alignItems: "center", gap: 12, paddingBottom: 36 }}>
-              <Mountain color="white" size={70} />
-              <Text style={{ fontSize: 26, fontWeight: "bold", color: "white" }}>
-                {role === "admin" ? "پنل مدیریت" : "جامان | " + roles[role]}
-              </Text>
-              <Text style={{ color: "white" }}>
-                {role === "admin" ? "مدیریت و نظارت بر کل سامانه" : "رزرو اقامتگاه و ویلا"}
-              </Text>
-            </View>
-            <View style={[css.section, css.stack, { padding: 24 }]}>
-              {role === "guest" && (
-                <>
-                  <Text style={css.title}>ورود یا ثبت‌نام با شماره موبایل</Text>
-                  <Field
-                    editable={!challenge && !busy}
-                    value={phone}
-                    placeholder="شماره همراه"
-                    keyboardType="phone-pad"
-                    maxLength={11}
-                    onChangeText={(v) => number(digits(v))}
-                  />
-                  {!!challenge && (
-                    <>
-                      <Text style={css.text}>{hint}</Text>
-                      <Field
-                        value={code}
-                        placeholder="کد پیامکی"
-                        keyboardType="number-pad"
-                        textContentType="oneTimeCode"
-                        maxLength={6}
-                        onChangeText={(v) => pin(digits(v))}
-                      />
-                      <Button
-                        title="تغییر شماره یا دریافت دوباره"
-                        light
-                        onPress={() => {
-                          challengeId("");
-                          pin("");
-                          setHint("");
-                        }}
-                      />
-                    </>
-                  )}
-                  <Button
-                    title={challenge ? "تأیید و ورود" : "دریافت کد پیامکی"}
-                    disabled={busy || !/^09\d{9}$/.test(phone) || (!!challenge && code.length !== 6)}
-                    onPress={otp}
-                  />
-                </>
-              )}
-              {(__DEV__ || role !== "guest" || !!deployment.client) && (
-                <Button title="ورود به پنل" onPress={() => login()} />
-              )}
-              {role === "host" && !!deployment.client && (
-                <Button
-                  light
-                  disabled={busy}
-                  title="ثبت‌نام مالک با شمارهٔ تأییدشده"
-                  onPress={() => login(true)}
-                />
-              )}
-            </View>
-          </ScrollView>
+          form
+        )}
+        {visitor && form && (
+          <Modal
+            visible
+            animationType="slide"
+            onRequestClose={() => {
+              if (!busy && !loginPending.current) setResume(undefined);
+            }}
+          >
+            <SafeAreaView style={{ flex: 1, backgroundColor: "#004b3f" }}>
+              <KeyboardAvoidingView
+                style={{ flex: 1 }}
+                behavior={Platform.OS === "ios" ? "padding" : undefined}
+              >
+                {form}
+              </KeyboardAvoidingView>
+            </SafeAreaView>
+          </Modal>
         )}
         {busy && (
           <View style={[StyleSheet.absoluteFill, { justifyContent: "center", backgroundColor: "#00231f35" }]}>
@@ -552,6 +567,144 @@ export function Session({ role, children }: { role: Role; children: (p: Screen) 
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+function LoginForm({
+  role,
+  call,
+  check,
+  accept,
+  cancel,
+  login,
+  pending,
+}: {
+  pending: React.MutableRefObject<boolean>;
+  role: Role;
+  call: ReturnType<typeof client>;
+  check: () => Promise<void>;
+  accept: (token: string, deadline: number) => Promise<void>;
+  cancel?: () => void;
+  login: (register?: boolean) => Promise<void>;
+}) {
+  const otp = useOtp(role, call, check, accept, pending);
+  const external = !!deployment.client;
+  return (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ flexGrow: 1, backgroundColor: "#004b3f" }}
+    >
+      <Picture i={-1} height={95} />
+      <View style={{ alignItems: "center", gap: 10, paddingBottom: 24 }}>
+        <Mountain color="white" size={54} />
+        <Text style={{ fontWeight: "bold", fontSize: 24, color: "white" }}>جامان | {roles[role]}</Text>
+      </View>
+      <View style={[css.section, css.stack, { padding: 24 }]}>
+        {(!external || role === "guest") && (
+          <>
+            <Text style={css.title}>
+              {otp.signup
+                ? "ثبت‌نام مالک"
+                : otp.panel
+                  ? "ورود به پنل " + roles[role]
+                  : "ورود یا ثبت‌نام مسافر"}
+            </Text>
+            <Text style={css.text}>
+              {otp.ticket
+                ? "کد شش‌رقمی پیامک را وارد کنید."
+                : otp.panel && !otp.signup
+                  ? "شماره همراه ثبت‌شده برای این پنل را وارد کنید."
+                  : "کد تأیید برای شماره همراه شما ارسال می‌شود."}
+            </Text>
+            {otp.signup && (
+              <Text style={css.text}>
+                از شماره‌ای که حساب ندارد استفاده کنید. پس از ثبت‌نام، مراحل احراز هویت مالک را تکمیل کنید.
+              </Text>
+            )}
+            <Field
+              editable={!otp.ticket && !otp.busy}
+              value={otp.phone}
+              placeholder="شماره همراه"
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              maxLength={11}
+              onChangeText={otp.changePhone}
+            />
+            {otp.ticket && (
+              <>
+                <Field
+                  value={otp.code}
+                  placeholder="کد پیامکی"
+                  keyboardType="number-pad"
+                  textContentType="oneTimeCode"
+                  editable={!otp.busy && otp.left > 0}
+                  maxLength={6}
+                  onChangeText={otp.changeCode}
+                />
+                {otp.panel && (
+                  <>
+                    <Field
+                      value={otp.password}
+                      placeholder={otp.signup ? "انتخاب رمز عبور" : "رمز عبور پنل"}
+                      secureTextEntry
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      maxLength={128}
+                      textContentType={otp.signup ? "newPassword" : "password"}
+                      editable={!otp.busy}
+                      onChangeText={otp.setPassword}
+                    />
+                    <Text style={css.text}>رمز عبور باید بین ۱۲ و ۱۲۸ نویسه باشد.</Text>
+                  </>
+                )}
+                <Text style={css.text}>
+                  {otp.left ? "اعتبار کد " + fa(otp.left) + " ثانیه" : "کد منقضی شد. کد تازه بگیرید."}
+                </Text>
+              </>
+            )}
+            {!!otp.error && (
+              <Text accessibilityRole="alert" style={[css.text, { color: "#a5192c" }]}>
+                {otp.error}
+              </Text>
+            )}
+            {otp.ticket && (
+              <Button
+                title={otp.signup ? "تأیید و ثبت‌نام" : "تأیید و ورود"}
+                onPress={() => otp.submit()}
+                disabled={otp.busy || !otp.canVerify}
+              />
+            )}
+            <Button
+              title={
+                otp.retry
+                  ? "درخواست دوباره تا " + fa(otp.retry) + " ثانیه دیگر"
+                  : otp.ticket
+                    ? "ارسال مجدد"
+                    : "دریافت کد پیامکی"
+              }
+              light={!!otp.ticket}
+              disabled={otp.busy || !otp.canSend}
+              onPress={() => otp.submit(true)}
+            />
+            {otp.ticket && <Button title="ویرایش شماره" light disabled={otp.busy} onPress={otp.reset} />}
+            {role === "host" && !otp.ticket && (
+              <Button
+                light
+                disabled={otp.busy}
+                onPress={otp.toggle}
+                title={otp.signup ? "ورود به حساب مالک" : "ثبت‌نام مالک جدید"}
+              />
+            )}
+            {otp.busy && <ActivityIndicator color={green} />}
+          </>
+        )}
+        {external && <Button title="ورود به پنل" disabled={otp.busy} onPress={() => login()} />}
+        {role === "host" && external && (
+          <Button light title="ثبت‌نام مالک با شمارهٔ تأییدشده" onPress={() => login(true)} />
+        )}
+        {cancel && <Button light title="بازگشت به اقامتگاه‌ها" disabled={otp.busy} onPress={cancel} />}
+      </View>
+    </ScrollView>
   );
 }
 

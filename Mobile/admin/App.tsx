@@ -40,6 +40,7 @@ const titles = [
   "تنظیمات سامانه",
   ...sections.map((x) => x.title),
   "اعلان‌ها",
+  "الگوهای پیامک",
 ];
 function Admin(screen: Screen) {
   const { data, run } = screen;

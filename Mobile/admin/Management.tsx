@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import SmsSettings from "./SmsSettings";
 import { Text, View } from "react-native";
 import { Button, Choices, css, Field, type Screen } from "../common/kit";
 import { confirm, Details, Inbox, Records, useRemote, type Feed, type Row } from "../common/Records";
@@ -101,13 +102,15 @@ export const managementGroups: [string, ...number[]][] = [
   ["امور مالی", 13, 14, 15, 16, 17, 18],
   ["محتوا و بازاریابی", 24, 25, 22, 26],
   ["ارتباط و پشتیبانی", 6, 21, 23, 32],
-  ["گزارش‌ها و سامانه", 5, 27, 28, 29, 30, 7],
+  ["گزارش‌ها و سامانه", 5, 27, 33, 28, 29, 30, 7],
 ];
 export function canOpen(screen: Screen, i: number) {
   const gate =
-    i >= 8
-      ? sections[i - 8]?.gate
-      : ["", "users.read", "stays.review", "bookings.read", "", "bookings.read", "tickets.reply", ""][i];
+    i === 33
+      ? "integrations.read"
+      : i >= 8
+        ? sections[i - 8]?.gate
+        : ["", "users.read", "stays.review", "bookings.read", "", "bookings.read", "tickets.reply", ""][i];
   return !gate || screen.data.me.permissions?.includes(gate) === true;
 }
 export function UserFile({ screen, person }: { screen: Screen; person: Person }) {
@@ -223,6 +226,7 @@ function Decision({ screen, record, kind }: { screen: Screen; record: Row; kind:
 }
 export function Management({ screen, index }: { screen: Screen; index: number }) {
   if (index === 32) return <Inbox screen={screen} />;
+  if (index === 33) return <SmsSettings screen={screen} />;
   const f = sections[index - 8];
   const permissions = screen.data.me.permissions || [];
   return (
